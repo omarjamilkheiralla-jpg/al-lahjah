@@ -29,3 +29,4 @@ Which warning light have you been ignoring? Be honest.
 ## Thumbnail
 Made from the video's own Boston scene: the wave rolling down the street, text "A wave of molasses hit Boston".
 Render: `npx remotion still src/index.ts MolassesThumb out\molasses_thumb.png` (from the `video` folder).
+Ready-made copy: projects/molasses-flood/thumbnail_shorts_1080x1920.png (vertical 1080x1920).

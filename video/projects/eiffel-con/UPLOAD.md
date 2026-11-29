@@ -27,5 +27,5 @@ Eiffel Tower, Victor Lustig, sold the Eiffel Tower, con man, true story, history
 Would you have told anyone? Be honest.
 
 ## Thumbnail
-`out\eiffel_thumb.png` (1920x1080), made from the video's own night-Paris scene: the tower with worried eyes and two SOLD signs, with the text "He sold the Eiffel Tower. Twice."
-Render: `npx remotion still src/index.ts EiffelThumb out\eiffel_thumb.png` (from the `video` folder).
+`out\eiffel_thumb.png` (1080x1920, vertical Shorts cover), made from the video's own night-Paris scene: the tower with worried eyes and two SOLD signs, with the text "He sold the Eiffel Tower. Twice."
+Render: `npx remotion still src/index.ts EiffelThumb out\eiffel_thumb.png` (from the `video` folder). Ready-made copy: `projects/eiffel-con/thumbnail_shorts_1080x1920.png`.

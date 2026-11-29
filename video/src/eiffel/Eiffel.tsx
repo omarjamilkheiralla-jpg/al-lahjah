@@ -162,24 +162,31 @@ export const Eiffel: React.FC = () => {
   );
 };
 
-/** YouTube thumbnail taken from the video's own world (1920x1080). Render with:  npx remotion still src/index.ts EiffelThumb out/eiffel_thumb.png */
+/** Shorts cover (1080x1920) from the video's own world. Render: npx remotion still src/index.ts EiffelThumb out\\eiffel_thumb.png */
 export const EiffelThumb: React.FC = () => {
   const { width, height } = useVideoConfig();
   const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
   React.useEffect(() => { const h = delayRender("fonts"); loadFonts().then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
   if (!ok) return <AbsoluteFill style={{ background: "#0c0806" }} />;
-  const t = ss(15) + 2.5; const ox = OX.roofs; const p: V3 = [ox + 0, 24, -34]; const l: V3 = [ox + 0, 28, -92]; const focus = 56;
-  const stroke: React.CSSProperties = { fontFamily: "'Lilita One', sans-serif", textTransform: "uppercase", WebkitTextStroke: "16px #140a0c", paintOrder: "stroke fill", textShadow: "0 10px 0 rgba(0,0,0,.45), 0 0 40px rgba(0,0,0,.6)", lineHeight: 0.92, position: "absolute", left: 70 };
+  const t = ss(15) + 2.2; const ox = OX.roofs; const p: V3 = [ox + 0.5, 21, -26]; const l: V3 = [ox + 0, 25, -92]; const focus = 48; const cam: V3 = [p[0] - ox, p[1], p[2]];
+  const stroke: React.CSSProperties = { fontFamily: "'Lilita One', sans-serif", textTransform: "uppercase", WebkitTextStroke: "20px #140a0c", paintOrder: "stroke fill", textShadow: "0 14px 0 rgba(0,0,0,.5), 0 0 60px rgba(0,0,0,.7)", lineHeight: 0.9, position: "absolute", left: 0, right: 0, textAlign: "center" };
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 46, position: p }} gl={{ antialias: true }}>
-        <Rig p={p} l={l} fov={46} roll={0} />
-        <group position={[ox, 0, 0]}><Roofs t={t} cam={[p[0] - ox, p[1], p[2]]} /><Bx g={[7, 0.4, 4]} p={[4.4, 21.6, -42]} m={M("#6a7aa8", null, 0.6, "#3a4a7a", 0.6)} /><Char look="victor" expr="grin" t={t} p={[4.4, 21.8, -42]} cam={[p[0] - ox, p[1], p[2]]} scale={1.5} pose="hold" tint="#ffe0c0" seed={5} handR={<mesh position={[0, -0.05, 0.05]}><boxGeometry args={[0.5, 0.3, 0.15]} /><meshBasicMaterial color="#6fa05a" /></mesh>} /></group>
-        <PostFX focus={focus} range={70} bokeh={2.0} frame={0} grain={0.18} />
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 62, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={62} roll={0.02} />
+        <group position={[ox, 0, 0]}><Roofs t={t} cam={cam} />
+          <Bx g={[5.2, 0.4, 3]} p={[0.9, 17.4, -31.5]} m={M("#6a7aa8", null, 0.6, "#3a4a7a", 0.6)} />
+          <Char look="victor" expr="grin" t={t} p={[0.9, 17.6, -31.5]} cam={cam} scale={1.45} pose="cheer" tint="#ffe0c0" seed={5} />
+          {[[-1.6, 0.5], [-0.8, 1.2]].map(([x, y], i) => <mesh key={i} position={[x, 19.2 + (y as number), -31.8]} rotation={[0, 0, (i - 0.5) * 0.5]}><boxGeometry args={[1.1, 0.55, 0.12]} /><meshBasicMaterial color="#79b05f" /></mesh>)}
+        </group>
+        <PostFX focus={focus} range={90} bokeh={1.6} frame={0} grain={0.14} />
       </ThreeCanvas>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 60% 40%, rgba(0,0,0,0) 40%, rgba(8,5,6,.6) 100%)" }} />
-      <div style={{ ...stroke, top: 70, fontSize: 190, color: "#fff" }}>He sold the<br />Eiffel Tower</div>
-      <div style={{ ...stroke, bottom: 60, fontSize: 280, color: "#ffd84a", transform: "rotate(-3deg)" }}>Twice.</div>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 38%, rgba(255,170,90,.28) 0%, rgba(0,0,0,0) 46%)", mixBlendMode: "screen" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 38%, rgba(6,3,6,.72) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,6,20,.78) 0%, rgba(10,6,20,0) 24%, rgba(10,6,20,0) 66%, rgba(10,6,20,.82) 100%)" }} />
+      <div style={{ ...stroke, top: 90, fontSize: 168, color: "#fff" }}>He sold the<br />Eiffel Tower</div>
+      <div style={{ ...stroke, bottom: 40, fontSize: 290, color: "#ffd84a", transform: "rotate(-4deg)", WebkitTextStroke: "22px #140a0c" }}>Twice.</div>
+      <div style={{ position: "absolute", top: 560, right: 52, fontFamily: "'Lilita One', sans-serif", fontSize: 62, color: "#140a0c", background: "#ffd84a", padding: "10px 28px", borderRadius: 14, transform: "rotate(6deg)", boxShadow: "0 8px 0 rgba(0,0,0,.45)" }}>TRUE STORY</div>
     </AbsoluteFill>
   );
 };

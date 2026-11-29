@@ -151,23 +151,28 @@ export const Molasses: React.FC = () => {
   );
 };
 
-/** YouTube thumbnail (1920x1080) from the video's own Boston scene. Render: npx remotion still src/index.ts MolassesThumb out\molasses_thumb.png */
+/** Shorts cover (1080x1920). Render: npx remotion still src/index.ts MolassesThumb out\\molasses_thumb.png */
 export const MolassesThumb: React.FC = () => {
   const { width, height } = useVideoConfig();
   const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
   React.useEffect(() => { const h = delayRender("fonts"); loadFonts().then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
   if (!ok) return <AbsoluteFill style={{ background: "#0c0806" }} />;
-  const t = TB + 2.4; const p: V3 = [0.6, 6.2, 8]; const l: V3 = [0, 4.2, -22]; const stroke: React.CSSProperties = { fontFamily: "'Lilita One', sans-serif", textTransform: "uppercase", WebkitTextStroke: "16px #140a0c", paintOrder: "stroke fill", textShadow: "0 10px 0 rgba(0,0,0,.45), 0 0 40px rgba(0,0,0,.6)", lineHeight: 0.92, position: "absolute", left: 70 };
+  const t = TB + 2.5; const zf = -56 + 2.5 * WAVE_SPEED; const p: V3 = [5.4, 1.3, zf + 14]; const l: V3 = [-1.2, 7.4, zf - 1]; const cam: V3 = p;
+  const stroke: React.CSSProperties = { fontFamily: "'Lilita One', sans-serif", textTransform: "uppercase", WebkitTextStroke: "20px #140a0c", paintOrder: "stroke fill", textShadow: "0 14px 0 rgba(0,0,0,.5), 0 0 60px rgba(0,0,0,.7)", lineHeight: 0.9, position: "absolute", left: 0, right: 0, textAlign: "center" };
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 56, position: p }} gl={{ antialias: true }}>
-        <Rig p={p} l={l} fov={56} roll={0} />
-        <Boston t={t} cam={p} tw={TB} showFolk="run" paint={1} burst={TB} />
-        <PostFX focus={30} range={40} bokeh={1.8} frame={0} grain={0.16} />
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 62, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={62} roll={-0.03} />
+        <Boston t={t} cam={cam} tw={TB} showFolk="none" paint={1} burst={TB} />
+        <Char look="dealer2" expr="shock" t={t} p={[2.2, 0, zf + 9]} cam={cam} scale={1.4} pose="walk" gait={3} amp={2.4} lean={0.12} tint="#ffeedd" seed={21} />
+        <PostFX focus={14} range={30} bokeh={2.0} frame={0} grain={0.16} />
       </ThreeCanvas>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 55% 45%, rgba(0,0,0,0) 40%, rgba(8,5,6,.55) 100%)" }} />
-      <div style={{ ...stroke, top: 56, fontSize: 168, color: "#fff" }}>A wave of<br />molasses</div>
-      <div style={{ ...stroke, bottom: 50, right: 70, left: "auto", fontSize: 230, color: "#ffd84a", transform: "rotate(-2deg)", textAlign: "right" }}>hit Boston</div>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(255,150,70,.30) 0%, rgba(0,0,0,0) 50%)", mixBlendMode: "screen" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 36%, rgba(8,4,4,.72) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(20,8,4,.8) 0%, rgba(20,8,4,0) 26%, rgba(20,8,4,0) 64%, rgba(20,8,4,.85) 100%)" }} />
+      <div style={{ ...stroke, top: 90, fontSize: 170, color: "#fff" }}>A wave of<br />molasses</div>
+      <div style={{ ...stroke, bottom: 70, fontSize: 176, color: "#ffd84a", transform: "rotate(-3deg)", WebkitTextStroke: "20px #140a0c", whiteSpace: "nowrap" }}>hit Boston</div>
+      <div style={{ position: "absolute", top: 560, right: 44, fontFamily: "'Lilita One', sans-serif", fontSize: 76, color: "#fff", background: "#c7312a", padding: "10px 30px", borderRadius: 16, transform: "rotate(7deg)", boxShadow: "0 8px 0 rgba(0,0,0,.5)" }}>35 MPH</div>
     </AbsoluteFill>
   );
 };
