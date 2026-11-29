@@ -35,7 +35,7 @@ const SHOTS: Shot[] = [
     render: (t, c) => <Boston t={t} cam={c} showFolk="none" paint={0} /> },
   { id: "leak", at: gap(3), tr: "iris", world: "boston",
     cam: (u) => ({ p: lv([2.4, 1.9, -37], [-2.2, 2.1, -40], ez(u)), l: lv([0, 3.4, -54], [0, 2.6, -54], u), fov: mix(48, 42, u) }),
-    render: (t, c) => <Boston t={t} cam={c} showFolk={t > ss(4) - 0.2 ? "kids" : "none"} paint={0} /> },
+    render: (t, c) => <Boston t={t} cam={c} showFolk="kids" paint={0} /> },
   { id: "paint", at: gap(5), tr: "iris", world: "boston",
     cam: (u) => ({ p: lv([-7, 3.2, -38], [6, 3.8, -39], ez(u)), l: [0, 3.8, -54], fov: mix(48, 44, u) }),
     render: (t, c) => { const pr = clamp((t - ss(5) - 0.3) / 1.9); return <><Boston t={t} cam={c} showFolk="none" paint={pr} /><Char look="dealer2" expr="deadpan" t={t} p={[-7 + pr * 14, 0, -52.6]} cam={c} scale={1.05} pose="crank" power={0.8} tint="#ffeedd" seed={5} handR={<mesh position={[0, -0.14, 0.05]}><boxGeometry args={[0.16, 0.34, 0.06]} /><meshBasicMaterial color="#6a3e22" /></mesh>} /></>; } },
@@ -64,7 +64,7 @@ const SHOTS: Shot[] = [
     cam: (u, s, d) => { const k = sm((s - (d * 0.4)) / 1.0); return { p: lv([0.5, 3.2, 13], [1.7, 3.5, 2.6], k), l: lv([0, 2.2, -2], [1.7, 1.3, 0.7], k), fov: mix(46, 32, k) }; },
     render: (t, c) => <Court t={t} cam={c} /> },
   { id: "final", at: gap(14), tr: "dip", world: "boston",
-    cam: (u) => ({ p: lv([-3, 1.4, 22], [-1.5, 1.8, 40], ez(u)), l: lv([0, 3, -4], [0, 3.4, -4], u), fov: 46 }),
+    cam: (u) => ({ p: lv([-3.5, 1.7, 38], [-2, 2.4, 56], ez(u)), l: lv([0, 3, -2], [0, 3.6, -4], u), fov: 44 }),
     render: (t, c) => <Boston t={t} cam={c} tw={TF} sign showFolk="none" paint={1} leak={false} burst={TF} /> },
 ];
 const END = TOTAL;

@@ -6,6 +6,7 @@ import { tx } from "../eiffel/tex";
 import { wt, ss, se, clamp, sm, pop } from "./timeline";
 
 const MOL = () => memo("molMat", () => new THREE.MeshStandardMaterial({ vertexColors: true, color: "#ffffff", roughness: 0.4, metalness: 0.05, emissive: "#5a2a0c", emissiveIntensity: 0.8 }));
+const MOLW = () => memo("molW", () => new THREE.MeshStandardMaterial({ vertexColors: true, color: "#ffffff", roughness: 0.22, metalness: 0.12, emissive: "#4a2208", emissiveIntensity: 0.7, side: THREE.DoubleSide }));
 const MOLF = () => M("#6a3410", null, 0.14, "#4a2208", 0.9, { metalness: 0.15 });
 export const WAVE_SPEED = 19;
 const moundGeo = (sx: number, sy: number, sz: number, seed: number) => memo(`mound${sx}${sy}${sz}${seed}`, () => {
@@ -16,24 +17,34 @@ const moundGeo = (sx: number, sy: number, sz: number, seed: number) => memo(`mou
   }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
 });
-const waveGeo = () => memo("waveGeo2", () => {
-  const sh = new THREE.Shape(); const P: [number, number][] = [[-11, 0], [-11, 2.6], [-7, 5.6], [-3.2, 8.4], [-0.4, 10.0], [1.8, 10.2], [3.4, 9.2], [3.6, 7.6], [2.8, 6.4], [3.4, 4.6], [3.2, 2.0], [4.0, 0]];
-  sh.moveTo(-P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) sh.lineTo(-P[i][0], P[i][1]); sh.closePath();
-  const g = new THREE.ExtrudeGeometry(sh, { depth: 14.6, bevelEnabled: true, bevelThickness: 0.9, bevelSize: 0.9, bevelSegments: 6, curveSegments: 8 }); g.translate(0, 0, -7.3); g.rotateY(Math.PI / 2);
-  const pos = g.attributes.position; const col = new Float32Array(pos.count * 3); const lo = new THREE.Color("#4a200a"), hi = new THREE.Color("#b8742a");
-  for (let i = 0; i < pos.count; i++) { const k = Math.min(1, Math.max(0, pos.getY(i) / 10.4)); const c = lo.clone().lerp(hi, k ** 1.5); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-  g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+const waveGeo = () => memo("waveGeo3", () => {
+  const prof: [number, number][] = [[-13, 0.2], [-10.5, 1.4], [-7, 3.8], [-3.6, 6.9], [-0.6, 9.2], [2.0, 10.4], [3.9, 10.0], [5.0, 8.7], [5.2, 7.3], [4.4, 6.2], [3.9, 5.0], [4.5, 3.2], [5.3, 1.3], [6.2, 0.2]];
+  const curve = new THREE.CatmullRomCurve3(prof.map(([z, y]) => new THREE.Vector3(0, y, z)), false, "catmullrom", 0.5);
+  const NV = 70, NX = 46, W = 8.3; const pos = new Float32Array((NV + 1) * (NX + 1) * 3); const col = new Float32Array((NV + 1) * (NX + 1) * 3); const idxs: number[] = [];
+  const lo = new THREE.Color("#3e1a08"), mid = new THREE.Color("#8a4414"), hi = new THREE.Color("#e0933a");
+  for (let j = 0; j <= NV; j++) { const v = j / NV; const q = curve.getPoint(v); for (let i = 0; i <= NX; i++) {
+    const u = i / NX * 2 - 1; const x = u * W; const edge = 1 - Math.pow(Math.abs(u), 3.2) * 0.42; const lump = 1 + 0.05 * Math.sin(x * 1.1 + 0.8) + 0.03 * Math.sin(x * 2.3 + 2.1) + 0.015 * Math.sin(x * 4.1 + q.y * 0.6);
+    const front = Math.max(0, (v - 0.45) / 0.55); const tongue = Math.sin(x * 1.4 + q.y * 0.3) * 0.32 * front + Math.sin(x * 2.6 + 1.0) * 0.12 * front;
+    const y = q.y * edge * lump; const z = q.z + tongue - (1 - edge) * 1.8; const k = (j * (NX + 1) + i) * 3; pos[k] = x; pos[k + 1] = y; pos[k + 2] = z;
+    const h = Math.min(1, y / 10.4); const c = h < 0.5 ? lo.clone().lerp(mid, h * 2) : mid.clone().lerp(hi, (h - 0.5) * 2); col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; } }
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NX; i++) { const a0 = j * (NX + 1) + i, b0 = a0 + 1, c0 = a0 + NX + 1, d0 = c0 + 1; idxs.push(a0, c0, b0, b0, c0, d0); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.setIndex(idxs); g.computeVertexNormals(); return g;
 });
 const frontZ = (t: number, tw: number | null) => (tw === null || t < tw ? -56 : Math.min(80, -56 + (t - tw) * WAVE_SPEED));
 
-const Horse: React.FC<{ p: V3; ry: number; t: number }> = ({ p, ry, t }) => (
-  <group position={p} rotation={[0, ry, 0]}>
-    <Bx g={[0.9, 1.0, 2.3]} p={[0, 1.7, 0]} m={M("#6a3e22", null, 0.8)} />
-    {[[-0.3, -0.85], [0.3, -0.85], [-0.3, 0.85], [0.3, 0.85]].map(([x, z], i) => <Bx key={i} g={[0.2, 1.3, 0.2]} p={[x, 0.65, z]} m={M("#4a2a16", null, 0.8)} r={[Math.sin(t * 2 + i) * 0.05, 0, 0]} />)}
-    <Bx g={[0.4, 1.2, 0.5]} p={[0, 2.3, 1.2]} m={M("#6a3e22", null, 0.8)} r={[0.5, 0, 0]} /><Bx g={[0.4, 0.4, 0.8]} p={[0, 2.8, 1.65]} m={M("#6a3e22", null, 0.8)} r={[0.3, 0, 0]} />
-    <Bx g={[0.08, 0.7, 0.5]} p={[0, 2.5, 0.75]} m={M("#1c1410", null, 0.9)} /><Bx g={[0.15, 0.9, 0.15]} p={[0, 1.4, -1.25]} m={M("#1c1410", null, 0.9)} r={[0.3 + Math.sin(t * 2) * 0.1, 0, 0]} />
-  </group>
-);
+const Horse: React.FC<{ p: V3; ry: number; t: number }> = ({ p, ry, t }) => {
+  const coat = M("#7a4a2a", null, 0.55), dk = M("#2a1a10", null, 0.7), lt = M("#8a5a38", null, 0.55); const sw = Math.sin(t * 1.6) * 0.06;
+  const leg = (x: number, z: number, ph: number) => <group key={`${x}${z}`} position={[x, 1.35, z]} rotation={[Math.sin(t * 1.6 + ph) * 0.08, 0, 0]}><Cy r={0.15} rb={0.1} h={0.75} p={[0, -0.35, 0]} m={coat} s={10} /><Cy r={0.085} rb={0.07} h={0.7} p={[0, -1.0, 0.03]} m={coat} s={10} /><Cy r={0.11} rb={0.12} h={0.14} p={[0, -1.4, 0.04]} m={dk} s={10} /></group>;
+  return (
+    <group position={p} rotation={[0, ry, 0]}>
+      <Sp r={1} p={[0, 1.85, 0.05]} m={coat} sc={[0.55, 0.6, 1.25]} /><Sp r={1} p={[0, 1.9, 0.95]} m={lt} sc={[0.5, 0.58, 0.55]} /><Sp r={1} p={[0, 1.88, -0.9]} m={coat} sc={[0.56, 0.62, 0.6]} />
+      <group position={[0, 2.25, 1.25]} rotation={[-0.75 + sw * 0.4, 0, 0]}><Cy r={0.2} rb={0.34} h={1.25} p={[0, 0.45, 0]} m={coat} s={12} /><Bx g={[0.06, 1.1, 0.16]} p={[0, 0.5, -0.28]} m={dk} cast={false} /></group>
+      <group position={[0, 2.85, 1.75]} rotation={[0.55 + sw, 0, 0]}><Sp r={1} p={[0, 0, 0]} m={coat} sc={[0.2, 0.24, 0.5]} /><Sp r={1} p={[0, -0.18, 0.46]} m={lt} sc={[0.15, 0.15, 0.2]} /><Sp r={0.04} p={[0.17, 0.05, 0.12]} m={M("#0a0806", null, 0.2)} /><Sp r={0.04} p={[-0.17, 0.05, 0.12]} m={M("#0a0806", null, 0.2)} />{[-0.1, 0.1].map((x) => <mesh key={x} geometry={memo("ear", () => new THREE.ConeGeometry(0.06, 0.26, 6))} material={coat} position={[x, 0.3, -0.12]} />)}</group>
+      {leg(-0.28, 1.0, 0)}{leg(0.28, 1.0, 3)}{leg(-0.3, -0.95, 3)}{leg(0.3, -0.95, 0)}
+      <group position={[0, 2.1, -1.45]} rotation={[0.5 + Math.sin(t * 2.2) * 0.12, 0, 0]}><Cy r={0.07} rb={0.14} h={1.1} p={[0, -0.5, 0]} m={dk} s={8} /></group>
+    </group>
+  );
+};
 const Cart: React.FC<{ p: V3; t: number }> = ({ p, t }) => (
   <group position={p}>
     <Horse p={[0, 0, 2.6]} ry={0} t={t} />
@@ -78,8 +89,9 @@ const BostonStatic = React.memo(({ dusk }: { dusk: boolean }) => {
     </group>
   );
 });
+const arcPatch = (th0: number, dth: number, y0: number, h: number, r: number) => memo(`arc${th0}${dth}${y0}${h}${r}`, () => { const g = new THREE.CylinderGeometry(r, r, h, 6, 1, true, th0, dth); g.translate(0, y0, 0); return g; });
 const Tank: React.FC<{ t: number; paint: number; burst: number | null; shake: number }> = ({ t, paint, burst, shake }) => {
-  const sh = shake * (Math.sin(t * 61) * 0.06 + Math.sin(t * 37) * 0.05);
+  const sh = shake * (Math.sin(t * 61) * 0.06 + Math.sin(t * 37) * 0.05); const N = 16; const th0 = -0.5, span = 1.0, dth = span / N;
   return (
     <group position={[sh, 0, -70]}>
       <mesh position={[0, 10, 0]} castShadow receiveShadow><cylinderGeometry args={[16, 16, 20, 56, 1]} /><meshStandardMaterial map={tx2("tank", 9, 1)} roughness={0.6} metalness={0.15} color="#e8c8a8" emissive="#6a4a34" emissiveMap={tx2("tank", 9, 1)} emissiveIntensity={0.55} /></mesh>
@@ -87,25 +99,33 @@ const Tank: React.FC<{ t: number; paint: number; burst: number | null; shake: nu
       {[3, 7, 11, 15, 19].map((y) => <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[16.1, 0.16, 6, 56]} /><meshStandardMaterial color="#3a281c" roughness={0.5} metalness={0.4} /></mesh>)}
       <Cy r={16.8} h={0.9} p={[0, 0.45, 0]} m={M("#6a6a74", null, 0.9)} s={56} />
       <Bx g={[6.4, 2.2, 0.16]} p={[0, 15.5, 16.1]} m={M("#ffffff", tx2("purity"), 0.7)} />
-      {[3.4, 5.2].map((x) => <Bx key={x} g={[0.16, 18, 0.1]} p={[x, 9.5, 16.1]} m={M("#1a1a1e", null, 0.6)} />)}
-      {/* rust patch that the paint covers */}
-      <mesh position={[0, 4.3, 16.14]}><planeGeometry args={[14, 5.6]} /><meshStandardMaterial color="#a8602e" roughness={0.9} emissive="#2a1004" emissiveIntensity={0.3} /></mesh>
-      {paint > 0 ? <mesh position={[-7 + paint * 7, 4.3, 16.2]}><planeGeometry args={[14 * paint, 5.6]} /><meshStandardMaterial color="#5a3a24" roughness={0.6} /></mesh> : null}
-      {/* gash after the burst */}
+      {/* the weak spot: rusty, stained plates that follow the curve of the tank */}
+      <mesh geometry={arcPatch(th0, span, 4.2, 6.4, 16.05)} material={M("#8a4a24", null, 0.9, "#3a1808", 0.5, { side: THREE.DoubleSide })} />
+      {Array.from({ length: 9 }, (_, i) => { const th = th0 + 0.07 + i * 0.115; return <mesh key={i} position={[Math.sin(th) * 16.08, 4.4 - (i % 3) * 0.6, Math.cos(th) * 16.08]} rotation={[0, th, 0]}><planeGeometry args={[0.5 + (i % 3) * 0.2, 5 + (i % 4)]} /><meshStandardMaterial color="#5a2a0c" roughness={0.9} transparent opacity={0.55} /></mesh>; })}
+      {/* fresh brown paint, laid in strokes from left to right over the rust */}
+      {Array.from({ length: N }, (_, i) => (i < paint * N ? <mesh key={i} geometry={arcPatch(th0 + i * dth, dth * 1.02, 4.2, 6.5, 16.12)} material={M(i % 2 ? "#5c3a26" : "#654230", null, 0.45, undefined, 1, { side: THREE.DoubleSide })} /> : null))}
       {burst !== null && t > burst ? <group position={[0, 5, 16.22]}><mesh><planeGeometry args={[10 * Math.min(1, (t - burst) * 6), 9]} /><meshBasicMaterial color="#120804" /></mesh><Glow p={[0, 0, 0.3]} s={14} c="#6a3010" o={0.6} /></group> : null}
     </group>
   );
 };
+/** a real leak: a seam with molasses oozing out, running down in glossy rivulets with fat drops, and a spreading puddle */
 const Leak: React.FC<{ t: number; on: boolean }> = ({ t, on }) => {
-  if (!on) return null; const drips = [-4.8, -2.4, -0.4, 1.8, 3.6, 5.4];
+  if (!on) return null; const mat = M("#7a3a0c", null, 0.08, "#5a2808", 0.7, { metalness: 0.35 }); const seamY = 6.6;
+  const rivs = [-0.42, -0.30, -0.17, -0.05, 0.08, 0.2, 0.32, 0.43];
   return (
     <group position={[0, 0, -70]}>
-      {drips.map((x, i) => { const u = ((t * (0.5 + (i % 3) * 0.12) + i * 0.31) % 1); const y = 6.4 - u * u * 6.2; return (
-        <group key={i}>
-          <mesh position={[x, 3.4, 16.18]}><planeGeometry args={[0.16, 6.2]} /><meshStandardMaterial color="#5a2c0e" roughness={0.2} metalness={0.2} transparent opacity={0.55} /></mesh>
-          <mesh position={[x, y, 16.35]} scale={[1, 1.6, 1]}><sphereGeometry args={[0.2, 10, 8]} /><meshStandardMaterial color="#7a3c12" roughness={0.12} metalness={0.3} emissive="#6a3410" emissiveIntensity={0.8} /></mesh>
-          <mesh position={[x, 0.14, 17.2]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.7 + 0.3 * Math.sin(t + i), 16]} /><meshStandardMaterial color="#2a1206" roughness={0.1} metalness={0.3} /></mesh>
-        </group>); })}
+      <group position={[0, seamY, 0]} rotation={[0, -1.0708, 0]}><mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[16.12, 0.09, 6, 90, 1.0]} /><meshStandardMaterial color="#4a2208" roughness={0.1} metalness={0.4} /></mesh></group>
+      {rivs.map((th, i) => {
+        const L0 = 2.2 + ((i * 7) % 5) * 0.75; const grow = 0.55 + 0.45 * Math.sin(t * 0.35 + i); const L = L0 * grow + 0.6; const x = Math.sin(th) * 16.16, z = Math.cos(th) * 16.16;
+        const u = (t * (0.42 + (i % 3) * 0.1) + i * 0.29) % 1; const dy = seamY - L - u * u * (seamY - L - 0.2);
+        return (
+          <group key={i}>
+            <mesh position={[x, seamY - L / 2, z]} rotation={[0, th, 0]} scale={[0.16 + (i % 2) * 0.05, L / 2, 0.1]}><sphereGeometry args={[1, 12, 10]} /><primitive object={mat} attach="material" /></mesh>
+            <mesh position={[x, seamY - L, z + Math.cos(th) * 0.03]} rotation={[0, th, 0]} scale={[0.26, 0.3, 0.2]}><sphereGeometry args={[1, 12, 10]} /><primitive object={mat} attach="material" /></mesh>
+            <mesh position={[x, dy, z + Math.cos(th) * 0.28]} scale={[0.2, 0.3, 0.2]}><sphereGeometry args={[1, 10, 8]} /><primitive object={mat} attach="material" /></mesh>
+          </group>);
+      })}
+      <mesh position={[0, 0.12, 17.6]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 0.38, 1]}><circleGeometry args={[7.4 + Math.sin(t * 0.5) * 0.25, 40]} /><meshStandardMaterial color="#5a2a0a" roughness={0.06} metalness={0.45} emissive="#4a2208" emissiveIntensity={0.6} /></mesh>
     </group>
   );
 };
@@ -124,7 +144,10 @@ export const Boston: React.FC<BostonProps> = ({ t, cam, tw = null, paint = 1, le
   }
   if (showFolk === "kids") {
     const cup = <mesh position={[0, -0.12, 0.05]}><cylinderGeometry args={[0.1, 0.07, 0.16, 10]} /><meshBasicMaterial color="#c8c0b0" /></mesh>;
-    folk.push(<Char key="k1" look="cap" expr="grin" t={t} p={[-3.8, 0, -50.4]} cam={cam} scale={0.7} tint="#ffeedd" seed={6} pose="hold" handR={cup} />, <Char key="k2" look="dealer2" expr="smile" t={t} p={[0.2, 0, -49.2]} cam={cam} scale={1} tint="#ffeedd" seed={9} pose="hold" handR={cup} />, <Char key="k3" look="gendarme" expr="smile" t={t} p={[4.2, 0, -50.8]} cam={cam} scale={0.8} tint="#ffeedd" seed={11} pose="hold" handR={cup} />);
+    const ts = tw ?? 0; void ts; const t0 = ss(3) - 0.5;
+    const walkIn = (from: number, to: number, delay: number, dur: number) => { const u = clamp((t - t0 - delay) / dur); return { x: from + (to - from) * sm(u), moving: u > 0 && u < 1 }; };
+    const k1 = walkIn(-16, -3.9, 0.0, 3.2), k2 = walkIn(16, 0.9, 0.8, 3.4), k3 = walkIn(-15, 4.4, 1.4, 4.0);
+    folk.push(<Char key="k1" look="cap" expr="grin" t={t} p={[k1.x, 0, -49.8]} cam={cam} scale={0.7} tint="#ffeedd" seed={6} pose={k1.moving ? "walk" : "hold"} gait={1.0} amp={1.0} handR={cup} />, <Char key="k2" look="dealer2" expr="smile" t={t} p={[k2.x, 0, -48.6]} cam={cam} scale={1} tint="#ffeedd" seed={9} pose={k2.moving ? "walk" : "hold"} gait={1.0} amp={1.0} handR={cup} />, <Char key="k3" look="gendarme" expr="smile" t={t} p={[k3.x, 0, -50.2]} cam={cam} scale={0.8} tint="#ffeedd" seed={11} pose={k3.moving ? "walk" : "hold"} gait={1.0} amp={1.0} handR={cup} />);
   }
   if (showFolk === "run") {
     const rn = [[-3, 0], [3.2, 1], [-0.5, 2], [2, 3], [-5, 4], [5.5, 5]];
@@ -139,13 +162,13 @@ export const Boston: React.FC<BostonProps> = ({ t, cam, tw = null, paint = 1, le
       <BostonStatic dusk={dusk} />
       <Tank t={t} paint={paint} burst={burst} shake={shake} /><Leak t={t} on={leak} />
       {/* the molasses: flood sheet + the wave */}
-      {(waving || flooded) ? <mesh material={MOLF()} position={[0, 0.34, -56 + floodLen / 2]} scale={[1, 1, 1]}><boxGeometry args={[16, 0.68, floodLen]} /></mesh> : null}
-      {(waving || flooded) ? <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.7, -56 + floodLen / 2]}><planeGeometry args={[16, floodLen]} /><meshStandardMaterial color="#7a3c12" roughness={0.08} metalness={0.4} emissive="#4a2208" emissiveIntensity={0.8} /></mesh> : null}
-      {waving && zf < 70 ? <group position={[0, 0, zf - 3.4]}><mesh geometry={waveGeo()} material={MOL()} castShadow />{Array.from({ length: 7 }, (_, i) => <mesh key={i} geometry={moundGeo(1.5, 1.1, 1.4, i)} material={MOL()} position={[-6 + i * 2, 9.4 + Math.sin(t * 4 + i) * 0.3, 2.2]} />)}<Splat t={t} z0={1} /><Glow p={[0, 9, 2]} s={12} c="#ff9a50" o={0.18} /></group> : null}
+      {(waving || flooded) ? <mesh material={MOLF()} position={[0, 0.3, -56 + floodLen / 2]}><boxGeometry args={[16, 0.6, floodLen]} /></mesh> : null}
+      
+      {waving && zf < 70 ? <group position={[0, 0, zf - 3.4]}><mesh geometry={waveGeo()} material={MOLW()} castShadow /><Splat t={t} z0={1} /><Glow p={[0, 9, 2]} s={12} c="#ff9a50" o={0.18} /></group> : null}
       {folk}
       {/* 21 lanterns, one for each person */}
       {lanternsAt !== null ? Array.from({ length: 21 }, (_, i) => { const k = clamp((t - (lanternsAt + i * 0.11)) / 0.35); const row = i % 3, col = Math.floor(i / 3); return k > 0 ? <group key={i} position={[(row - 1) * 3.2, 0.95 + Math.sin(t * 1.6 + i) * 0.04, 8 - col * 5.6]} scale={[k, k, k]}><Cy r={0.16} h={0.3} p={[0, 0.15, 0]} m={M("#fff0c8", null, 0.4, "#ffa830", 2.2)} s={10} cast={false} /><Glow p={[0, 0.25, 0]} s={1.7} c="#ffb860" o={0.85} /></group> : null; }) : null}
-      {sign ? <group position={[0, 0, 2]}><Cy r={0.1} h={3.4} p={[0, 1.7, 0]} m={M("#4a3a2a", null, 0.8)} s={8} /><Bx g={[3.6, 1.8, 0.12]} p={[0, 3.6, 0]} m={M("#ffffff", tx2("slowSign"), 0.6)} /></group> : null}
+      {sign ? (() => { const hit = clamp((zf - 0.5) / 5); const gone = zf > 14; return gone ? null : <group position={[0, 0, 2]} rotation={[hit * 0.9, 0, hit * 0.5]}><Cy r={0.1} h={3.4} p={[0, 1.7, 0]} m={M("#4a3a2a", null, 0.8)} s={8} /><Bx g={[3.6, 1.8, 0.14]} p={[0, 3.6, 0]} m={M("#4a3a2a", null, 0.8)} /><mesh position={[0, 3.6, 0.08]}><planeGeometry args={[3.4, 1.7]} /><meshStandardMaterial map={tx2("slowSign")} roughness={0.6} emissive="#ffffff" emissiveMap={tx2("slowSign")} emissiveIntensity={0.3} /></mesh><mesh position={[0, 3.6, -0.08]} rotation={[0, Math.PI, 0]}><planeGeometry args={[3.4, 1.7]} /><meshStandardMaterial map={tx2("slowSign")} roughness={0.6} /></mesh></group>; })() : null}
     </group>
   );
 };
