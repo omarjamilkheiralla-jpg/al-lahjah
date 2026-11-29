@@ -32,7 +32,7 @@ import { CharSheet } from "./full/CharSheet";
 
 import { Counter, CounterHero } from "./full/Counter";
 
-import { Molasses, MOLASSES_TOTAL, FPS as MOL_FPS } from "./molasses/Molasses";
+import { Molasses, MolassesThumb, MOLASSES_TOTAL, FPS as MOL_FPS } from "./molasses/Molasses";
 import { Eiffel, EiffelThumb, EIFFEL_TOTAL, FPS as EIF_FPS } from "./eiffel/Eiffel";
 
 export const FPS = 30;
@@ -69,6 +69,7 @@ export const Root: React.FC = () => {
       <Composition id="Eiffel" component={Eiffel} durationInFrames={Math.ceil(EIFFEL_TOTAL * EIF_FPS)} fps={EIF_FPS} width={1080} height={1920} />
       <Composition id="EiffelThumb" component={EiffelThumb} durationInFrames={2} fps={30} width={1920} height={1080} />
       <Composition id="Molasses" component={Molasses} durationInFrames={Math.ceil(MOLASSES_TOTAL * MOL_FPS)} fps={MOL_FPS} width={1080} height={1920} />
+      <Composition id="MolassesThumb" component={MolassesThumb} durationInFrames={2} fps={30} width={1920} height={1080} />
       <Composition id="CounterHero" component={CounterHero} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{ look: "kyle" }} />
       <Composition id="TownThumb2" component={TownThumb2} durationInFrames={2} fps={30} width={1920} height={1080} />
       <Composition id="TownThumb" component={TownThumb} durationInFrames={2} fps={30} width={1920} height={1080} />

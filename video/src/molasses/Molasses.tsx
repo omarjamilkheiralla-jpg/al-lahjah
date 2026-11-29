@@ -150,3 +150,24 @@ export const Molasses: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** YouTube thumbnail (1920x1080) from the video's own Boston scene. Render: npx remotion still src/index.ts MolassesThumb out\molasses_thumb.png */
+export const MolassesThumb: React.FC = () => {
+  const { width, height } = useVideoConfig();
+  const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
+  React.useEffect(() => { const h = delayRender("fonts"); loadFonts().then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
+  if (!ok) return <AbsoluteFill style={{ background: "#0c0806" }} />;
+  const t = TB + 2.4; const p: V3 = [0.6, 6.2, 8]; const l: V3 = [0, 4.2, -22]; const stroke: React.CSSProperties = { fontFamily: "'Lilita One', sans-serif", textTransform: "uppercase", WebkitTextStroke: "16px #140a0c", paintOrder: "stroke fill", textShadow: "0 10px 0 rgba(0,0,0,.45), 0 0 40px rgba(0,0,0,.6)", lineHeight: 0.92, position: "absolute", left: 70 };
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 56, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={56} roll={0} />
+        <Boston t={t} cam={p} tw={TB} showFolk="run" paint={1} burst={TB} />
+        <PostFX focus={30} range={40} bokeh={1.8} frame={0} grain={0.16} />
+      </ThreeCanvas>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 55% 45%, rgba(0,0,0,0) 40%, rgba(8,5,6,.55) 100%)" }} />
+      <div style={{ ...stroke, top: 56, fontSize: 168, color: "#fff" }}>A wave of<br />molasses</div>
+      <div style={{ ...stroke, bottom: 50, right: 70, left: "auto", fontSize: 230, color: "#ffd84a", transform: "rotate(-2deg)", textAlign: "right" }}>hit Boston</div>
+    </AbsoluteFill>
+  );
+};
