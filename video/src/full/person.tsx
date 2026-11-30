@@ -2,6 +2,7 @@ import * as THREE from "three";
 import React, { useMemo } from "react";
 import { INKD, LOOKS, headTexture, torsoTexture, type Expr } from "./paint";
 import { rng } from "../hotel/kit";
+import { drawFace, newFaceSurface, type FaceP } from "./face";
 
 export type Pose = "idle" | "crank" | "cross" | "cheer" | "hold" | "point" | "shake" | "walk" | "sleep" | "salute";
 
@@ -67,10 +68,12 @@ export type PersonProps = {
   gait?: number;
   amp?: number;
   noBlink?: boolean;
+  /** expressive face rig (ref looks only): parameters drawn per frame on an overlay */
+  face?: FaceP;
 };
 
 export const Person2: React.FC<PersonProps> = ({
-  look, expr = "deadpan", t, position = [0, 0, 0], yaw = 0, scale = 1, seed = 1, pose = "idle", power = 1, lean = 0, tint = "#ffffff", handR, handL, still, stripes, emph = 0, gait = 1, amp = 1, noBlink,
+  look, expr = "deadpan", t, position = [0, 0, 0], yaw = 0, scale = 1, seed = 1, pose = "idle", power = 1, lean = 0, tint = "#ffffff", handR, handL, still, stripes, emph = 0, gait = 1, amp = 1, noBlink, face,
 }) => {
   const r = useMemo(() => rng(seed), [seed]);
   const ph = useMemo(() => r() * 6, [r]);
@@ -84,7 +87,10 @@ export const Person2: React.FC<PersonProps> = ({
   const headMat = useMemo(() => new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.04, side: THREE.DoubleSide }), []);
   const torsoMat = useMemo(() => new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.04, side: THREE.DoubleSide }), []);
   const boil = still ? 0 : Math.floor(t * 5 + seed) % 2;
-  headMat.map = headTexture(L, showExpr, lk, boil);
+  const rig = !!(face && L.ref);
+  headMat.map = headTexture(L, rig ? "blank" : showExpr, lk, rig ? 0 : boil);
+  const surf = useMemo(() => newFaceSurface(), []);
+  if (rig && face) { drawFace(surf.g, L, face); surf.t.needsUpdate = true; }
   headMat.color.set(tint);
   torsoMat.map = torsoTexture(L, lk, boil);
   torsoMat.color.set(tint);
@@ -137,10 +143,11 @@ export const Person2: React.FC<PersonProps> = ({
           </mesh>
         </group>
         {/* head */}
-        <group position={[0, 1.52, 0.03]} rotation={[0, 0, nod]} scale={[1 + (still ? 0 : Math.sin(t * 2.4 + ph) * 0.006), 1 - (still ? 0 : Math.sin(t * 2.4 + ph) * 0.006), 1]}>
+        <group position={[0, 1.52, 0.03]} rotation={[0, 0, nod + (rig && face ? face.tilt : 0)]} scale={[1 + (still ? 0 : Math.sin(t * 2.4 + ph) * 0.006) + (rig && face ? face.pop : 0) * 0.6, 1 - (still ? 0 : Math.sin(t * 2.4 + ph) * 0.006) + (rig && face ? face.pop : 0), 1]}>
           <mesh material={headMat} position={[0, 0.12, 0]}>
             <planeGeometry args={[1.43, 1.43]} />
           </mesh>
+          {rig ? <mesh position={[0, 0.12, 0.004]}><planeGeometry args={[1.43, 1.43]} /><meshBasicMaterial map={surf.t} transparent alphaTest={0.02} side={THREE.DoubleSide} color={tint} /></mesh> : null}
         </group>
         {/* front arm (screen-right) */}
         <Arm s={ang.bs} e={ang.be} x={0.27} z={0.05} prop={handR} />

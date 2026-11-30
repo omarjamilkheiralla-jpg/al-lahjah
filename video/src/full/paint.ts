@@ -17,7 +17,7 @@ export type Look = {
 
 export type Expr =
   | "deadpan" | "smug" | "worried" | "strain" | "shock" | "grin" | "sleep" | "blink"
-  | "laugh" | "angry" | "proud" | "think" | "smile" | "sad";
+  | "laugh" | "angry" | "proud" | "think" | "smile" | "sad" | "blank";
 
 const tex = (c: HTMLCanvasElement) => {
   const t = new THREE.CanvasTexture(c);
@@ -322,6 +322,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   const happyArc = (side: number) => { const x = cx + side * ex; inkStroke(g, [[x - 42, ey + 12], [x - 20, ey - 10], [x, ey - 18], [x + 20, ey - 10], [x + 42, ey + 12]], 11, 60 + side); };
   if (look.ref) {
     switch (expr) {
+      case "blank": break;
       case "smug": case "proud": refEye(-1, 0.5); refEye(1, 0.5); inkStroke(g, [[cx - ex - 40, ey - 44], [cx - ex + 40, ey - 54]], 9, 91); inkStroke(g, [[cx + ex - 40, ey - 58], [cx + ex + 40, ey - 44]], 9, 92); refMouth("smirk"); break;
       case "shock": case "worried": eye(-1, 1.25, 0, true); eye(1, 1.25, 0, true); brow(-1, 30, -4, 8); brow(1, 30, -4, 8); refMouth(expr === "shock" ? "oh" : "frown"); refSweat(); break;
       case "grin": case "smile": case "laugh": happyArc(-1); happyArc(1); refMouth("smile"); break;
@@ -356,7 +357,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     inkStroke(g, [[cx - ex + 60, ey - 4], [cx + ex - 60, ey - 4]], 8, 71);
     g.fillStyle = "rgba(255,255,255,0.18)"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * ex - 14, ey - 16, 18, 8, -0.6, 0, 7); g.fill(); }
   }
-  if (look.mustache) {
+  if (look.mustache && expr !== "blank") {
     g.fillStyle = look.hair;
     g.beginPath(); g.moveTo(cx, cy + ry * 0.4); g.quadraticCurveTo(cx - 70, cy + ry * 0.28, cx - 96, cy + ry * 0.5); g.quadraticCurveTo(cx - 40, cy + ry * 0.56, cx, cy + ry * 0.46);
     g.quadraticCurveTo(cx + 40, cy + ry * 0.56, cx + 96, cy + ry * 0.5); g.quadraticCurveTo(cx + 70, cy + ry * 0.28, cx, cy + ry * 0.4); g.fill();
