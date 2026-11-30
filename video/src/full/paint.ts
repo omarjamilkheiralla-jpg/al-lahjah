@@ -81,7 +81,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   const S = 512;
   const { c, g } = mkc(S, S);
   // draw the head at 78% inside the canvas (anchored at the chin) so tall hats fit without being clipped
-  g.save(); g.translate(S / 2, S * 0.9); g.scale(0.78, 0.78); g.translate(-S / 2, -S * 0.905);
+  const HK = look.hat ? 0.66 : 0.78; g.save(); g.translate(S / 2, S * 0.9); g.scale(HK, HK); g.translate(-S / 2, -S * 0.905);
   const cx = S / 2, cy = S * 0.5, rx = S * 0.41, ry = S * 0.405;
   const outline = blob(cx, cy, rx, ry, 100, 0.012, 5 + v * 7);
 
@@ -351,7 +351,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     case "sleep": inkStroke(g, [[cx - ex - 40, ey - 6], [cx - ex, ey + 20], [cx - ex + 40, ey - 6]], 12, 63); inkStroke(g, [[cx + ex - 40, ey - 6], [cx + ex, ey + 20], [cx + ex + 40, ey - 6]], 12, 64); brow(-1, 6, -6, 10); brow(1, 6, -6, 10); mouth("sleepO"); break;
     case "blink": inkStroke(g, [[cx - ex - 40, ey + 4], [cx - ex, ey + 12], [cx - ex + 40, ey + 4]], 12, 65); inkStroke(g, [[cx + ex - 40, ey + 4], [cx + ex, ey + 12], [cx + ex + 40, ey + 4]], 12, 66); brow(-1, 0, 4); brow(1, 0, 4); mouth("o"); break;
   }
-  if (look.glasses) {
+  if (look.glasses && expr !== "blank") {
     g.lineWidth = 9; g.strokeStyle = INKD;
     for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * ex, ey, 62, 54, 0, 0, 7); g.stroke(); }
     inkStroke(g, [[cx - ex + 60, ey - 4], [cx + ex - 60, ey - 4]], 8, 71);
@@ -480,6 +480,15 @@ export const LOOKS: Record<string, Look> = {
   teen: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#d85a2a", hairHi: "#f08a52", hairStyle: "fringe", ref: true, hat: "cap", hatColor: "#3a3a46", shirt: "#4a8a5a", shirtShade: "#2e5e3a", shirtHi: "#78b88a", pants: "#2c2c34" },
   mia: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#3a2220", hairHi: "#7a5048", hairStyle: "bun", ref: true, shirt: "#2f9f93", shirtShade: "#1b6c66", shirtHi: "#57c2b4", polo: "#2f9f93", tag: "MIA", badge: "#f3d36a", pants: "#2c2c34" },
   jo: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#6a4a32", hairHi: "#a87850", hairStyle: "side", ref: true, shirt: "#7a8a2a", shirtShade: "#54601a", shirtHi: "#a8b858", polo: "#7a8a2a", tag: "JO", badge: "#f3d36a", pants: "#2c2c34" },
+  ben: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#2a1a14", hairHi: "#6a4a3a", hairStyle: "side", ref: true, glasses: true, shirt: "#d0702a", shirtShade: "#9a4a14", shirtHi: "#f09a58", collar: "#fbf2e6", pants: "#3a3a4a" },
+  lena: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#a8502a", hairHi: "#d88a58", hairStyle: "bun", ref: true, glasses: true, shirt: "#e8c030", shirtShade: "#b08a10", shirtHi: "#f8e070", pants: "#3a4a6a" },
+  raj: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#16121a", hairHi: "#4a4458", hairStyle: "side", ref: true, mustache: true, shirt: "#a83a58", shirtShade: "#72243c", shirtHi: "#d06a88", collar: "#f6e8ec", pants: "#2a2a34" },
+  ivy: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#7a3a8a", hairHi: "#b070c4", hairStyle: "fringe", curl: true, ref: true, shirt: "#2fa0a0", shirtShade: "#1c6e6e", shirtHi: "#62c8c8", pants: "#3a3048" },
+  gus: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#a8a8b0", hairHi: "#e0e0e8", hairStyle: "side", ref: true, mustache: true, hat: "slouch", hatColor: "#5a6a3a", hatBand: "#2a3a1a", shirt: "#8a5a3a", shirtShade: "#5e3a22", shirtHi: "#b88a68", pants: "#3a3a30" },
+  ned: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#8a8a92", hairHi: "#d4d4dc", hairStyle: "bald", ref: true, glasses: true, bowtie: "#e8c030", shirt: "#4a6ab0", shirtShade: "#2e4680", shirtHi: "#7a9ae0", collar: "#f4f6fc", pants: "#2e3446" },
+  pia: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#b0b0b8", hairHi: "#e8e8f0", hairStyle: "bun", ref: true, glasses: true, shirt: "#a898d8", shirtShade: "#6e5ea8", shirtHi: "#d0c4f4", pants: "#4a4258" },
+  max: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#1a1a22", hairHi: "#52526a", hairStyle: "fringe", slick: true, ref: true, hat: "cap", hatColor: "#c0402a", shirt: "#3a3a46", shirtShade: "#22222c", shirtHi: "#6a6a7e", pants: "#22222a" },
+  dee: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#3a2418", hairHi: "#7a5238", hairStyle: "fringe", curl: true, ref: true, shirt: "#d0702a", shirtShade: "#9a4a14", shirtHi: "#f09a58", polo: "#d0702a", tag: "DEE", badge: "#f3d36a", pants: "#2c2c34" },
   victor: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#241a1c", hairHi: "#6a5a60", hairStyle: "side", slick: true, ref: true, mustache: true, shirt: "#2a2d3e", shirtShade: "#171a28", shirtHi: "#4a4f6a", collar: "#fbfbf6", bowtie: "#b8342e", pants: "#1f2230", hat: "top", hatColor: "#23232e", hatBand: "#b8342e" },
   poisson: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#6a4a32", hairHi: "#a87850", hairStyle: "fringe", ref: true, mustache: true, shirt: "#9a8a62", shirtShade: "#6e6040", shirtHi: "#c4b488", collar: "#fbfbf6", apron: "#d9d2bc", pants: "#4a3f34", hat: "bowler", hatColor: "#7a5a3c" },
   dealer: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#3a2a22", hairHi: "#7a5a46", hairStyle: "side", ref: true, shirt: "#5a7a8a", shirtShade: "#3a5262", shirtHi: "#86a8b8", collar: "#fbfbf6", pants: "#3a3a44", hat: "slouch", hatColor: "#7a6a4a", hatBand: "#3a2e1a", mustache: true },

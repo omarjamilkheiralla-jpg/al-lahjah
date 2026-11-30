@@ -8,7 +8,7 @@ from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__)); MODELS = sys.argv[1]
 SR = 44100
 SENT = json.load(open(os.path.join(HERE, "script_lines.json")))
-GAPS = [0.0, 0.5, 0.6, 0.6, 0.5, 0.6, 0.6, 0.6, 0.9, 0.7, 0.7, 0.7, 0.8]
+GAPS = [0.0, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.6, 0.4, 0.4, 0.4, 0.5]
 SPEED = 0.9
 from kokoro_onnx import Kokoro
 from faster_whisper import WhisperModel

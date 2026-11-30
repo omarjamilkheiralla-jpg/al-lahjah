@@ -2,6 +2,7 @@ import * as THREE from "three";
 import React from "react";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Person2, type Pose } from "../full/person";
+import { LOOKS } from "../full/paint";
 import type { Expr } from "../full/paint";
 import { memo, tx, rnd } from "./tex";
 
@@ -43,6 +44,23 @@ export const Char: React.FC<{
   const age = React.useContext(ShotAge);
   const hd = Math.hypot(cam[0] - p[0], cam[2] - p[2]); const ax = Math.min(1.2, Math.max(0, Math.atan2(cam[1] - (p[1] + 1.2), Math.max(0.5, hd)))) * (cam[1] > 6 ? 0.9 : 0);
   const a = yawOverride ?? Math.atan2(cam[0] - p[0], cam[2] - p[2]) * yawK;
+  if (cam[1] > 14 && LOOKS[look]) {
+    // bird's-eye: show the person from above (hair/hat, shoulders, arms, feet) instead of a flat billboard
+    const L = LOOKS[look]; const face = p[2] > -1.8 ? Math.PI : 0; const yaw = (yawOverride ?? 0) + face + Math.sin(p[0] * 3.1 + p[2]) * 0.25;
+    const hairC = L.hairStyle === "bald" ? L.skin : L.hair; const body = L.shirt; const flat = (r: number, y: number, c: string, sx = 1, sz = 1, emi = 0.25) => <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]} scale={[sx, sz, 1]}><circleGeometry args={[r, 28]} /><meshStandardMaterial color={c} roughness={0.7} emissive={c} emissiveIntensity={emi} /></mesh>;
+    return (
+      <group position={[p[0], p[1], p[2]]} rotation={[0, yaw, 0]} scale={scale}>
+        <Blob p={[0, 0, 0]} s={1.9} o={0.7} />
+        <mesh position={[0.2, 0.05, 0.42]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.13, 12]} /><meshBasicMaterial color="#1a1620" /></mesh><mesh position={[-0.2, 0.05, 0.42]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.13, 12]} /><meshBasicMaterial color="#1a1620" /></mesh>
+        {[-1, 1].map((sd) => <group key={sd}><mesh position={[sd * 0.5, 1.5, 0.12]} rotation={[-Math.PI / 2, 0, sd * 0.2]}><planeGeometry args={[0.2, 0.62]} /><meshStandardMaterial color={body} roughness={0.8} /></mesh><mesh position={[sd * 0.53, 1.5, 0.5]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.1, 10]} /><meshBasicMaterial color="#f4e6d6" /></mesh></group>)}
+        {flat(0.5, 1.45, body, 1.15, 0.62)}
+        {flat(0.3, 1.62, hairC, 1, 1, 0.3)}
+        {L.hairStyle !== "bald" ? flat(0.2, 1.64, L.hairHi, 0.6, 0.5, 0.4) : null}
+        {L.hairStyle === "bun" ? <mesh position={[0, 1.72, -0.12]}><sphereGeometry args={[0.12, 10, 8]} /><meshStandardMaterial color={L.hair} roughness={0.7} /></mesh> : null}
+        {L.hat ? <>{flat(0.46, 1.7, L.hatColor ?? "#444", 1, 1, 0.1)}{flat(0.28, 1.76, L.hatColor ?? "#444", 1, 1, 0.3)}{L.hat === "cap" ? <mesh position={[0, 1.72, 0.34]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.46, 0.28]} /><meshStandardMaterial color={L.hatColor ?? "#444"} roughness={0.6} /></mesh> : null}</> : null}
+      </group>
+    );
+  }
   return (
     <group>
       {shadow ? <Blob p={[p[0], p[1] + sit, p[2]]} s={1.7 * scale} /> : null}

@@ -19,8 +19,9 @@ export type FaceP = {
   tilt: number;                   // head roll (radians)
   pop: number;                    // head scale pop
   squint: number;                 // lower lid raise 0..1 (cheeks pushing up)
+  smirk: number;                  // one corner higher (right), 0..1
 };
-export const P0: FaceP = { browL: 0, browR: 0, tiltL: 0, tiltR: 0, openL: 0.78, openR: 0.78, arc: 0, lookX: 0, lookY: 0, smile: 0, mouthOpen: 0, mouthW: 1, teeth: 0, tongue: 0, blush: 0, sweat: 0, vein: 0, tear: 0, tilt: 0, pop: 0, squint: 0 };
+export const P0: FaceP = { browL: 0, browR: 0, tiltL: 0, tiltR: 0, openL: 0.78, openR: 0.78, arc: 0, lookX: 0, lookY: 0, smile: 0, mouthOpen: 0, mouthW: 1, teeth: 0, tongue: 0, blush: 0, sweat: 0, vein: 0, tear: 0, tilt: 0, pop: 0, squint: 0, smirk: 0 };
 const mk = (o: Partial<FaceP>): FaceP => ({ ...P0, ...o });
 export const PRESETS: Record<string, FaceP> = {
   neutral: mk({}),
@@ -29,7 +30,7 @@ export const PRESETS: Record<string, FaceP> = {
   happy: mk({ openL: 0.8, openR: 0.8, browL: 8, browR: 8, smile: 0.65, mouthOpen: 0.15, squint: 0.35, blush: 0.4 }),
   grin: mk({ openL: 0.7, openR: 0.7, browL: 12, browR: 12, smile: 0.9, mouthOpen: 0.45, teeth: 1, squint: 0.55, blush: 0.5, mouthW: 1.2 }),
   laugh: mk({ arc: 1, browL: 14, browR: 14, smile: 1, mouthOpen: 0.85, teeth: 1, tongue: 1, mouthW: 1.25, blush: 0.6, tilt: -0.06, pop: 0.05 }),
-  smug: mk({ openL: 0.5, openR: 0.5, browL: 6, browR: -4, tiltR: -5, smile: 0.5, mouthW: 0.9, squint: 0.2, lookX: 0.4 }),
+  smug: mk({ openL: 0.5, openR: 0.5, browL: 6, browR: -4, tiltR: -5, smile: 0.35, smirk: 1, mouthW: 0.9, squint: 0.15, lookX: 0.4 }),
   sad: mk({ openL: 0.65, openR: 0.65, browL: 4, browR: 4, tiltL: 22, tiltR: 22, smile: -0.7, lookY: -0.5, tear: 1, tilt: 0.04 }),
   worried: mk({ openL: 1.05, openR: 1.05, browL: 16, browR: 16, tiltL: 20, tiltR: 20, smile: -0.35, mouthOpen: 0.1, sweat: 1, mouthW: 0.85 }),
   nervous: mk({ openL: 1.1, openR: 1.1, browL: 14, browR: 14, tiltL: 18, tiltR: 18, smile: 0.1, mouthOpen: 0.1, teeth: 0.7, mouthW: 1.1, sweat: 1, lookX: 0.6 }),
@@ -63,10 +64,10 @@ export const facePerf = (keysList: FaceKey[], t: number, seed = 1, talk?: Talk):
   if (bt < 0.14) bl = Math.abs(bt - 0.07) / 0.07; else if (hash(Math.floor((t + 1) / per) + seed) > 0.7 && bt > 0.26 && bt < 0.4) bl = Math.abs(bt - 0.33) / 0.07;
   if (o.arc < 0.5) { o.openL *= bl; o.openR *= bl; }
   // eye darts
-  const slot = Math.floor(t * 1.25 + seed * 3); const dx = (hash(slot) - 0.5) * 0.5, dy = (hash(slot + 9) - 0.5) * 0.3; const dk = 0.5 - 0.5 * Math.cos(Math.min(1, (t * 1.25 + seed * 3 - slot) * 6) * Math.PI);
+  const slot = Math.floor(t * 1.25 + seed * 3); const dx = (hash(slot) - 0.5) * 0.36, dy = (hash(slot + 9) - 0.5) * 0.2; const dk = 0.5 - 0.5 * Math.cos(Math.min(1, (t * 1.25 + seed * 3 - slot) * 6) * Math.PI);
   o.lookX = Math.max(-1, Math.min(1, o.lookX + dx * dk)); o.lookY = Math.max(-1, Math.min(1, o.lookY + dy * dk));
   // idle life: brows and breathing
-  const fl = Math.sin(t * 2.1 + seed) * 1.6; o.browL += fl; o.browR -= fl * 0.6; o.tilt += Math.sin(t * 0.8 + seed) * 0.012; o.pop += Math.sin(t * 2.4 + seed) * 0.006;
+  const fl = Math.sin(t * 1.3 + seed) * 0.9; o.browL += fl; o.browR -= fl * 0.6; o.tilt += Math.sin(t * 0.8 + seed) * 0.012; o.pop += Math.sin(t * 2.4 + seed) * 0.006;
   if (talk) for (const w of talk) if (t >= w.t0 && t <= w.t1) { const x = (t - w.t0) * 7.5 + hash(w.t0) * 6; o.mouthOpen = Math.max(o.mouthOpen, 0.25 + 0.55 * Math.abs(Math.sin(x))); o.mouthW = o.mouthW * (0.85 + 0.3 * Math.abs(Math.sin(x * 0.5 + 1))); o.browL += 3 * Math.abs(Math.sin(x * 0.4)); o.pop += 0.012; }
   return o;
 };
@@ -77,7 +78,7 @@ export const newFaceSurface = makeCanvas;
 /** draw the face onto the transparent overlay canvas (same head frame as paint.ts: 512, head at 78%, chin anchored) */
 export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
   const S = 512; g.clearRect(0, 0, S, S);
-  g.save(); g.translate(S / 2, S * 0.9); g.scale(0.78, 0.78); g.translate(-S / 2, -S * 0.905);
+  const HK = look.hat ? 0.66 : 0.78; g.save(); g.translate(S / 2, S * 0.9); g.scale(HK, HK); g.translate(-S / 2, -S * 0.905);
   const cx = S / 2, cy = S * 0.5, rx = S * 0.41, ry = S * 0.405, ex = rx * 0.36, ey = cy + ry * 0.02;
   const skin = look.skin; const INK = INKD; g.lineCap = "round"; g.lineJoin = "round";
   // blush
@@ -107,18 +108,21 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
       if (P.tear > 0.5) { const ty = (Date.now() % 1) * 0; void ty; g.fillStyle = "#a8d8f2"; g.beginPath(); g.moveTo(x + side * 18, ey + rh * 0.8); g.quadraticCurveTo(x + side * 34, ey + rh * 1.7, x + side * 20, ey + rh * 1.9); g.quadraticCurveTo(x + side * 6, ey + rh * 1.7, x + side * 18, ey + rh * 0.8); g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); }
     }
     g.restore();
-    // brow
+  };
+  const browF = (side: number, brow: number, tilt: number) => {
     const by = ey - 84 - brow; const xin = cx + side * (ex - 36), xout = cx + side * (ex + 46);
     inkStroke(g, [[xout, by + 6 + tilt * 0.35], [(xin + xout) / 2, by - 8], [xin, by + 2 - tilt]], 17, 41 + side);
   };
   eye(-1, P.openL, P.browL, P.tiltL); eye(1, P.openR, P.browR, P.tiltR);
+  if (look.glasses) { g.strokeStyle = INK; g.lineWidth = 8; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + sd * ex, ey, 66, 62, 0, 0, 7); g.stroke(); } inkStroke(g, [[cx - ex + 66, ey - 4], [cx + ex - 66, ey - 4]], 8, 71); g.fillStyle = "rgba(255,255,255,0.16)"; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + sd * ex - 18, ey - 22, 20, 9, -0.6, 0, 7); g.fill(); } }
+  browF(-1, P.browL, P.tiltL); browF(1, P.browR, P.tiltR);
   // mouth
   const my = cy + ry * 0.52 + (look.mustache ? 30 : 0); g.save(); g.translate(cx, my); g.scale(1.18, 1.18); g.translate(-cx, -my); const w = 56 * P.mouthW; const lift = P.smile * 30; const open = P.mouthOpen * 52;
   g.lineWidth = 11; g.strokeStyle = INK;
-  if (open < 5) { // closed: a curved line (corners up / down) with a little cheek crease when smiling
-    const pts: [number, number][] = [[cx - w, my - lift * 0.8], [cx - w * 0.5, my + lift * 0.35 + 2], [cx, my + lift * 0.5 + 4], [cx + w * 0.5, my + lift * 0.35 + 2], [cx + w, my - lift * 0.8]];
+  if (open < 5) { // closed: a clean parabola, corners up for a smile, down for a frown, one corner higher for a smirk
+    const pts: [number, number][] = []; for (let i = 0; i <= 8; i++) { const u = i / 4 - 1; pts.push([cx + u * w, my + lift * 0.45 - lift * 0.9 * u * u - P.smirk * 16 * Math.max(0, u) + P.smirk * 4 * Math.min(0, u)]); }
     inkStroke(g, pts, 11, 55);
-    if (P.smile > 0.45) { inkStroke(g, [[cx - w - 10, my - lift * 0.8 - 6], [cx - w - 2, my - lift * 0.8 + 8]], 6, 56); inkStroke(g, [[cx + w + 10, my - lift * 0.8 - 6], [cx + w + 2, my - lift * 0.8 + 8]], 6, 57); }
+    if (P.smile > 0.75) { for (const sd of [-1, 1]) { const ex2 = cx + sd * w, ey2 = my + lift * 0.45 - lift * 0.9 - (sd > 0 ? P.smirk * 16 : 0); inkStroke(g, [[ex2 + sd * 9, ey2 - 9], [ex2 + sd * 15, ey2 + 2], [ex2 + sd * 8, ey2 + 11]], 6, 56 + sd); } }
   } else {
     const topY = my - lift * 0.6; const botY = my + open * 0.9 + lift * 0.25;
     g.beginPath(); g.moveTo(cx - w, topY); g.quadraticCurveTo(cx, topY - 6 - lift * 0.15, cx + w, topY); g.quadraticCurveTo(cx + w * 0.9, botY + 14, cx, botY + 18); g.quadraticCurveTo(cx - w * 0.9, botY + 14, cx - w, topY); g.closePath();

@@ -31,16 +31,16 @@ const SHOTS: Shot[] = [
   { id: "bird", at: 0, tr: "dip", cam: (u) => ({ p: lv([0.6, 27, 11], [0.6, 22, 9], ez(u)), l: [0, 0, 6], fov: 58, roll: 0.04 * (1 - u) }), render: (t, c) => <Store t={t} cam={c} ceiling={false} rings={ringAt(t)} /> },
   { id: "basket", at: gap(1), tr: "iris", cam: (u, _s, _d, t) => { const q = samAt(t); return { p: [q.x + 0.1, 0.7, q.z - 1.9], l: [q.x, 2.1, q.z], fov: 70, roll: Math.sin(t * 3.2) * 0.03 }; }, render: (t, c) => <Store t={t} cam={c} basket /> },
   { id: "lanes", at: gap(2), tr: "iris", cam: (u) => ({ p: lv([-12, 2.7, 19], [4.5, 2.5, 16], ez(u)), l: lv([-7, 2.4, 3], [3.5, 2.2, 3], ez(u)), fov: 52 }), render: (t, c) => <Store t={t} cam={c} /> },
-  { id: "belt", at: gap(3), tr: "iris", cam: (u) => ({ p: lv([LX[2], 1.0, 1.5], [LX[2], 1.12, 2.7], ez(u)), l: lv([LX[2], 1.9, 6.4], [LX[2] - 0.2, 2.0, 7.4], u), fov: mix(64, 56, u) }), render: (t, c) => <Store t={t} cam={c} /> },
+  { id: "belt", at: gap(3), tr: "iris", cam: (u) => ({ p: lv([LX[2] + 0.1, 1.05, 1.4], [LX[2] + 0.3, 1.15, 2.6], ez(u)), l: lv([LX[2] + 1.6, 1.95, 6.4], [LX[2] + 1.5, 2.0, 7.4], u), fov: mix(62, 54, u) }), render: (t, c) => <Store t={t} cam={c} /> },
   { id: "jump", at: gap(4), tr: "flash", cam: (_u, _s, _d, t) => { const q = samAt(t); return { p: [q.x + 3.6, 1.9, q.z + 6.8], l: [q.x - 0.4, 1.6, q.z], fov: 50 }; }, render: (t, c) => <Store t={t} cam={c} /> },
-  { id: "scanner", at: gap(5), tr: "iris", cam: (u) => ({ p: lv([LX[1], 1.17, 0.7], [LX[1] + 0.2, 1.2, 0.3], u), l: lv([LX[1], 2.35, -2.5], [LX[1], 2.45, -2.5], u), fov: mix(64, 58, u), roll: Math.sin(u * 9) * 0.01 }), render: (t, c) => <Store t={t} cam={c} lasers={LX[1]} /> },
-  { id: "rocket", at: gap(6), tr: "iris", cam: (u) => { const a = mix(-1.1, 1.0, ez(u)), r = 7.8; return { p: [LX[2] + Math.sin(a) * r, mix(2.6, 3.8, u), 2.4 + Math.cos(a) * r], l: [LX[2], 1.7, 2.4], fov: 48 }; }, render: (t, c) => <Store t={t} cam={c} /> },
+  { id: "scanner", at: gap(5), tr: "iris", cam: (u) => ({ p: lv([LX[1], 1.2, 0.75], [LX[1], 1.24, 0.35], u), l: lv([LX[1], 2.3, -2.7], [LX[1], 2.4, -2.7], u), fov: mix(66, 60, u) }), render: (t, c) => <Store t={t} cam={c} lasers={LX[1]} /> },
+  { id: "rocket", at: gap(6), tr: "iris", cam: (u) => { const a = mix(-1.1, 1.0, ez(u)), r = 7.8; return { p: [LX[2] + 0.9 + Math.sin(a) * r, mix(2.6, 3.8, u), 2.4 + Math.cos(a) * r], l: [LX[2] + 0.9, 1.7, 2.4], fov: 48 }; }, render: (t, c) => <Store t={t} cam={c} /> },
   { id: "whip", at: gap(7), tr: "flash", cam: (u) => ({ p: lv([10, 2.5, 17], [-10, 2.5, 15], ez(u)), l: lv([5, 2.1, 3], [-5, 2.1, 3], ez(u)), fov: 50 }), render: (t, c) => <Store t={t} cam={c} /> },
   { id: "bird2", at: gap(8), tr: "iris", cam: (u) => ({ p: lv([0, 24, 10], [0, 19, 9], ez(u)), l: [0, 0, 6], fov: 60 }), render: (t, c) => <Store t={t} cam={c} ceiling={false} rings={ringAt(t + 3)} /> },
-  { id: "stare", at: gap(9), tr: "iris", cam: (u) => ({ p: lv([LX[2], 2.0, 11.2], [LX[2], 2.0, 15.5], u), l: [LX[2] + 0.15, 2.6, -6], fov: mix(34, 62, u) }), render: (t, c) => <Store t={t} cam={c} /> },
+  { id: "stare", at: gap(9), tr: "iris", cam: (u) => ({ p: lv([LX[2] + 1.8, 2.0, 11.2], [LX[2] + 1.8, 2.0, 15.5], u), l: [LX[2] + 0.2, 2.6, -6], fov: mix(34, 62, u) }), render: (t, c) => <Store t={t} cam={c} /> },
   { id: "dash", at: gap(10), tr: "iris", car: true, cam: (u) => ({ p: [0.1, 1.55, 3.3], l: lv([0, 3.0, -30], [0, 3.6, -30], u), fov: mix(56, 50, u) }), render: (t) => <RedLights t={t} /> },
   { id: "bird3", at: gap(11), tr: "iris", cam: (u) => ({ p: lv([-2, 15, -11], [8, 13, -9], ez(u)), l: lv([0, 0, 6], [1, 0, 6], u), fov: 56 }), render: (t, c) => <Store t={t} cam={c} ceiling={false} rings={ringAt(t * 1.2)} /> },
-  { id: "bag", at: gap(12), tr: "dip", cam: (u) => ({ p: lv([LX[2] + 3.5, 1.45, -0.3], [LX[2] + 3.0, 1.5, -0.3], ez(u)), l: [LX[2], 1.95, -0.3], fov: mix(78, 70, u) }), render: (t, c) => <Store t={t} cam={c} bag /> },
+  { id: "bag", at: gap(12), tr: "dip", cam: (u) => ({ p: lv([LX[2] + 0.95, 1.55, 3.9], [LX[2] + 0.9, 1.55, 3.4], ez(u)), l: [LX[2] + 0.9, 1.95, -0.3], fov: mix(64, 56, u) }), render: (t, c) => <Store t={t} cam={c} bag /> },
 ];
 const END = TOTAL;
 const shotIdx = (t: number) => { let k = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i].at) k = i; return k; };

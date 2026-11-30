@@ -13,17 +13,18 @@ export const pathAt = (keys: Key[], t: number) => {
 };
 const S = (i: number) => ss(i);
 const QZ = [4.8, 8.4, 12.0, 15.6]; // queue slots from the register back
+export const SX = 1.8; // customers stand beside the belt, not on it
 export const ACT = () => ({
   sam: [
-    { t: 0, x: 0.4, z: 40 }, { t: S(1) - 0.8, x: 0.4, z: 36 }, { t: S(1) + 3.2, x: 0.4, z: 17 }, { t: S(2) + 0.2, x: 0.4, z: 17 }, { t: S(2) + 2.4, x: LX[2], z: QZ[1] },
-    { t: S(4) + 0.1, x: LX[2], z: QZ[1] }, { t: S(4) + 1.5, x: LX[1], z: QZ[2] },
-    { t: S(7) + 0.2, x: LX[1], z: QZ[2] }, { t: S(7) + 1.7, x: LX[2], z: QZ[1] },
-    { t: S(11) + 1.2, x: LX[2], z: QZ[1] }, { t: S(12) + 1.0, x: LX[2], z: 0.7 },
+    { t: 0, x: 0.4, z: 40 }, { t: S(1) - 0.8, x: 0.4, z: 36 }, { t: S(1) + 3.2, x: 0.4, z: 17 }, { t: S(2) + 0.2, x: 0.4, z: 17 }, { t: S(2) + 2.4, x: SX + LX[2], z: QZ[1] },
+    { t: S(4) + 0.1, x: SX + LX[2], z: QZ[1] }, { t: S(4) + 1.5, x: SX + LX[1], z: QZ[2] },
+    { t: S(7) + 0.2, x: SX + LX[1], z: QZ[2] }, { t: S(7) + 1.7, x: SX + LX[2], z: QZ[1] },
+    { t: S(11) + 1.2, x: SX + LX[2], z: QZ[1] }, { t: S(12) + 1.0, x: SX + LX[2], z: 0.7 },
   ] as Key[],
-  coupon: [{ t: 0, x: LX[2], z: QZ[0] }, { t: S(6) + 0.3, x: LX[2], z: QZ[0] }, { t: S(6) + 2.3, x: 8.5, z: 24 }] as Key[],
-  big: [{ t: S(6) + 0.2, x: 9, z: 26 }, { t: S(6) + 1.7, x: LX[2], z: QZ[0] }] as Key[],
-  granny: [{ t: 0, x: LX[1], z: QZ[0] }, { t: S(7) + 1.4, x: LX[1], z: QZ[0] }, { t: S(7) + 3.2, x: -9, z: 22 }] as Key[],
-  teen: [{ t: 0, x: LX[1], z: QZ[1] }, { t: S(7) + 1.4, x: LX[1], z: QZ[1] }, { t: S(7) + 2.6, x: LX[1], z: QZ[0] }] as Key[],
+  coupon: [{ t: 0, x: SX + LX[2], z: QZ[0] }, { t: S(6) + 0.3, x: SX + LX[2], z: QZ[0] }, { t: S(6) + 2.3, x: 8.5, z: 24 }] as Key[],
+  big: [{ t: S(6) + 0.2, x: 9, z: 26 }, { t: S(6) + 1.7, x: SX + LX[2], z: QZ[0] }] as Key[],
+  granny: [{ t: 0, x: SX + LX[1], z: QZ[0] }, { t: S(7) + 1.4, x: SX + LX[1], z: QZ[0] }, { t: S(7) + 3.2, x: -9, z: 22 }] as Key[],
+  teen: [{ t: 0, x: SX + LX[1], z: QZ[1] }, { t: S(7) + 1.4, x: SX + LX[1], z: QZ[1] }, { t: S(7) + 2.6, x: SX + LX[1], z: QZ[0] }] as Key[],
 });
 /** belt speed per lane, integrated into a distance table sampled at 30 fps */
 const speed = (n: number, t: number) => {
