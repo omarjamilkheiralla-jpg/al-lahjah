@@ -34,6 +34,7 @@ import { Counter, CounterHero } from "./full/Counter";
 
 import { FaceTest } from "./full/FaceTest";
 
+import { StoreVideo, STORE_TOTAL, FPS as STORE_FPS } from "./store/StoreVideo";
 import { Molasses, MolassesThumb, MOLASSES_TOTAL, FPS as MOL_FPS } from "./molasses/Molasses";
 import { Eiffel, EiffelThumb, EIFFEL_TOTAL, FPS as EIF_FPS } from "./eiffel/Eiffel";
 
@@ -74,6 +75,7 @@ export const Root: React.FC = () => {
       <Composition id="MolassesThumb" component={MolassesThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="FaceTest" component={FaceTest} durationInFrames={2} fps={30} width={1500} height={1500} defaultProps={{ look: "kyle", from: 0, big: false }} />
       <Composition id="FaceTestBig" component={FaceTest} durationInFrames={2} fps={30} width={1500} height={1000} defaultProps={{ look: "kyle", from: 0, big: true }} />
+      <Composition id="StoreVideo" component={StoreVideo} durationInFrames={Math.ceil(STORE_TOTAL * STORE_FPS)} fps={STORE_FPS} width={1080} height={1920} />
       <Composition id="CounterHero" component={CounterHero} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{ look: "kyle" }} />
       <Composition id="TownThumb2" component={TownThumb2} durationInFrames={2} fps={30} width={1920} height={1080} />
       <Composition id="TownThumb" component={TownThumb} durationInFrames={2} fps={30} width={1920} height={1080} />

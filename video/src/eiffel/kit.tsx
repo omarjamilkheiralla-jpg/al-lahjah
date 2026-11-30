@@ -38,17 +38,18 @@ export const ShotAge = React.createContext(10);
 /** Billboard character: Y-axis billboard toward the camera, soft foot shadow, optional extras. Our painted look, lit by tint. */
 export const Char: React.FC<{
   look: string; expr?: Expr; t: number; p: V3; cam: V3; scale?: number; pose?: Pose; tint?: string; seed?: number; flip?: boolean; yawK?: number;
-  handR?: React.ReactNode; handL?: React.ReactNode; emph?: number; power?: number; sit?: number; lean?: number; shadow?: boolean; gait?: number; amp?: number; children?: React.ReactNode; yawOverride?: number;
-}> = ({ look, expr = "deadpan", t, p, cam, scale = 1, pose = "idle", tint = "#ffeedd", seed = 3, flip, yawK = 0.9, handR, handL, emph = 0, power = 1, sit = 0, lean = 0, shadow = true, gait = 1, amp = 1, children, yawOverride }) => {
+  handR?: React.ReactNode; handL?: React.ReactNode; emph?: number; power?: number; sit?: number; lean?: number; shadow?: boolean; gait?: number; amp?: number; children?: React.ReactNode; yawOverride?: number; face?: import("../full/face").FaceP;
+}> = ({ look, expr = "deadpan", t, p, cam, scale = 1, pose = "idle", tint = "#ffeedd", seed = 3, flip, yawK = 0.9, handR, handL, emph = 0, power = 1, sit = 0, lean = 0, shadow = true, gait = 1, amp = 1, children, yawOverride, face }) => {
   const age = React.useContext(ShotAge);
+  const hd = Math.hypot(cam[0] - p[0], cam[2] - p[2]); const ax = Math.min(1.2, Math.max(0, Math.atan2(cam[1] - (p[1] + 1.2), Math.max(0.5, hd)))) * (cam[1] > 6 ? 0.9 : 0);
   const a = yawOverride ?? Math.atan2(cam[0] - p[0], cam[2] - p[2]) * yawK;
   return (
     <group>
       {shadow ? <Blob p={[p[0], p[1] + sit, p[2]]} s={1.7 * scale} /> : null}
-      <group position={[p[0], p[1] - sit, p[2]]} rotation={[0, a, 0]}>
-        <Person2 look={look as any} expr={expr} t={t} position={[0, 0, 0]} scale={scale} seed={seed} tint={tint} pose={pose} handR={handR} handL={handL} emph={emph} power={power} lean={lean} yaw={flip ? -1 : 0} gait={gait} amp={amp} noBlink={age < 1.6} />
+      <group position={[p[0], p[1] - sit, p[2]]} rotation={[0, a, 0]}><group rotation={[-ax, 0, 0]}>
+        <Person2 look={look as any} expr={expr} t={t} position={[0, 0, 0]} scale={scale} seed={seed} tint={tint} pose={pose} handR={handR} handL={handL} emph={emph} power={power} lean={lean} yaw={flip ? -1 : 0} gait={gait} amp={amp} noBlink={age < 1.6} face={face} />
         {children}
-      </group>
+      </group></group>
     </group>
   );
 };
