@@ -152,7 +152,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     }
   }
   g.restore();
-  inkStroke(g, outline, look.toon ? 9 : 15, 2 + v * 5, true);
+  inkStroke(g, outline, look.toon ? 19 : 15, 2 + v * 5, true);
 
   if (look.hairStyle === "bob") {
     // straight, glossy bob: two side curtains past the cheeks and blunt bangs just above the brows

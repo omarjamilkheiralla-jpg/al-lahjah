@@ -21,9 +21,9 @@ const disc = (r: number) => new THREE.CircleGeometry(r, 20);
 const ink = new THREE.MeshBasicMaterial({ color: INKD, side: THREE.DoubleSide });
 const rim = new THREE.MeshBasicMaterial({ color: "#5d4852", side: THREE.DoubleSide });
 
-const armGeo = ribbon(0.31, 0.036, 0.03);
-const armRim = ribbon(0.3, 0.01, 0.008);
-const legGeo = ribbon(0.68, 0.036, 0.03);
+const armGeo = ribbon(0.31, 0.02, 0.016);
+const armRim = ribbon(0.3, 0.004, 0.003);
+const legGeo = ribbon(0.68, 0.02, 0.016);
 const handGeo = disc(0.075);
 const shoeGeo = (() => { const g = new THREE.CircleGeometry(0.1, 20); g.scale(1.25, 0.62, 1); return g; })();
 

@@ -1,19 +1,23 @@
 import * as THREE from "three";
 import React, { useMemo } from "react";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Bx, Cy, Sp, Glow, M, BM, Char, memo, rnd, type V3 } from "../eiffel/kit";
+import { Cy, Sp, Glow, M, BM, Char, memo, rnd, type V3 } from "../eiffel/kit";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { facePerf, type FaceKey } from "../full/face";
 import { rbox } from "../price/garment";
 import { tj } from "./tex";
 import { SENT, ss, se, clamp, sm } from "./timeline";
 
+const rbg = (w: number, h: number, d: number) => memo(`rbg${w},${h},${d}`, () => new RoundedBoxGeometry(w, h, d, 2, Math.min(0.1, Math.min(w, h, d) * 0.42)));
+/** soft box: every box in this world has rounded, cartoon edges */
+const Bx: React.FC<{ g: V3; p: V3; m: THREE.Material; r?: V3; cast?: boolean; recv?: boolean }> = ({ g, p, m, r, cast = true, recv = true }) => <mesh geometry={rbg(...g)} material={m} position={p} rotation={r} castShadow={cast} receiveShadow={recv} />;
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const mixC = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), clamp(k)).getHexString();
 /** season weights at time t: autumn until the closure notice, winter, then spring from the first of March */
 export const T_WIN = ss(5) - 0.05, T_SPR = ss(6) - 0.05;
 export const season = (t: number) => { const w = sm(clamp((t - T_WIN) / 0.5)); const sp = sm(clamp((t - T_SPR) / 0.5)); return { aut: 1 - w, win: w * (1 - sp), spr: sp }; };
 export type Seas = ReturnType<typeof season>;
-const SC = { leaf: ["#e9a02a", "#7a6a58", "#8fbf5a"], grass: ["#f0d070", "#dfe8f2", "#c4ee80"], fog: ["#e9d6b8", "#c9d4e0", "#d8e6ea"], sun: ["#ffc98a", "#d6e2f2", "#fff1d6"] };
+const SC = { leaf: ["#e9a02a", "#7a6a58", "#8fbf5a"], grass: ["#f4d868", "#dfe8f2", "#a8f070"], fog: ["#e9d6b8", "#c9d4e0", "#d8e6ea"], sun: ["#ffc98a", "#d6e2f2", "#fff1d6"] };
 const blendS = (arr: string[], s: Seas) => mixC(mixC(arr[0], arr[1], s.win), arr[2], s.spr);
 
 // ---------------------------------------------------------------- terrain
@@ -35,9 +39,9 @@ const Ground: React.FC<{ s: Seas }> = ({ s }) => {
 // ---------------------------------------------------------------- forests (instanced)
 const noGo = (x: number, z: number) => (z > -5 && z < 54 && Math.abs(x) < 70) || (z > -22 && z < -14) || (Math.abs(x) < 120 && z > 44 && z < 60 && false);
 const placeTrees = (seed: number, n: number, zr: [number, number], xr: [number, number], skip: (x: number, z: number) => boolean) => { const r = rnd(seed); const out: { x: number; z: number; s: number; v: number }[] = []; let guard = 0; while (out.length < n && guard++ < n * 8) { const x = mix(xr[0], xr[1], r()), z = mix(zr[0], zr[1], r()); if (skip(x, z)) continue; out.push({ x, z, s: 0.7 + r() * 0.9, v: 0.78 + r() * 0.3 }); } return out; };
-const cone = (r: number, h: number, y: number) => { const g = new THREE.ConeGeometry(r, h, 11, 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)); const rr = Math.hypot(p.getX(i), p.getZ(i)); const k = 1 + (rr > 0.05 ? 0.22 * Math.sin(a * 5 + y * 3) + 0.12 * Math.sin(a * 11) : 0); const dy = rr > 0.05 ? -0.18 * h * (0.5 + 0.5 * Math.sin(a * 7 + y)) * (rr / r) : 0; p.setXYZ(i, p.getX(i) * k, p.getY(i) + dy, p.getZ(i) * k); } g.translate(0, y + h / 2, 0); g.computeVertexNormals(); return g; };
-const cedarG = () => memo("cedarG", () => mergeGeometries([cone(1.9, 3.2, 1.6), cone(1.6, 3.0, 3.1), cone(1.3, 2.8, 4.6), cone(0.95, 2.6, 6.1), cone(0.55, 2.4, 7.6)].map((g) => (g.index ? g.toNonIndexed() : g)))!);
-const larchG = () => memo("larchG", () => mergeGeometries([cone(1.5, 3.4, 2.0), cone(1.25, 3.2, 3.6), cone(1.0, 3.0, 5.2), cone(0.7, 2.8, 6.8), cone(0.4, 2.4, 8.3)].map((g) => (g.index ? g.toNonIndexed() : g)))!);
+const lump = (r: number, y: number, sy = 1) => { const g = new THREE.SphereGeometry(r, 12, 9); g.scale(1, sy, 1); g.translate(0, y, 0); return g.toNonIndexed(); };
+const cedarG = () => memo("cedarG", () => mergeGeometries([lump(1.9, 2.6, 0.95), lump(1.55, 4.2, 0.95), lump(1.2, 5.7, 0.95), lump(0.85, 7.0, 1.0), lump(0.5, 8.0, 1.2)])!);
+const larchG = () => memo("larchG", () => mergeGeometries([lump(1.6, 3.0, 0.9), lump(1.3, 4.5, 0.95), lump(1.0, 5.9, 1.0), lump(0.65, 7.1, 1.1)])!);
 const trunkG = () => memo("trunkG", () => { const g = new THREE.CylinderGeometry(0.16, 0.26, 3.2, 6); g.translate(0, 1.6, 0); return g; });
 const birchG = () => memo("birchG", () => { const a = new THREE.SphereGeometry(1.3, 8, 6); a.translate(0, 5.0, 0); const b = new THREE.SphereGeometry(0.9, 8, 6); b.translate(0.5, 6.4, 0.2); return mergeGeometries([a, b].map((g) => g.toNonIndexed()))!; });
 const birchT = () => memo("birchT", () => { const g = new THREE.CylinderGeometry(0.1, 0.16, 5.4, 6); g.translate(0, 2.7, 0); return g; });
@@ -53,12 +57,12 @@ const Forest: React.FC<{ s: Seas }> = ({ s }) => {
     birch: placeTrees(7, 150, [-40, -5], [-60, 90], (x, z) => noGo(x, z) || (z > -9)),
     near: placeTrees(21, 14, [-12, -6], [-45, 45], (x) => Math.abs(x) < 16),
   }), []);
-  const cm = memo("cedarM", () => new THREE.MeshStandardMaterial({ color: "#2b4a38", map: tj("needles", 2, 3), roughness: 1 }));
-  const lm = memo("larchM", () => new THREE.MeshStandardMaterial({ color: "#e9a02a", map: tj("needles", 2, 3), roughness: 1 }));
+  const cm = memo("cedarM", () => new THREE.MeshStandardMaterial({ color: "#2f7a52", roughness: 0.9 }));
+  const lm = memo("larchM", () => new THREE.MeshStandardMaterial({ color: "#f2a82a", roughness: 0.9 }));
   const bm = memo("birchLM", () => new THREE.MeshStandardMaterial({ color: "#e0c040", roughness: 1, flatShading: true }));
   const tm = memo("trunkM", () => new THREE.MeshStandardMaterial({ map: tj("bark"), color: "#6a5040", roughness: 1 }));
   const wm = memo("birchTM", () => new THREE.MeshStandardMaterial({ color: "#efece4", roughness: 0.9 }));
-  lm.color.set(blendS(SC.leaf, s)); bm.color.set(mixC(mixC("#e8c838", "#8a7a68", s.win), "#8fc060", s.spr)); cm.color.set(mixC(mixC("#2b4a38", "#cfdde0", s.win * 0.65), "#2f5a3a", s.spr));
+  lm.color.set(blendS(SC.leaf, s)); bm.color.set(mixC(mixC("#e8c838", "#8a7a68", s.win), "#8fc060", s.spr)); cm.color.set(mixC(mixC("#2f7a52", "#d6e4ea", s.win * 0.7), "#3a9a58", s.spr));
   lm.visible = true; bm.visible = true;
   const snowLarch = s.win > 0.5;
   return <group>
@@ -70,11 +74,11 @@ const Forest: React.FC<{ s: Seas }> = ({ s }) => {
 };
 // big soft mountains far away
 const Mountains: React.FC<{ s: Seas }> = ({ s }) => {
-  const mm = memo("mtM", () => new THREE.MeshStandardMaterial({ color: "#5a7a8a", roughness: 1, flatShading: true, fog: true }));
-  const sn = memo("mtS", () => new THREE.MeshStandardMaterial({ color: "#f4f8ff", roughness: 1, flatShading: true }));
-  mm.color.set(mixC(mixC("#5c7468", "#8a98a8", s.win), "#5a8068", s.spr)); sn.opacity = 1;
+  const mm = memo("mtM", () => new THREE.MeshStandardMaterial({ color: "#5a7a8a", roughness: 1, fog: true }));
+  const sn = memo("mtS", () => new THREE.MeshStandardMaterial({ color: "#f4f8ff", roughness: 1 }));
+  mm.color.set(mixC(mixC("#4f8f7a", "#9aaec4", s.win), "#4f9a78", s.spr)); sn.opacity = 1;
   const pk = useMemo(() => { const r = rnd(9); return Array.from({ length: 16 }, (_, i) => ({ x: -260 + i * 36 + r() * 20, z: -190 - r() * 60, h: 70 + r() * 70, w: 70 + r() * 50 })); }, []);
-  return <group>{pk.map((p, i) => <group key={i} position={[p.x, 0, p.z]}><mesh material={mm} position={[0, p.h / 2 - 8, 0]}><coneGeometry args={[p.w, p.h, 7]} /></mesh><mesh material={sn} position={[0, p.h * 0.78 - 8, 0]} visible={s.win > 0.3 || i % 3 === 0}><coneGeometry args={[p.w * 0.27, p.h * 0.36, 7]} /></mesh></group>)}</group>;
+  return <group>{pk.map((p, i) => <group key={i} position={[p.x, 0, p.z]}><mesh material={mm} position={[0, -8, 0]} scale={[p.w * 1.1, p.h * 0.95, p.w * 1.1]}><sphereGeometry args={[1, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh><mesh material={sn} position={[0, p.h * 0.72 - 8, 0]} scale={[p.w * 0.36, p.h * 0.26, p.w * 0.36]} visible={s.win > 0.3 || i % 3 === 0}><sphereGeometry args={[1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh></group>)}</group>;
 };
 const River: React.FC<{ t: number; s: Seas }> = ({ t, s }) => {
   const m = memo("riverM", () => new THREE.MeshStandardMaterial({ map: tj("water", 40, 3), roughness: 0.25, metalness: 0.2, color: "#9ac0d8" }));
@@ -330,14 +334,14 @@ const treeShape = (seed: number) => memo(`tshape${seed}`, () => {
 });
 const Sakura: React.FC<{ p: V3; s: Seas; sc?: number; k?: number }> = ({ p, s, sc = 1, k = 0 }) => {
   const sh = treeShape(k % 6); const ref = React.useRef<THREE.InstancedMesh>(null);
-  const fm = memo(`fm${k}`, () => new THREE.MeshStandardMaterial({ color: "#f8b8cc", roughness: 0.8, flatShading: true }));
+  const fm = memo(`fm${k}`, () => new THREE.MeshStandardMaterial({ color: "#f8b8cc", roughness: 0.8 }));
   const col = mixC(mixC("#d8501e", "#d8dce4", s.win), "#f8b4c8", s.spr); fm.color.set(col); fm.emissive.set(mixC("#000000", "#8a3a52", s.spr)); fm.emissiveIntensity = 0.16;
   React.useLayoutEffect(() => { const m = ref.current; if (!m) return; const o = new THREE.Object3D(); const c = new THREE.Color(); sh.fl.forEach((f, i) => { o.position.copy(f.p); o.scale.setScalar(f.s); o.rotation.set(i, i * 2, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setScalar(f.v)); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }, [sh]);
   const bm = memo("barkSak", () => new THREE.MeshStandardMaterial({ map: tj("bark"), color: "#6a4e3e", roughness: 1 }));
   const leafy = s.win < 0.7;
   return <group position={p} scale={sc} rotation={[0, k * 1.7, 0]}>
     <mesh geometry={sh.bark} material={bm} castShadow receiveShadow />
-    <instancedMesh ref={ref} args={[memo("flG", () => new THREE.IcosahedronGeometry(1, 0)), fm, sh.fl.length]} visible={leafy} castShadow frustumCulled={false} />
+    <instancedMesh ref={ref} args={[memo("flG", () => new THREE.IcosahedronGeometry(1, 1)), fm, sh.fl.length]} visible={leafy} castShadow frustumCulled={false} />
     {s.win > 0.2 ? <mesh position={[0, 2.5, 0]} scale={[1, 0.12 * s.win, 1]}><sphereGeometry args={[2.6, 10, 6]} /><meshStandardMaterial color="#f4f8ff" roughness={1} transparent opacity={0.8} /></mesh> : null}
   </group>;
 };
