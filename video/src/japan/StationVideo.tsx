@@ -129,19 +129,17 @@ export const StationThumb: React.FC = () => {
   const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
   React.useEffect(() => { const h = delayRender("fonts"); loadJapanFonts().then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
   if (!ok) return <AbsoluteFill style={{ background: "#0c0a08" }} />;
-  const t = 11.3; const p: V3 = [-2.4, 1.9, 6.0]; const l: V3 = [-1.2, 2.0, 3.1];
-  const stroke: React.CSSProperties = { fontFamily: "'Lilita One', sans-serif", textTransform: "uppercase", WebkitTextStroke: "22px #140a0c", paintOrder: "stroke fill", textShadow: "0 12px 0 rgba(0,0,0,.45)", lineHeight: 0.88, position: "absolute", left: 0, right: 0, textAlign: "center" };
+  const t = 11.3; const p: V3 = [3.4, 1.15, -3.2]; const l: V3 = [-2.4, 2.0, 3.2]; 
+  const cap: React.CSSProperties = { position: "absolute", left: 40, right: 40, bottom: 330, textAlign: "center", fontFamily: "'Lilita One', sans-serif", fontSize: 104, lineHeight: 1.05, color: "#fff", textTransform: "uppercase", letterSpacing: 1, WebkitTextStroke: "12px #1a1014", paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(0,0,0,.4), 0 0 22px rgba(0,0,0,.45)" };
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 48, position: p }} gl={{ antialias: true }}>
-        <Rig p={p} l={l} fov={48} roll={0} />
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 50, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={50} roll={0.02} />
         <StationWorld t={t} cam={p} />
-        <PostFX focus={3.2} range={14} bokeh={1.6} frame={0} grain={0.06} />
+        <PostFX focus={6.4} range={16} bokeh={1.6} frame={0} grain={0.06} />
       </ThreeCanvas>
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,8,20,.55) 0%, rgba(10,8,20,0) 26%, rgba(10,8,20,0) 66%, rgba(10,8,20,.6) 100%)" }} />
-      <div style={{ ...stroke, top: 60, fontSize: 250, color: "#ffd84a", WebkitTextStroke: "30px #140a0c" }}>only 1</div>
-      <div style={{ ...stroke, top: 300, fontSize: 190, color: "#fff" }}>passenger</div>
-      <div style={{ ...stroke, bottom: 50, fontSize: 300, color: "#ff4a3a", WebkitTextStroke: "30px #140a0c" }}>why?</div>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 55%, rgba(8,6,10,.35) 100%)" }} />
+      <div style={cap}>Only <span style={{ color: "#ffd84a" }}>1</span> passenger</div>
     </AbsoluteFill>
   );
 };
