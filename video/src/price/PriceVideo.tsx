@@ -24,12 +24,13 @@ type Shot = { id: string; at: number; cam: (t: number, u: number) => Cam };
 const SHOTS: Shot[] = [
   { id: "read", at: 0, cam: (t, u) => ({ p: lv([-2.4, 2.9, 8.2], [2.4, 2.9, 7.7], ez(u)), l: lv([-1.5, 2.9, 5.5], [1.5, 2.9, 5.5], ez(u)), fov: 40 }) },
   { id: "reveal", at: at(0, 0.45), cam: (t, u) => ({ p: lv([0, 3.2, 9.0], [0, 6.0, 19.5], ez(u)), l: lv([0, 2.4, 0], [0, 2.0, -8], u), fov: mix(52, 62, u) }) },
-  { id: "enter", at: at(1, 0.0), cam: (t, u) => { const m = mia(t); return { p: lv([9, 1.5, 32], [4.5, 1.7, 22], ez(u)), l: [m[0], 1.6, m[2]], fov: 50 }; } },
-  { id: "front", at: at(1, 0.5), cam: (t, u) => { const m = mia(t); return { p: [m[0] + 0.7, 1.55, m[2] - 3.3], l: [m[0], 1.6, m[2]], fov: mix(48, 40, u), roll: 0.02 }; } },
+  { id: "estab", at: at(1, 0.0), cam: (t, u) => ({ p: lv([24, 8.5, 84], [12, 3.4, 52], ez(u)), l: lv([0, 3.0, 24], [3, 1.3, 36], ez(u)), fov: mix(56, 50, u) }) },
+  { id: "enter", at: at(1, 0.3), cam: (t, u) => { const m = mia(t); return { p: lv([12, 1.7, 46], [5.5, 1.7, 27], ez(u)), l: [m[0], 1.6, m[2]], fov: 50 }; } },
+  { id: "front", at: at(1, 0.62), cam: (t, u) => { const m = mia(t); return { p: [m[0] + 0.7, 1.55, m[2] - 3.3], l: [m[0], 1.6, m[2]], fov: mix(48, 40, u), roll: 0.02 }; } },
   { id: "rack1", at: at(2, 0.0), cam: (t, u) => ({ p: lv([-6.2, 1.5, -2.4], [-2.5, 1.5, -2.7], ez(u)), l: lv([-3.8, 1.5, -4.6], [-2.4, 1.33, -4.55], ez(u)), fov: mix(46, 34, u) }) },
   { id: "rack2", at: at(2, 0.34), cam: (t, u) => ({ p: lv([0.6, 1.5, -2.2], [2.5, 1.45, -2.7], ez(u)), l: lv([1.2, 1.5, -4.6], [2.7, 1.33, -4.55], ez(u)), fov: mix(46, 34, u) }) },
   { id: "lowMia", at: at(2, 0.68), cam: (t, u) => ({ p: lv([0, 0.6, 3.2], [0, 1.0, 1.6], ez(u)), l: [0, 1.65, -1.5], fov: mix(56, 46, u), roll: -0.03 * (1 - u) }) },
-  { id: "eyes", at: at(3, 0.0), cam: (t, u) => { const m = mia(t); return { p: [m[0] + 0.3, 1.72, m[2] + 1.9], l: [m[0], 1.7, m[2]], fov: mix(32, 27, u) }; } },
+  { id: "eyes", at: at(3, 0.0), cam: (t, u) => { const m = mia(t); return { p: [m[0] + 0.4, 1.74, m[2] + 2.7], l: [m[0], 1.7, m[2]], fov: mix(34, 28, u) }; } },
   { id: "pan", at: at(3, 0.5), cam: (t, u) => ({ p: [0, 1.55, -1.7], l: lv([-2.5, 1.35, -4.55], [2.7, 1.35, -4.55], ez(u * 1.4)), fov: 50 }) },
   { id: "grab", at: at(4, 0.0), cam: (t, u) => { const m = mia(t); return { p: [m[0] + 1.4, 0.9, m[2] + 2.6], l: [m[0], 1.5, m[2]], fov: 52, roll: 0.05 * (1 - u) }; } },
   { id: "proud", at: at(4, 0.5), cam: (t, u) => { const m = mia(t); const a = mix(0.35, 2.8, ez(u)); return { p: [m[0] + Math.cos(a) * 3.2, 1.5, m[2] + Math.abs(Math.sin(a)) * 3.2 + 0.4], l: [m[0], 1.5, m[2]], fov: 44 }; } },
@@ -40,11 +41,11 @@ const SHOTS: Shot[] = [
   { id: "deal", at: at(6, 0.5), cam: (t, u) => ({ p: lv([-1.2, 2.4, 12.2], [0.4, 3.0, 10.2], ez(u)), l: [0.2, 3.0, 5.5], fov: mix(52, 46, u) }) },
   { id: "tables", at: at(7, 0.0), cam: (t, u) => ({ p: lv([-9.5, 2.0, -6.0], [9.5, 2.0, -6.2], ez(u)), l: lv([-5, 1.3, -11.5], [8, 1.3, -11.5], ez(u)), fov: 50 }) },
   { id: "crowd", at: at(7, 0.55), cam: (t, u) => ({ p: lv([-4.0, 1.7, -4.4], [1.5, 1.9, -5.0], ez(u)), l: lv([-5, 1.3, -10.6], [1, 1.3, -10.6], ez(u)), fov: mix(48, 42, u) }) },
-  { id: "poster", at: at(8, 0.0), cam: (t, u) => ({ p: lv([19.4, 2.2, 4.1], [11.5, 3.8, 4.1], ez(u)), l: lv([22.6, 1.6, 4.1], [22.6, 3.4, 4.1], ez(u)), fov: mix(34, 52, u) }) },
+  { id: "poster", at: at(8, 0.0), cam: (t, u) => ({ p: lv([19.6, 1.5, 4.0], [10.0, 3.9, 4.0], ez(u)), l: lv([22.6, 0.95, 4.0], [22.6, 3.9, 4.0], ez(u)), fov: mix(36, 60, u) }) },
   { id: "round", at: at(9, 0.0), cam: (t, u) => ({ p: lv([2.6, 2.4, 11.4], [-0.8, 3.0, 9.4], ez(u)), l: [0, 2.9, 5.5], fov: mix(52, 44, u) }) },
   { id: "smart", at: at(9, 0.5), cam: (t, u) => { const m = mia(t); return { p: [m[0] - 0.7, 1.7, m[2] + 1.6], l: [m[0], 1.7, m[2]], fov: mix(36, 30, u), roll: 0.03 }; } },
-  { id: "desk", at: at(10, 0.0), cam: (t, u) => ({ p: lv([-10.6, 1.8, -8.8], [-12.4, 1.65, -10.4], ez(u)), l: [-14.7, 1.55, -13.0], fov: 48 }) },
-  { id: "out", at: at(10, 0.55), cam: (t, u) => ({ p: lv([-12.4, 1.7, -10.4], [0, 3.4, 27], ez(u)), l: lv([-14.4, 1.6, -13], [0, 2.2, -4], ez(u)), fov: mix(48, 66, ez(u)) }) },
+  { id: "desk", at: at(10, 0.0), cam: (t, u) => ({ p: lv([-9.2, 1.9, -6.8], [-11.6, 1.75, -7.8], ez(u)), l: [-14.7, 1.6, -12.4], fov: 46 }) },
+  { id: "out", at: at(10, 0.55), cam: (t, u) => ({ p: lv([-11.6, 1.75, -7.8], [2, 9, 62], ez(u)), l: lv([-14.4, 1.6, -12.4], [0, 3.5, 20], ez(u)), fov: mix(46, 62, ez(u)) }) },
 ];
 const END = TOTAL;
 const idx = (t: number) => { let k = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i].at) k = i; return k; };
