@@ -92,13 +92,16 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
   const eye = (side: number, open: number, brow: number, tilt: number) => {
     const x = cx + side * ex; const wide = Math.min(1.3, Math.max(0.0, open));
     if (look.toon) {
-      g.save(); g.fillStyle = INK; g.strokeStyle = INK; g.lineCap = "round";
-      if (P.arc > 0.5) { inkStroke(g, [[x - 30, ey + 10], [x - 14, ey - 8], [x, ey - 12], [x + 14, ey - 8], [x + 30, ey + 10]], 14, 60 + side); }
-      else if (wide < 0.2) { inkStroke(g, [[x - 28, ey + 2], [x, ey + 6], [x + 28, ey + 2]], 13, 61 + side); }
-      else { const rw = 19, rh = 22 * Math.min(1.25, 0.35 + wide * 0.75); const px = x + P.lookX * 5, py = ey + P.lookY * 4;
-        const lid = Math.max(0, 0.6 - wide * 0.5); const ly0 = py - rh + rh * 2 * lid;
-        g.save(); g.beginPath(); g.rect(px - rw - 10, ly0 - (tilt * side) * 0.5 - 2, rw * 2 + 20, rh * 3); g.clip(); g.beginPath(); g.ellipse(px, py, rw, rh, 0, 0, 7); g.fill(); g.restore();
-        if (lid > 0.03) { g.lineWidth = 17; g.lineCap = "round"; g.beginPath(); g.moveTo(px - rw * (side > 0 ? 1.3 : 1.6), ly0 - tilt * side * 0.5 + (side > 0 ? 0 : 8)); g.quadraticCurveTo(px, ly0 - 7, px + rw * (side > 0 ? 1.6 : 1.3), ly0 + tilt * side * 0.5 + (side > 0 ? 8 : 0)); g.stroke(); } }
+      // reference eye: flat thick lid bar over a dark-brown D-shaped eye with a small white highlight
+      g.save(); g.lineCap = "round"; const EB = "#4a3426", LB = "#33231a";
+      const top = ey - 8 - (tilt * side) * 0.12; const px = x + P.lookX * 5; const hgt = 54 * Math.min(1.15, Math.max(0, wide));
+      if (P.arc > 0.5) { g.strokeStyle = LB; g.lineWidth = 15; g.beginPath(); g.moveTo(x - 30, top + 22); g.quadraticCurveTo(x, top - 14, x + 30, top + 22); g.stroke(); }
+      else if (hgt < 9) { g.strokeStyle = LB; g.lineWidth = 15; g.beginPath(); g.moveTo(x - 30, top + 6); g.quadraticCurveTo(x, top + 16, x + 30, top + 6); g.stroke(); }
+      else {
+        const rw = 27; g.fillStyle = EB; g.beginPath(); g.moveTo(px - rw, top); g.lineTo(px + rw, top); g.bezierCurveTo(px + rw, top + hgt * 0.55, px + rw * 0.55, top + hgt, px, top + hgt); g.bezierCurveTo(px - rw * 0.55, top + hgt, px - rw, top + hgt * 0.55, px - rw, top); g.closePath(); g.fill();
+        g.fillStyle = "#ffffff"; g.beginPath(); g.arc(px - rw * 0.3 + P.lookX * 2, top + hgt * 0.3 + P.lookY * 3, 6.5, 0, 7); g.fill();
+        g.strokeStyle = LB; g.lineWidth = 14; g.beginPath(); g.moveTo(x - 36, top - 1 + tilt * side * 0.15); g.lineTo(x + 36, top - 1 - tilt * side * 0.15); g.stroke();
+      }
       g.restore(); return;
     }
     g.save(); g.translate(x, ey); g.scale(1.22, 1.22); g.translate(-x, -ey);
