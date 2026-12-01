@@ -130,7 +130,7 @@ export const StationThumb: React.FC = () => {
   React.useEffect(() => { const h = delayRender("fonts"); loadJapanFonts().then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
   if (!ok) return <AbsoluteFill style={{ background: "#0c0a08" }} />;
   const t = 11.3; const p: V3 = [3.4, 1.15, -3.2]; const l: V3 = [-2.4, 2.0, 3.2]; 
-  const cap: React.CSSProperties = { position: "absolute", left: 40, right: 40, bottom: 330, textAlign: "center", fontFamily: "'Lilita One', sans-serif", fontSize: 104, lineHeight: 1.05, color: "#fff", textTransform: "uppercase", letterSpacing: 1, WebkitTextStroke: "12px #1a1014", paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(0,0,0,.4), 0 0 22px rgba(0,0,0,.45)" };
+  const _unused: React.CSSProperties = { position: "absolute", left: 40, right: 40, bottom: 330, textAlign: "center", fontFamily: "'Lilita One', sans-serif", fontSize: 104, lineHeight: 1.05, color: "#fff", textTransform: "uppercase", letterSpacing: 1, WebkitTextStroke: "12px #1a1014", paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(0,0,0,.4), 0 0 22px rgba(0,0,0,.45)" };
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 50, position: p }} gl={{ antialias: true }}>
@@ -139,7 +139,6 @@ export const StationThumb: React.FC = () => {
         <PostFX focus={6.4} range={16} bokeh={1.6} frame={0} grain={0.06} />
       </ThreeCanvas>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 55%, rgba(8,6,10,.35) 100%)" }} />
-      <div style={cap}>Only <span style={{ color: "#ffd84a" }}>1</span> passenger</div>
     </AbsoluteFill>
   );
 };
