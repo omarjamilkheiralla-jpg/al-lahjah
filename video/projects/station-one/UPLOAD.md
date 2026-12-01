@@ -25,5 +25,5 @@ Japan, Hokkaido, train station, Kyu-Shirataki, one passenger, true story, animat
 Would you have waited at that platform? And did you know the "kept open for her" part was a myth?
 
 ## Thumbnail
-`out\station_thumb.png` (1080x1920): "One station. One girl." Render: `npx remotion still src/index.ts StationThumb out\station_thumb.png`. A half-size preview is in `projects/station-one/`.
+`out\station_thumb.png` (1080x1920): "1 passenger. A whole station. WHY?" Render: `npx remotion still src/index.ts StationThumb out\station_thumb.png`. A half-size preview is in `projects/station-one/`.
 Render the video: double-click `render_station.bat`.
