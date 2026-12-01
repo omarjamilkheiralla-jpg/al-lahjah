@@ -1,0 +1,7 @@
+# "The Train Station With One Passenger" (Kyu-Shirataki, Hokkaido) - TRUE version
+Facts used (Wikipedia, citing Asahi Shimbun and Hokkaido Shimbun; the viral version is NOT used): Kyu-Shirataki Station (旧白滝駅), JR Hokkaido Sekihoku Main Line, Engaru, Hokkaido, one side platform, unstaffed, opened 1947; a high school girl (Hokkaido Engaru High School) was its one regular passenger; she boarded there rather than one stop earlier because it let her sleep a bit longer; classmates were already on the train; JR Hokkaido announced in July 2015 that it would close four stations on the line (low usage); her last ride was 1 March 2016 (graduation ceremony); the station closed 25 March 2016 with the timetable revision. The viral claim (JR kept the station open for her / adjusted the timetable) is disputed and NOT in the video; the video says it was not true. No real name is used.
+Look: Hokkaido countryside, Japanese school uniforms, village, utility poles, JR railcar; autumn -> snow -> cherry blossoms; Japanese sign text in M PLUS Rounded 1c.
+
+
+## v3 (user: 'say that at the end', 'don't just say it was not real from the beginning')
+The video opens with the true, simple hook (one station, one passenger), tells her story straight, then 'You see,' (a station is a number). ONLY in the last two lines does it say: the internet claimed the railway kept it open for her, but the closure was already planned and only matched her graduation because timetables change every spring. Nothing false is stated as fact at any point.

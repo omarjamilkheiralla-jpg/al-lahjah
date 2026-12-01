@@ -38,6 +38,7 @@ export const PRESETS: Record<string, FaceP> = {
   angry: mk({ openL: 0.62, openR: 0.62, browL: -2, browR: -2, tiltL: -26, tiltR: -26, smile: -0.8, mouthOpen: 0.25, teeth: 0.9, mouthW: 1.1, vein: 1, pop: 0.03 }),
   annoyed: mk({ openL: 0.45, openR: 0.45, browL: -6, browR: -6, tiltL: -14, tiltR: -14, smile: -0.5, lookX: -0.5, tilt: -0.04 }),
   jealous: mk({ openL: 0.6, openR: 0.6, browL: -2, browR: -2, tiltL: -12, tiltR: -12, smile: -0.4, lookX: 1, lookY: 0.1, mouthW: 0.9 }),
+  smile: mk({ openL: 0.78, openR: 0.78, browL: 5, browR: 5, smile: 0.5, mouthOpen: 0, blush: 0.3, squint: 0.15 }),
   hopeful: mk({ openL: 1.0, openR: 1.0, browL: 14, browR: 14, tiltL: 16, tiltR: 16, smile: 0.35, mouthOpen: 0.12, lookY: 0.4, blush: 0.2 }),
   think: mk({ openL: 0.7, openR: 0.7, browL: 10, browR: -2, tiltR: -6, smile: -0.1, lookX: 0.7, lookY: 0.6, mouthW: 0.8, tilt: 0.07 }),
   relieved: mk({ openL: 0.4, openR: 0.4, browL: 10, browR: 10, tiltL: 10, tiltR: 10, smile: 0.5, mouthOpen: 0.3, mouthW: 1.0, blush: 0.3, tilt: 0.05 }),
@@ -72,15 +73,20 @@ export const facePerf = (keysList: FaceKey[], t: number, seed = 1, talk?: Talk):
   return o;
 };
 
-const makeCanvas = () => { const c = document.createElement("canvas"); c.width = 512; c.height = 512; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { c, g: c.getContext("2d")!, t }; };
+const makeCanvas = () => { const c = document.createElement("canvas"); c.width = 1024; c.height = 1024; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { c, g: c.getContext("2d")!, t }; };
 export const newFaceSurface = makeCanvas;
 
 /** draw the face onto the transparent overlay canvas (same head frame as paint.ts: 512, head at 78%, chin anchored) */
 export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
-  const S = 512; g.clearRect(0, 0, S, S);
+  const S = 512; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, S, S);
   const HK = look.hat ? 0.66 : 0.78; g.save(); g.translate(S / 2, S * 0.9); g.scale(HK, HK); g.translate(-S / 2, -S * 0.905);
   const cx = S / 2, cy = S * 0.5, rx = S * 0.41, ry = S * 0.405, ex = rx * 0.36, ey = cy + ry * 0.02;
   const skin = look.skin; const INK = INKD; g.lineCap = "round"; g.lineJoin = "round";
+  // depth: soft forehead shadow under the fringe, cheek light, ears, nose, lashes
+  if (look.hairStyle !== "bald") { g.save(); g.filter = "blur(14px)"; const fg = g.createLinearGradient(0, cy - ry * 0.62, 0, cy - ry * 0.2); fg.addColorStop(0, "rgba(60,40,40,.34)"); fg.addColorStop(1, "rgba(60,40,40,0)"); g.fillStyle = fg; g.beginPath(); g.ellipse(cx, cy - ry * 0.4, rx * 0.85, ry * 0.22, 0, 0, 7); g.fill(); g.restore(); }
+  if (look.ears && look.hairStyle !== "bob") { for (const sd of [-1, 1]) { g.fillStyle = look.skin; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.ellipse(cx + sd * (rx * 0.99), cy + ry * 0.06, 20, 32, sd * 0.15, 0, 7); g.fill(); g.stroke(); g.lineWidth = 4; g.beginPath(); g.arc(cx + sd * (rx * 0.99 + 3), cy + ry * 0.06, 9, -1, 1.6); g.stroke(); } }
+  g.save(); g.filter = "blur(10px)"; g.fillStyle = "rgba(255,255,255,.22)"; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + sd * rx * 0.52, cy + ry * 0.28, 40, 20, 0, 0, 7); g.fill(); } g.fillStyle = "rgba(120,90,80,.12)"; g.beginPath(); g.ellipse(cx, cy + ry * 0.92, rx * 0.5, 26, 0, 0, 7); g.fill(); g.restore();
+  if (look.nose) { inkStroke(g, [[cx - 7, cy + ry * 0.22], [cx - 3, cy + ry * 0.3], [cx + 8, cy + ry * 0.31]], 5, 77); g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.ellipse(cx - 2, cy + ry * 0.14, 6, 10, 0, 0, 7); g.fill(); }
   // blush
   if (P.blush > 0.02) { g.save(); g.filter = "blur(10px)"; g.fillStyle = `rgba(240,110,120,${0.5 * P.blush})`; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * rx * 0.58, cy + ry * 0.3, 44, 24, 0, 0, 7); g.fill(); } g.restore(); }
   const eye = (side: number, open: number, brow: number, tilt: number) => {
@@ -114,6 +120,7 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
     inkStroke(g, [[xout, by + 6 + tilt * 0.35], [(xin + xout) / 2, by - 8], [xin, by + 2 - tilt]], 17, 41 + side);
   };
   eye(-1, P.openL, P.browL, P.tiltL); eye(1, P.openR, P.browR, P.tiltR);
+  if (look.lash && P.arc < 0.5) { for (const sd of [-1, 1]) { const lx = cx + sd * ex; const open = sd < 0 ? P.openL : P.openR; if (open > 0.15) for (let k = 0; k < 3; k++) inkStroke(g, [[lx + sd * (44 + k * 2), ey - 8 + k * 8 - 22 * (open > 0.6 ? 1 : 0.4)], [lx + sd * (62 + k * 3), ey - 20 + k * 10 - 22 * (open > 0.6 ? 1 : 0.4)]], 6, 90 + k + sd); } }
   if (look.glasses) { g.strokeStyle = INK; g.lineWidth = 8; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + sd * ex, ey, 66, 62, 0, 0, 7); g.stroke(); } inkStroke(g, [[cx - ex + 66, ey - 4], [cx + ex - 66, ey - 4]], 8, 71); g.fillStyle = "rgba(255,255,255,0.16)"; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + sd * ex - 18, ey - 22, 20, 9, -0.6, 0, 7); g.fill(); } }
   browF(-1, P.browL, P.tiltL); browF(1, P.browR, P.tiltR);
   // mouth

@@ -5,14 +5,14 @@ export const INKD = "#2a1a1e";
 
 export type Look = {
   skin: string; skinShade: string;
-  hair: string; hairHi: string; hairStyle?: "side" | "fringe" | "bald" | "bun";
+  hair: string; hairHi: string; hairStyle?: "side" | "fringe" | "bald" | "bun" | "bob";
   shirt: string; shirtShade: string; shirtHi: string;
   tie?: string; tie2?: string; collar?: string; vest?: string;
   pants: string;
   hat?: "top" | "bowler" | "cap" | "balaclava" | "nightcap" | "pith" | "conical" | "diver" | "slouch" | "none"; hatColor?: string; hatBand?: string;
   glasses?: boolean; mustache?: boolean; stripes?: boolean;
   /** reference style (Cashiers video): white egg head, grey lidded eyes, hair cap with curl, polo + name tag */
-  ref?: boolean; curl?: boolean; polo?: string; tag?: string; badge?: string; bowtie?: string; apron?: string; slick?: boolean;
+  ref?: boolean; nose?: boolean; lash?: boolean; ears?: boolean; curl?: boolean; polo?: string; tag?: string; badge?: string; bowtie?: string; apron?: string; slick?: boolean;
 };
 
 export type Expr =
@@ -79,7 +79,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   const hit = headCache.get(id);
   if (hit) return hit;
   const S = 512;
-  const { c, g } = mkc(S, S);
+  const { c, g } = mkc(S * 2, S * 2); g.scale(2, 2);
   // draw the head at 78% inside the canvas (anchored at the chin) so tall hats fit without being clipped
   const HK = look.hat ? 0.66 : 0.78; g.save(); g.translate(S / 2, S * 0.9); g.scale(HK, HK); g.translate(-S / 2, -S * 0.905);
   const cx = S / 2, cy = S * 0.5, rx = S * 0.41, ry = S * 0.405;
@@ -153,7 +153,21 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   }
   g.restore();
   inkStroke(g, outline, 15, 2 + v * 5, true);
-  if (look.curl && look.hairStyle !== "bald") {
+
+  if (look.hairStyle === "bob") {
+    // straight, glossy bob: two side curtains past the cheeks and blunt bangs just above the brows
+    const hr = look.hair; g.lineJoin = "round";
+    for (const sd of [-1, 1]) {
+      g.beginPath(); g.moveTo(cx + sd * rx * 0.96, cy - ry * 0.55); g.bezierCurveTo(cx + sd * rx * 1.07, cy - ry * 0.2, cx + sd * rx * 1.06, cy + ry * 0.3, cx + sd * rx * 0.97, cy + ry * 0.5);
+      g.quadraticCurveTo(cx + sd * rx * 0.9, cy + ry * 0.58, cx + sd * rx * 0.86, cy + ry * 0.46); g.bezierCurveTo(cx + sd * rx * 0.9, cy + ry * 0.3, cx + sd * rx * 0.93, cy + ry * 0.05, cx + sd * rx * 0.93, cy - ry * 0.3); g.closePath();
+      g.fillStyle = hr; g.fill(); g.lineWidth = 9; g.strokeStyle = INKD; g.stroke();
+      g.strokeStyle = look.hairHi; g.lineWidth = 7; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(cx + sd * rx * 1.0, cy - ry * 0.15); g.quadraticCurveTo(cx + sd * rx * 1.04, cy + ry * 0.2, cx + sd * rx * 0.96, cy + ry * 0.5); g.stroke(); g.globalAlpha = 1;
+    }
+    g.beginPath(); g.moveTo(cx - rx * 0.96, cy - ry * 0.74); g.quadraticCurveTo(cx, cy - ry * 1.0, cx + rx * 0.96, cy - ry * 0.74); g.lineTo(cx + rx * 0.94, cy - ry * 0.5); for (let i = 0; i < 8; i++) { const x1 = cx + rx * (0.94 - 1.88 * (i + 0.5) / 8), x2 = cx + rx * (0.94 - 1.88 * (i + 1) / 8); g.quadraticCurveTo(x1, cy - ry * (0.43 + (i % 2 ? 0 : 0.07)), x2, cy - ry * (0.5 - (i % 3) * 0.02)); } g.closePath();
+    g.fillStyle = hr; g.fill(); g.lineWidth = 8; g.strokeStyle = INKD; g.stroke();
+    g.strokeStyle = look.hairHi; g.lineWidth = 8; g.globalAlpha = 0.55; g.lineCap = "round"; g.beginPath(); g.moveTo(cx - rx * 0.6, cy - ry * 0.86); g.quadraticCurveTo(cx - rx * 0.1, cy - ry * 0.95, cx + rx * 0.4, cy - ry * 0.86); g.stroke(); g.globalAlpha = 1;
+    g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 3; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(cx + i * rx * 0.24, cy - ry * 0.8); g.lineTo(cx + i * rx * 0.24 + 2, cy - ry * 0.55); g.stroke(); }
+  }  if (look.curl && look.hairStyle !== "bald") {
     // the little curl on top
     g.save(); g.fillStyle = look.hair; g.lineWidth = 11; g.strokeStyle = INKD; g.lineJoin = "round";
     g.beginPath(); g.moveTo(cx + rx * 0.02, cy - ry * 0.98); g.bezierCurveTo(cx + rx * 0.02, cy - ry * 1.28, cx + rx * 0.3, cy - ry * 1.36, cx + rx * 0.42, cy - ry * 1.18);
@@ -480,6 +494,14 @@ export const LOOKS: Record<string, Look> = {
   teen: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#d85a2a", hairHi: "#f08a52", hairStyle: "fringe", ref: true, hat: "cap", hatColor: "#3a3a46", shirt: "#4a8a5a", shirtShade: "#2e5e3a", shirtHi: "#78b88a", pants: "#2c2c34" },
   mia: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#3a2220", hairHi: "#7a5048", hairStyle: "bun", ref: true, shirt: "#2f9f93", shirtShade: "#1b6c66", shirtHi: "#57c2b4", polo: "#2f9f93", tag: "MIA", badge: "#f3d36a", pants: "#2c2c34" },
   jo: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#6a4a32", hairHi: "#a87850", hairStyle: "side", ref: true, shirt: "#7a8a2a", shirtShade: "#54601a", shirtHi: "#a8b858", polo: "#7a8a2a", tag: "JO", badge: "#f3d36a", pants: "#2c2c34" },
+  haru: { skin: "#fdf0e2", skinShade: "#e0c9b4", hair: "#14121a", hairHi: "#4e4a6a", hairStyle: "bob", ref: true, nose: true, lash: true, shirt: "#1c2a52", shirtShade: "#101a38", shirtHi: "#3a4c84", collar: "#ffffff", bowtie: "#c8302a", pants: "#2a2c3e" },
+  ren: { skin: "#fdf0e2", skinShade: "#e0c9b4", hair: "#16141c", hairHi: "#4a4660", hairStyle: "fringe", ref: true, nose: true, ears: true, shirt: "#1a1a24", shirtShade: "#0e0e16", shirtHi: "#3a3a4c", collar: "#1a1a24", badge: "#e8c860", pants: "#1a1a24" },
+  conductor: { skin: "#fdf0e2", skinShade: "#e0c9b4", hair: "#1a1820", hairHi: "#4a4660", hairStyle: "side", ref: true, nose: true, ears: true, hat: "cap", hatColor: "#22305a", hatBand: "#e8c860", shirt: "#26345e", shirtShade: "#161f3e", shirtHi: "#4a5c94", collar: "#ffffff", tie: "#c8302a", tie2: "rgba(255,255,255,.4)", badge: "#e8c860", pants: "#1c2646" },
+  master: { skin: "#fdf0e2", skinShade: "#e0c9b4", hair: "#a8a8b4", hairHi: "#e0e0ea", hairStyle: "side", ref: true, nose: true, ears: true, glasses: true, hat: "cap", hatColor: "#22305a", hatBand: "#e8c860", shirt: "#3a4868", shirtShade: "#222c48", shirtHi: "#6a7aa4", collar: "#ffffff", tie: "#2a3a5a", tie2: "rgba(255,255,255,.3)", badge: "#e8c860", pants: "#1c2646" },
+  obaa: { skin: "#fdf0e2", skinShade: "#e0c9b4", hair: "#cfcfda", hairHi: "#ffffff", hairStyle: "bun", ref: true, nose: true, glasses: true, apron: "#bcd8e4", shirt: "#8a7a6a", shirtShade: "#5e5244", shirtHi: "#b4a290", pants: "#4a4258" },
+  noufu: { skin: "#fdf0e2", skinShade: "#e0c9b4", hair: "#1a1820", hairHi: "#4a4660", hairStyle: "fringe", ref: true, nose: true, ears: true, hat: "conical", hatColor: "#e3c474", shirt: "#2a4a7a", shirtShade: "#1a3054", shirtHi: "#5a7ab0", collar: "#2a4a7a", pants: "#3a3a42" },
+  salary: { skin: "#fdf0e2", skinShade: "#e0c9b4", hair: "#14121a", hairHi: "#464258", hairStyle: "side", ref: true, nose: true, ears: true, glasses: true, shirt: "#2a2c38", shirtShade: "#181a24", shirtHi: "#4e5268", collar: "#ffffff", tie: "#a83040", tie2: "rgba(255,255,255,.3)", pants: "#22242e" },
+  kid: { skin: "#fdf0e2", skinShade: "#e0c9b4", hair: "#1a1820", hairHi: "#4a4660", hairStyle: "fringe", ref: true, nose: true, ears: true, shirt: "#e8c040", shirtShade: "#b08a18", shirtHi: "#f8e078", pants: "#2c4a7a" },
   ben: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#2a1a14", hairHi: "#6a4a3a", hairStyle: "side", ref: true, glasses: true, shirt: "#d0702a", shirtShade: "#9a4a14", shirtHi: "#f09a58", collar: "#fbf2e6", pants: "#3a3a4a" },
   lena: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#a8502a", hairHi: "#d88a58", hairStyle: "bun", ref: true, glasses: true, shirt: "#e8c030", shirtShade: "#b08a10", shirtHi: "#f8e070", pants: "#3a4a6a" },
   raj: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#16121a", hairHi: "#4a4458", hairStyle: "side", ref: true, mustache: true, shirt: "#a83a58", shirtShade: "#72243c", shirtHi: "#d06a88", collar: "#f6e8ec", pants: "#2a2a34" },
@@ -496,3 +518,11 @@ export const LOOKS: Record<string, Look> = {
   dealer2: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#8a8a92", hairHi: "#d4d4dc", hairStyle: "bald", ref: true, mustache: true, shirt: "#8a4a3a", shirtShade: "#5e2e22", shirtHi: "#b8705a", collar: "#fbfbf6", apron: "#c8c0a8", pants: "#3a3030" },
   gendarme: { skin: "#fdfdfa", skinShade: "#d8d8de", hair: "#241a1c", hairHi: "#6a5a60", hairStyle: "side", ref: true, mustache: true, shirt: "#28365a", shirtShade: "#162040", shirtHi: "#4a5e8e", collar: "#e8e0c8", pants: "#1f2842", hat: "cap", hatColor: "#28365a" },
 };
+// extra Japanese students (same uniforms, different hair) so crowds are not clones
+LOOKS.yui = { ...LOOKS.haru, hairStyle: "bun", hair: "#3a2418", hairHi: "#8a5a40" };
+LOOKS.aoi = { ...LOOKS.haru, hairStyle: "side", hair: "#1c1620", hairHi: "#5a4a6a" };
+LOOKS.mio = { ...LOOKS.haru, hairStyle: "fringe", hair: "#4a2c20", hairHi: "#9a6a50", bowtie: "#2a8a5a" };
+LOOKS.kaito = { ...LOOKS.ren, hairStyle: "side", hair: "#2a1c14", hairHi: "#6a4a38" };
+LOOKS.riku = { ...LOOKS.ren, hairStyle: "fringe", glasses: true, hair: "#12121a" };
+LOOKS.sora = { ...LOOKS.ren, hairStyle: "bald", hair: "#12121a" };
+LOOKS.tomo = { ...LOOKS.salary, glasses: false, shirt: "#6a7a54", shirtShade: "#44502e", shirtHi: "#98a87c", tie: undefined as any, collar: "#6a7a54", hairStyle: "fringe" };

@@ -34,6 +34,7 @@ import { Counter, CounterHero } from "./full/Counter";
 
 import { FaceTest } from "./full/FaceTest";
 
+import { StationVideo, StationThumb, STATION_TOTAL, FPS as STATION_FPS } from "./japan/StationVideo";
 import { PriceVideo, PriceThumb, PRICE_TOTAL, FPS as PRICE_FPS } from "./price/PriceVideo";
 import { StoreVideo, StoreThumb, STORE_TOTAL, FPS as STORE_FPS } from "./store/StoreVideo";
 import { Molasses, MolassesThumb, MOLASSES_TOTAL, FPS as MOL_FPS } from "./molasses/Molasses";
@@ -79,6 +80,8 @@ export const Root: React.FC = () => {
       <Composition id="StoreVideo" component={StoreVideo} durationInFrames={Math.ceil(STORE_TOTAL * STORE_FPS)} fps={STORE_FPS} width={1080} height={1920} />
       <Composition id="StoreThumb" component={StoreThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="PriceVideo" component={PriceVideo} durationInFrames={Math.ceil(PRICE_TOTAL * PRICE_FPS)} fps={PRICE_FPS} width={1080} height={1920} />
+      <Composition id="StationVideo" component={StationVideo} durationInFrames={Math.ceil(STATION_TOTAL * STATION_FPS)} fps={STATION_FPS} width={1080} height={1920} />
+      <Composition id="StationThumb" component={StationThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="PriceThumb" component={PriceThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="CounterHero" component={CounterHero} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{ look: "kyle" }} />
       <Composition id="TownThumb2" component={TownThumb2} durationInFrames={2} fps={30} width={1920} height={1080} />
