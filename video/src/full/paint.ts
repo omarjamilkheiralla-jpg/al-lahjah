@@ -5,7 +5,7 @@ export const INKD = "#2a1a1e";
 
 export type Look = {
   skin: string; skinShade: string;
-  hair: string; hairHi: string; hairStyle?: "side" | "fringe" | "bald" | "bun" | "bob";
+  toon?: boolean; hair: string; hairHi: string; hairStyle?: "side" | "fringe" | "bald" | "bun" | "bob";
   shirt: string; shirtShade: string; shirtHi: string;
   tie?: string; tie2?: string; collar?: string; vest?: string;
   pants: string;
@@ -152,7 +152,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     }
   }
   g.restore();
-  inkStroke(g, outline, 15, 2 + v * 5, true);
+  inkStroke(g, outline, look.toon ? 9 : 15, 2 + v * 5, true);
 
   if (look.hairStyle === "bob") {
     // straight, glossy bob: two side curtains past the cheeks and blunt bangs just above the brows
@@ -526,3 +526,6 @@ LOOKS.kaito = { ...LOOKS.ren, hairStyle: "side", hair: "#2a1c14", hairHi: "#6a4a
 LOOKS.riku = { ...LOOKS.ren, hairStyle: "fringe", glasses: true, hair: "#12121a" };
 LOOKS.sora = { ...LOOKS.ren, hairStyle: "bald", hair: "#12121a" };
 LOOKS.tomo = { ...LOOKS.salary, glasses: false, shirt: "#6a7a54", shirtShade: "#44502e", shirtHi: "#98a87c", tie: undefined as any, collar: "#6a7a54", hairStyle: "fringe" };
+
+// reference style ("explainer toon"): clean white round heads, no nose/ears/lashes, thin stick limbs
+for (const k of ["haru", "ren", "conductor", "master", "obaa", "noufu", "salary", "kid", "yui", "aoi", "mio", "kaito", "riku", "sora", "tomo"]) { const L = LOOKS[k]; L.toon = true; L.skin = "#fcfbf6"; L.skinShade = "#e4e2dc"; L.nose = false; L.ears = false; L.lash = false; }

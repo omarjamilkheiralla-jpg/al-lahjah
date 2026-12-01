@@ -84,11 +84,11 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
   const skin = look.skin; const INK = INKD; g.lineCap = "round"; g.lineJoin = "round";
   // depth: soft forehead shadow under the fringe, cheek light, ears, nose, lashes
   if (look.hairStyle !== "bald") { g.save(); g.filter = "blur(14px)"; const fg = g.createLinearGradient(0, cy - ry * 0.62, 0, cy - ry * 0.2); fg.addColorStop(0, "rgba(60,40,40,.34)"); fg.addColorStop(1, "rgba(60,40,40,0)"); g.fillStyle = fg; g.beginPath(); g.ellipse(cx, cy - ry * 0.4, rx * 0.85, ry * 0.22, 0, 0, 7); g.fill(); g.restore(); }
-  if (look.ears && look.hairStyle !== "bob") { for (const sd of [-1, 1]) { g.fillStyle = look.skin; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.ellipse(cx + sd * (rx * 0.99), cy + ry * 0.06, 20, 32, sd * 0.15, 0, 7); g.fill(); g.stroke(); g.lineWidth = 4; g.beginPath(); g.arc(cx + sd * (rx * 0.99 + 3), cy + ry * 0.06, 9, -1, 1.6); g.stroke(); } }
+  if (look.ears && !look.toon && look.hairStyle !== "bob") { for (const sd of [-1, 1]) { g.fillStyle = look.skin; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.ellipse(cx + sd * (rx * 0.99), cy + ry * 0.06, 20, 32, sd * 0.15, 0, 7); g.fill(); g.stroke(); g.lineWidth = 4; g.beginPath(); g.arc(cx + sd * (rx * 0.99 + 3), cy + ry * 0.06, 9, -1, 1.6); g.stroke(); } }
   g.save(); g.filter = "blur(10px)"; g.fillStyle = "rgba(255,255,255,.22)"; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + sd * rx * 0.52, cy + ry * 0.28, 40, 20, 0, 0, 7); g.fill(); } g.fillStyle = "rgba(120,90,80,.12)"; g.beginPath(); g.ellipse(cx, cy + ry * 0.92, rx * 0.5, 26, 0, 0, 7); g.fill(); g.restore();
   if (look.nose) { inkStroke(g, [[cx - 7, cy + ry * 0.22], [cx - 3, cy + ry * 0.3], [cx + 8, cy + ry * 0.31]], 5, 77); g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.ellipse(cx - 2, cy + ry * 0.14, 6, 10, 0, 0, 7); g.fill(); }
   // blush
-  if (P.blush > 0.02) { g.save(); g.filter = "blur(10px)"; g.fillStyle = `rgba(240,110,120,${0.5 * P.blush})`; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * rx * 0.58, cy + ry * 0.3, 44, 24, 0, 0, 7); g.fill(); } g.restore(); }
+  if (P.blush > 0.02 && !look.toon) { g.save(); g.filter = "blur(10px)"; g.fillStyle = `rgba(240,110,120,${0.5 * P.blush})`; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * rx * 0.58, cy + ry * 0.3, 44, 24, 0, 0, 7); g.fill(); } g.restore(); }
   const eye = (side: number, open: number, brow: number, tilt: number) => {
     const x = cx + side * ex; const wide = Math.min(1.3, Math.max(0.0, open));
     g.save(); g.translate(x, ey); g.scale(1.22, 1.22); g.translate(-x, -ey);

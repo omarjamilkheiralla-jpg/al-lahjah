@@ -35,9 +35,9 @@ const Ground: React.FC<{ s: Seas }> = ({ s }) => {
 // ---------------------------------------------------------------- forests (instanced)
 const noGo = (x: number, z: number) => (z > -5 && z < 54 && Math.abs(x) < 70) || (z > -22 && z < -14) || (Math.abs(x) < 120 && z > 44 && z < 60 && false);
 const placeTrees = (seed: number, n: number, zr: [number, number], xr: [number, number], skip: (x: number, z: number) => boolean) => { const r = rnd(seed); const out: { x: number; z: number; s: number; v: number }[] = []; let guard = 0; while (out.length < n && guard++ < n * 8) { const x = mix(xr[0], xr[1], r()), z = mix(zr[0], zr[1], r()); if (skip(x, z)) continue; out.push({ x, z, s: 0.7 + r() * 0.9, v: 0.78 + r() * 0.3 }); } return out; };
-const cone = (r: number, h: number, y: number) => { const g = new THREE.ConeGeometry(r, h, 9, 1); g.translate(0, y + h / 2, 0); return g; };
-const cedarG = () => memo("cedarG", () => mergeGeometries([cone(1.7, 4.4, 2.2), cone(1.3, 3.8, 4.6), cone(0.85, 3.2, 7.0)].map((g) => (g.index ? g.toNonIndexed() : g)))!);
-const larchG = () => memo("larchG", () => mergeGeometries([cone(1.35, 4.8, 2.6), cone(0.95, 4.2, 5.4), cone(0.55, 3.0, 8.0)].map((g) => (g.index ? g.toNonIndexed() : g)))!);
+const cone = (r: number, h: number, y: number) => { const g = new THREE.ConeGeometry(r, h, 11, 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)); const rr = Math.hypot(p.getX(i), p.getZ(i)); const k = 1 + (rr > 0.05 ? 0.22 * Math.sin(a * 5 + y * 3) + 0.12 * Math.sin(a * 11) : 0); const dy = rr > 0.05 ? -0.18 * h * (0.5 + 0.5 * Math.sin(a * 7 + y)) * (rr / r) : 0; p.setXYZ(i, p.getX(i) * k, p.getY(i) + dy, p.getZ(i) * k); } g.translate(0, y + h / 2, 0); g.computeVertexNormals(); return g; };
+const cedarG = () => memo("cedarG", () => mergeGeometries([cone(1.9, 3.2, 1.6), cone(1.6, 3.0, 3.1), cone(1.3, 2.8, 4.6), cone(0.95, 2.6, 6.1), cone(0.55, 2.4, 7.6)].map((g) => (g.index ? g.toNonIndexed() : g)))!);
+const larchG = () => memo("larchG", () => mergeGeometries([cone(1.5, 3.4, 2.0), cone(1.25, 3.2, 3.6), cone(1.0, 3.0, 5.2), cone(0.7, 2.8, 6.8), cone(0.4, 2.4, 8.3)].map((g) => (g.index ? g.toNonIndexed() : g)))!);
 const trunkG = () => memo("trunkG", () => { const g = new THREE.CylinderGeometry(0.16, 0.26, 3.2, 6); g.translate(0, 1.6, 0); return g; });
 const birchG = () => memo("birchG", () => { const a = new THREE.SphereGeometry(1.3, 8, 6); a.translate(0, 5.0, 0); const b = new THREE.SphereGeometry(0.9, 8, 6); b.translate(0.5, 6.4, 0.2); return mergeGeometries([a, b].map((g) => g.toNonIndexed()))!; });
 const birchT = () => memo("birchT", () => { const g = new THREE.CylinderGeometry(0.1, 0.16, 5.4, 6); g.translate(0, 2.7, 0); return g; });
@@ -53,8 +53,8 @@ const Forest: React.FC<{ s: Seas }> = ({ s }) => {
     birch: placeTrees(7, 150, [-40, -5], [-60, 90], (x, z) => noGo(x, z) || (z > -9)),
     near: placeTrees(21, 14, [-12, -6], [-45, 45], (x) => Math.abs(x) < 16),
   }), []);
-  const cm = memo("cedarM", () => new THREE.MeshStandardMaterial({ color: "#2b4a38", roughness: 1, flatShading: true }));
-  const lm = memo("larchM", () => new THREE.MeshStandardMaterial({ color: "#e9a02a", roughness: 1, flatShading: true }));
+  const cm = memo("cedarM", () => new THREE.MeshStandardMaterial({ color: "#2b4a38", map: tj("needles", 2, 3), roughness: 1 }));
+  const lm = memo("larchM", () => new THREE.MeshStandardMaterial({ color: "#e9a02a", map: tj("needles", 2, 3), roughness: 1 }));
   const bm = memo("birchLM", () => new THREE.MeshStandardMaterial({ color: "#e0c040", roughness: 1, flatShading: true }));
   const tm = memo("trunkM", () => new THREE.MeshStandardMaterial({ map: tj("bark"), color: "#6a5040", roughness: 1 }));
   const wm = memo("birchTM", () => new THREE.MeshStandardMaterial({ color: "#efece4", roughness: 0.9 }));
@@ -266,13 +266,13 @@ const Shop: React.FC<{ s: Seas }> = ({ s }) => {
   const wood = M("#ffffff", tj("wood", 3, 2), 0.85, "#2a1a10", 0.1);
   return <group position={[-12, 0, 20]}>
     <Bx g={[8, 3.4, 0.2]} p={[0, 1.7, 2.6]} m={wood} /><Bx g={[0.2, 3.4, 5.2]} p={[-4, 1.7, 0]} m={wood} /><Bx g={[0.2, 3.4, 5.2]} p={[4, 1.7, 0]} m={wood} />
-    <Bx g={[8, 0.12, 5.2]} p={[0, 0.06, 0]} m={M("#6a5a46", tj("concrete", 3, 1), 0.9)} /><Bx g={[8, 0.8, 0.2]} p={[0, 0.4, -2.6]} m={wood} /><Bx g={[8.4, 1.0, 0.24]} p={[0, 3.0, -2.62]} m={wood} />
+    <Bx g={[8, 0.12, 5.2]} p={[0, 0.06, 0]} m={M("#6a5a46", tj("concrete", 3, 1), 0.9)} /><Bx g={[8, 0.35, 0.2]} p={[0, 0.18, -2.6]} m={wood} /><Bx g={[8.4, 1.0, 0.24]} p={[0, 3.0, -2.62]} m={wood} />
     {[-1, 1].map((sd) => <mesh key={sd} material={M("#ffffff", tj("roof", 5, 2), 0.7)} position={[0, 4.1, sd * 1.5]} rotation={[sd * 0.4, 0, 0]} castShadow><boxGeometry args={[9, 0.14, 3.7]} /></mesh>)}
     {s.win > 0.02 ? [-1, 1].map((sd) => <mesh key={`s${sd}`} position={[0, 4.28 * 1 + 0.1 * s.win, sd * 1.5]} rotation={[sd * 0.4, 0, 0]} scale={[1, s.win, 1]}><boxGeometry args={[9, 0.2, 3.75]} /><meshStandardMaterial color="#f4f8ff" roughness={0.95} /></mesh>) : null}
-    <mesh position={[0, 3.0, -2.77]} rotation={[0, Math.PI, 0]}><planeGeometry args={[5.4, 0.9]} /><meshStandardMaterial map={tj("shopBoard")} emissive="#fff" emissiveMap={tj("shopBoard")} emissiveIntensity={0.3} /></mesh>
-    {[-1.8, 0, 1.8].map((x, i) => <mesh key={i} position={[x * 1.0, 2.25, -2.75]} rotation={[0, Math.PI, Math.sin(i) * 0.02]}><planeGeometry args={[1.7, 1.0]} /><meshStandardMaterial map={tj("noren")} side={THREE.DoubleSide} roughness={1} /></mesh>)}
+    <mesh position={[0, 3.55, -2.77]} rotation={[0, Math.PI, 0]}><planeGeometry args={[5.4, 0.8]} /><meshStandardMaterial map={tj("shopBoard")} emissive="#fff" emissiveMap={tj("shopBoard")} emissiveIntensity={0.3} /></mesh>
+    {[-1.8, 0, 1.8].map((x, i) => <mesh key={i} position={[x * 1.0, 2.95, -2.75]} rotation={[0, Math.PI, Math.sin(i) * 0.02]}><planeGeometry args={[1.7, 0.6]} /><meshStandardMaterial map={tj("noren")} side={THREE.DoubleSide} roughness={1} /></mesh>)}
     {/* inside: counter, shelves of goods, lantern light */}
-    <Bx g={[5.4, 1.0, 0.8]} p={[0, 0.6, 1.0]} m={M("#7a5a3a", tj("wood", 2, 1), 0.8)} />
+    <Bx g={[5.4, 0.6, 0.8]} p={[0, 0.4, 1.0]} m={M("#7a5a3a", tj("wood", 2, 1), 0.8)} />
     {[-2.3, 0, 2.3].map((x) => <group key={x} position={[x, 0, 2.3]}>{[0, 1, 2].map((r) => <Bx key={r} g={[2.1, 0.06, 0.5]} p={[0, 0.9 + r * 0.8, 0]} m={M("#8a6a4a", null, 0.8)} />)}{[0, 1, 2].map((r) => <mesh key={r} position={[0, 1.22 + r * 0.8, -0.06]}><planeGeometry args={[2.0, 0.55]} /><meshStandardMaterial map={tj("goods")} /></mesh>)}</group>)}
     <Sp r={0.22} p={[-2.2, 3.0, -0.8]} m={M("#fff0d0", null, 0.4, "#ffd890", 1.4)} /><Glow p={[-2.2, 3.0, -0.8]} s={3} c="#ffd48a" o={0.5} />
     <pointLight position={[0, 2.8, 0.2]} color="#ffdca0" intensity={20} distance={9} decay={1.5} />
@@ -432,7 +432,7 @@ const A_ = ss(4) + 1.3, B_ = T_SPR + 0.3;
 const CONDA: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: A_ - 2.4, t1: A_ - 0.9, a: [17, 0.5, 2.7], b: [7.7, 0.5, 2.7] }, { t0: A_ + 3.4, t1: A_ + 5.0, a: [7.7, 0.5, 2.7], b: [17, 0.5, 2.7] }, { t0: A_ + 5.1, a: [0, 0, 0], hide: true }];
 const CONDB: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: B_ - 2.2, t1: B_ - 0.7, a: [17, 0.5, 2.7], b: [7.7, 0.5, 2.7] }, { t0: B_ + 3.0, t1: B_ + 4.6, a: [7.7, 0.5, 2.7], b: [17, 0.5, 2.7] }, { t0: B_ + 4.7, a: [0, 0, 0], hide: true }];
 const MASTER: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: T_WIN - 2.0, t1: T_WIN + 0.2, a: [-8, 0.5, 3.9], b: [0.2, 0.5, 3.9] }, { t0: T_WIN + 0.2, a: [0.2, 0.5, 3.9], pose: "point" }, { t0: se(5), a: [0, 0, 0], hide: true }, { t0: ss(7) - 3.4, t1: ss(7) - 0.5, a: [-10, 0.5, 3.5], b: [-0.6, 0.5, 3.5] }, { t0: ss(7) - 0.5, a: [-0.6, 0.5, 3.5], pose: "point" }, { t0: ss(7) + 3.6, a: [0, 0, 0], hide: true }];
-const MIO: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: ss(8) - 3.2, t1: ss(8) - 0.9, a: [12, 0.5, 3.4], b: [2.9, 0.5, 5.3] }, { t0: ss(8) - 0.9, a: [2.9, 0.5, 5.3], pose: "hold", sit: 0.45 }, { t0: ss(8) + 3.4, a: [0, 0, 0], hide: true }];
+const MIO: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: ss(8) - 3.2, t1: ss(8) - 0.9, a: [12, 0.5, 3.4], b: [2.9, 0.62, 4.85] }, { t0: ss(8) - 0.9, a: [2.9, 0.62, 4.85], pose: "hold", sit: 0.4 }, { t0: ss(8) + 3.4, a: [0, 0, 0], hide: true }];
 const HARU: Stage[] = [
   { t0: 0, a: [-1.2, 0.5, 3.1] },
   { t0: 15.4, t1: 16.9, a: [-1.2, 0.5, 3.1], b: [5.4, 0.5, 3.0] },
@@ -501,7 +501,7 @@ export const StationWorld: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => {
       {(() => { const w = stageAt(MASTER, t, tr); return !w.hide ? <Char look="master" t={t} p={w.p} cam={cam} scale={1.0} tint="#fff0e0" seed={9} pose={w.mv ? "walk" : w.pose as any} face={facePerf([{ t: 0, e: "sad" }, { t: ss(5) + 2.2, e: "worried" }, { t: ss(7) - 0.5, e: "think" }, { t: ss(7) + 1.4, e: "deadpan" }], t, 9)} /> : null; })()}
       {t > ss(7) - 0.05 && t < ss(7) + 3.6 ? <>
         <group position={[-2.2, 0.5, 3.0]}><Cy r={0.04} h={2.2} p={[-1.0, 1.1, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><Cy r={0.04} h={2.2} p={[1.0, 1.1, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><mesh position={[0, 1.9, 0]} castShadow><boxGeometry args={[2.3, 1.15, 0.08]} /><meshStandardMaterial map={tj("counter")} emissive="#fff" emissiveMap={tj("counter")} emissiveIntensity={0.3} /></mesh></group></> : null}
-      {<><Char look="obaa" t={t} p={[-12.0, 0.1, 21.9]} cam={cam} scale={0.95} tint="#fff0e0" seed={12} face={facePerf([{ t: 0, e: "smile" }, { t: ss(7) + 5.8, e: "think" }], t, 12)} /><Char look="kid" t={t} p={[-11.0, 0.1, 19.7]} cam={cam} scale={0.7} tint="#fff0e0" seed={13} face={facePerf([{ t: 0, e: "grin" }], t, 13)} /></>}
+      {<><Char look="obaa" t={t} p={[-12.0, 0.45, 21.9]} cam={cam} scale={0.95} tint="#fff0e0" seed={12} face={facePerf([{ t: 0, e: "smile" }, { t: ss(7) + 5.8, e: "think" }], t, 12)} /><Char look="kid" t={t} p={[-10.6, 0.12, 19.0]} cam={cam} scale={0.8} tint="#fff0e0" seed={13} face={facePerf([{ t: 0, e: "grin" }], t, 13)} /></>}
       {(() => { const w = stageAt(MIO, t, tr); return !w.hide ? <Char look="mio" t={t} p={w.p} cam={cam} scale={0.96} sit={w.sit} pose={w.mv ? "walk" : w.pose as any} tint="#fff0e0" seed={14} face={facePerf([{ t: 0, e: "shock" }, { t: ss(8) + 1.4, e: "happy" }], t, 14)} handR={<mesh position={[0.05, -0.04, 0.18]} rotation={[-0.5, 0, 0]}><planeGeometry args={[0.2, 0.36]} /><meshStandardMaterial map={tj("phone")} emissive="#fff" emissiveMap={tj("phone")} emissiveIntensity={0.7} side={THREE.DoubleSide} /></mesh>} /> : null; })()}
       {/* school crowd at graduation */}
       {t > ss(6) + 2.4 && t < se(6) ? ["yui", "aoi", "mio", "kaito", "riku", "sora", "ren", "tomo", "yui", "aoi", "kaito", "riku", "mio", "sora"].map((look, i) => <Char key={i} look={look} t={t} p={[33 + (i % 7) * 2.4 + (i > 6 ? 1.2 : 0), 0, 23.5 + Math.floor(i / 7) * 2.2 + Math.sin(i * 3) * 0.4]} cam={cam} scale={0.97} tint="#fff0e0" seed={60 + i} pose={i % 3 === 0 ? "cheer" : "idle"} face={facePerf(crowdFaces(i, ["happy", "laugh", "grin", "smile"]), t, 60 + i)} />) : null}
