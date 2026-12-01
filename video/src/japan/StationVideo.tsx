@@ -129,22 +129,19 @@ export const StationThumb: React.FC = () => {
   const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
   React.useEffect(() => { const h = delayRender("fonts"); loadJapanFonts().then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
   if (!ok) return <AbsoluteFill style={{ background: "#0c0a08" }} />;
-  const t = 18.1; const p: V3 = [10.5, 0.95, 1.6]; const l: V3 = [3.0, 1.5, 3.0];
-  const stroke: React.CSSProperties = { fontFamily: "'Lilita One', sans-serif", textTransform: "uppercase", WebkitTextStroke: "20px #140a0c", paintOrder: "stroke fill", textShadow: "0 14px 0 rgba(0,0,0,.5), 0 0 60px rgba(0,0,0,.7)", lineHeight: 0.88, position: "absolute", left: 0, right: 0, textAlign: "center" };
+  const t = 11.3; const p: V3 = [-2.4, 1.9, 6.0]; const l: V3 = [-1.2, 2.0, 3.1];
+  const stroke: React.CSSProperties = { fontFamily: "'Lilita One', sans-serif", textTransform: "uppercase", WebkitTextStroke: "22px #140a0c", paintOrder: "stroke fill", textShadow: "0 12px 0 rgba(0,0,0,.45)", lineHeight: 0.88, position: "absolute", left: 0, right: 0, textAlign: "center" };
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 46, position: p }} gl={{ antialias: true }}>
-        <Rig p={p} l={l} fov={46} roll={-0.03} />
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 48, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={48} roll={0} />
         <StationWorld t={t} cam={p} />
-        <PostFX focus={7} range={16} bokeh={2.6} frame={0} grain={0.14} />
+        <PostFX focus={3.2} range={14} bokeh={1.6} frame={0} grain={0.06} />
       </ThreeCanvas>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 40% 48%, rgba(255,230,170,.22) 0%, rgba(0,0,0,0) 45%)", mixBlendMode: "screen" }} />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 38%, rgba(6,4,14,.7) 100%)" }} />
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,8,20,.85) 0%, rgba(10,8,20,0) 34%, rgba(10,8,20,0) 58%, rgba(10,8,20,.9) 100%)" }} />
-      <div style={{ ...stroke, top: 70, fontSize: 330, color: "#ffd84a", WebkitTextStroke: "28px #140a0c" }}>1</div>
-      <div style={{ ...stroke, top: 400, fontSize: 150, color: "#fff" }}>passenger.</div>
-      <div style={{ ...stroke, bottom: 190, fontSize: 118, color: "#fff" }}>A whole station</div>
-      <div style={{ ...stroke, bottom: 40, fontSize: 150, color: "#ff4a3a" }}>why?</div>
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,8,20,.55) 0%, rgba(10,8,20,0) 26%, rgba(10,8,20,0) 66%, rgba(10,8,20,.6) 100%)" }} />
+      <div style={{ ...stroke, top: 60, fontSize: 250, color: "#ffd84a", WebkitTextStroke: "30px #140a0c" }}>only 1</div>
+      <div style={{ ...stroke, top: 300, fontSize: 190, color: "#fff" }}>passenger</div>
+      <div style={{ ...stroke, bottom: 50, fontSize: 300, color: "#ff4a3a", WebkitTextStroke: "30px #140a0c" }}>why?</div>
     </AbsoluteFill>
   );
 };
