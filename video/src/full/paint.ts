@@ -73,6 +73,34 @@ const grain = (g: CanvasRenderingContext2D, w: number, h: number, seed: number, 
 };
 
 /* ------------------------------------------------------------------ HEAD */
+
+/** Reference-style hair: a thick shell that overhangs the head, hairline with temple points, blended gradient, strand highlights, part line and a clear outline against the face */
+const toonHair = (g: CanvasRenderingContext2D, look: Look, cx: number, cy: number, rx: number, ry: number) => {
+  const st = look.hairStyle ?? "side"; if (st === "bald") return;
+  const lx = cx - rx, rxp = cx + rx, tipY = cy + ry * 0.04; const top = cy - ry * 1.13;
+  const shell = (extra?: () => void) => {
+    g.beginPath(); g.moveTo(lx - 8, tipY + 14);
+    g.bezierCurveTo(lx - 30, cy - ry * 0.7, cx - rx * 0.75, top, cx, top); g.bezierCurveTo(cx + rx * 0.75, top, rxp + 30, cy - ry * 0.7, rxp + 8, tipY + 14);
+    g.lineTo(rxp - 6, tipY - 8);
+    if (st === "fringe" || st === "bun") { const y0 = cy - ry * 0.48; g.bezierCurveTo(rxp - rx * 0.15, y0 + 18, cx + rx * 0.72, y0 - 4, cx + rx * 0.45, y0 + 8); g.bezierCurveTo(cx + rx * 0.3, y0 - 14, cx + rx * 0.12, y0 + 12, cx - rx * 0.05, y0 - 6); g.bezierCurveTo(cx - rx * 0.25, y0 + 14, cx - rx * 0.45, y0 - 8, cx - rx * 0.6, y0 + 10); g.bezierCurveTo(cx - rx * 0.78, y0 - 4, lx + rx * 0.1, y0 + 14, lx + 6, tipY - 8); }
+    else if (st === "bob") { const y0 = cy - ry * 0.4; g.bezierCurveTo(rxp - rx * 0.1, y0 + 10, cx + rx * 0.6, y0 - 8, cx, y0 - 6); g.bezierCurveTo(cx - rx * 0.6, y0 - 8, lx + rx * 0.1, y0 + 10, lx + 6, tipY - 8); }
+    else { g.bezierCurveTo(rxp - rx * 0.12, cy - ry * 0.3, cx + rx * 0.7, cy - ry * 0.55, cx + rx * 0.35, cy - ry * 0.56); g.bezierCurveTo(cx + rx * 0.1, cy - ry * 0.6, cx - rx * 0.12, cy - ry * 0.7, cx - rx * 0.2, cy - ry * 0.7); g.bezierCurveTo(cx - rx * 0.55, cy - ry * 0.56, lx + rx * 0.1, cy - ry * 0.3, lx + 6, tipY - 8); }
+    g.closePath(); extra?.();
+  };
+  const paintShell = (hi: boolean) => {
+    shell(); g.fillStyle = look.hair; g.fill(); g.save(); g.clip();
+    const key = g.createRadialGradient(cx - rx * 0.4, cy - ry * 0.95, 8, cx - rx * 0.25, cy - ry * 0.7, rx * 1.0); key.addColorStop(0, look.hairHi); key.addColorStop(0.55, "rgba(255,255,255,0.0)"); key.addColorStop(1, "rgba(0,0,0,0)"); g.globalAlpha = 0.95; g.fillStyle = key; g.fillRect(0, 0, 512, 512); g.globalAlpha = 1;
+    const dk = g.createLinearGradient(0, top, 0, cy); dk.addColorStop(0, "rgba(0,0,0,0)"); dk.addColorStop(1, "rgba(15,6,6,0.42)"); g.fillStyle = dk; g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = "rgba(10,4,6,0.38)"; g.lineWidth = 34; g.lineJoin = "round"; shell(); g.stroke();
+    if (hi) { g.strokeStyle = look.hairHi; g.lineCap = "round"; g.globalAlpha = 0.55; for (let k = 0; k < 3; k++) { g.lineWidth = 8 - k * 2; g.beginPath(); g.moveTo(cx - rx * (0.8 - k * 0.1), cy - ry * (0.55 + k * 0.12)); g.quadraticCurveTo(cx - rx * 0.3, cy - ry * (1.0 + k * 0.03), cx + rx * (0.25 - k * 0.15), cy - ry * (0.98 - k * 0.02)); g.stroke(); } g.globalAlpha = 1;
+      g.strokeStyle = "rgba(20,8,8,0.55)"; g.lineWidth = 5; g.beginPath(); g.moveTo(cx - rx * 0.2, cy - ry * 1.1); g.quadraticCurveTo(cx - rx * 0.12, cy - ry * 0.9, cx - rx * 0.2, cy - ry * 0.72); g.stroke(); }
+    g.restore(); shell(); g.lineWidth = 15; g.strokeStyle = INKD; g.lineJoin = "round"; g.stroke();
+  };
+  if (st === "bob") for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(cx + sd * (rx + 4), cy - ry * 0.3); g.bezierCurveTo(cx + sd * (rx + 34), cy - ry * 0.05, cx + sd * (rx + 30), cy + ry * 0.4, cx + sd * (rx + 4), cy + ry * 0.66); g.quadraticCurveTo(cx + sd * (rx - 22), cy + ry * 0.72, cx + sd * (rx - 34), cy + ry * 0.58); g.bezierCurveTo(cx + sd * (rx - 10), cy + ry * 0.3, cx + sd * (rx - 14), cy, cx + sd * (rx - 12), cy - ry * 0.3); g.closePath(); g.fillStyle = look.hair; g.fill(); g.save(); g.clip(); const sg = g.createLinearGradient(cx + sd * (rx - 30), 0, cx + sd * (rx + 34), 0); sg.addColorStop(0, "rgba(255,255,255,0.0)"); sg.addColorStop(0.5, look.hairHi); sg.addColorStop(1, "rgba(0,0,0,0.45)"); g.globalAlpha = 0.7; g.fillStyle = sg; g.fillRect(0, 0, 512, 512); g.globalAlpha = 1; g.restore(); g.lineWidth = 15; g.strokeStyle = INKD; g.stroke(); }
+  if (st === "bun") { g.beginPath(); g.arc(cx + rx * 0.05, top - 22, 46, 0, 7); g.fillStyle = look.hair; g.fill(); g.lineWidth = 15; g.strokeStyle = INKD; g.stroke(); g.fillStyle = look.hairHi; g.globalAlpha = 0.6; g.beginPath(); g.arc(cx - 10, top - 36, 16, 0, 7); g.fill(); g.globalAlpha = 1; }
+  paintShell(true);
+};
+
 const headCache = new Map<string, THREE.CanvasTexture>();
 export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   const id = key + ":" + expr + ":" + v;
@@ -116,7 +144,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   if (look.toon) {
     // reference look: pale centre, warm darker rim all around, soft key light top-left, gentle shade bottom-right
     const rg = g.createRadialGradient(cx - rx * 0.1, cy - ry * 0.12, rx * 0.12, cx, cy, rx * 1.04);
-    rg.addColorStop(0, "#fbf0dc"); rg.addColorStop(0.55, look.skin); rg.addColorStop(0.84, look.skinShade); rg.addColorStop(1, "#c9a27e");
+    rg.addColorStop(0, "#fbf0dc"); rg.addColorStop(0.5, look.skin); rg.addColorStop(0.76, look.skinShade); rg.addColorStop(1, "#b98c66");
     g.fillStyle = rg; g.fillRect(0, 0, S, S);
     const key = g.createRadialGradient(cx - rx * 0.4, cy - ry * 0.5, 4, cx - rx * 0.3, cy - ry * 0.35, rx * 0.8); key.addColorStop(0, "rgba(255,255,248,.55)"); key.addColorStop(1, "rgba(255,255,248,0)"); g.fillStyle = key; g.fillRect(0, 0, S, S);
     const sh = g.createRadialGradient(cx + rx * 0.5, cy + ry * 0.55, 6, cx + rx * 0.4, cy + ry * 0.45, rx * 0.9); sh.addColorStop(0, "rgba(150,110,90,.28)"); sh.addColorStop(1, "rgba(150,110,90,0)"); g.fillStyle = sh; g.fillRect(0, 0, S, S);
@@ -128,7 +156,8 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   grain(g, S, S, 9);
 
   // ---- hair
-  if (look.hairStyle !== "bald") {
+  if (look.toon) toonHair(g, look, cx, cy, rx, ry);
+  if (look.hairStyle !== "bald" && !look.toon) {
     const L0 = Math.PI * 1.03, L1 = Math.PI * 1.97;
     const lx = cx + Math.cos(L0) * (rx + 10), ly = cy + Math.sin(L0) * (ry + 10);
     const rxp = cx + Math.cos(L1) * (rx + 10), ryp = cy + Math.sin(L1) * (ry + 10);
@@ -163,7 +192,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   g.restore();
   inkStroke(g, outline, look.toon ? 19 : 15, 2 + v * 5, true);
 
-  if (look.hairStyle === "bob") {
+  if (look.hairStyle === "bob" && !look.toon) {
     // straight, glossy bob: two side curtains past the cheeks and blunt bangs just above the brows
     const hr = look.hair; g.lineJoin = "round";
     for (const sd of [-1, 1]) {
@@ -538,3 +567,6 @@ LOOKS.tomo = { ...LOOKS.salary, glasses: false, shirt: "#6a7a54", shirtShade: "#
 
 // reference style ("explainer toon"): clean white round heads, no nose/ears/lashes, thin stick limbs
 for (const k of ["haru", "ren", "conductor", "master", "obaa", "noufu", "salary", "kid", "yui", "aoi", "mio", "kaito", "riku", "sora", "tomo"]) { const L = LOOKS[k]; L.toon = true; L.skin = "#f6e8d0"; L.skinShade = "#e2c6a2"; L.nose = false; L.ears = false; L.lash = false; }
+
+const HC: Record<string, [string, string]> = { haru: ["#2a1a22", "#7a5a72"], ren: ["#2a1c18", "#7a5a48"], yui: ["#8a5634", "#d09a64"], aoi: ["#3a2230", "#8a6a86"], mio: ["#7a4a2c", "#c88a58"], kaito: ["#8a5a3a", "#c89466"], riku: ["#2a2a36", "#6a6a86"], sora: ["#2a1c18", "#6a4a3a"], tomo: ["#6a4630", "#b8845c"], kid: ["#5a3a28", "#a8785a"], salary: ["#2a2430", "#6a5a78"], noufu: ["#3a2a20", "#7a5a44"], conductor: ["#2a2430", "#6a5a78"], master: ["#b8b8c4", "#f2f2fa"], obaa: ["#d8d8e2", "#ffffff"] };
+for (const k of Object.keys(HC)) { LOOKS[k].hair = HC[k][0]; LOOKS[k].hairHi = HC[k][1]; }

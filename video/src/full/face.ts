@@ -95,10 +95,10 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
       g.save(); g.fillStyle = INK; g.strokeStyle = INK; g.lineCap = "round";
       if (P.arc > 0.5) { inkStroke(g, [[x - 30, ey + 10], [x - 14, ey - 8], [x, ey - 12], [x + 14, ey - 8], [x + 30, ey + 10]], 14, 60 + side); }
       else if (wide < 0.2) { inkStroke(g, [[x - 28, ey + 2], [x, ey + 6], [x + 28, ey + 2]], 13, 61 + side); }
-      else { const rw = 21, rh = 25 * Math.min(1.25, 0.35 + wide * 0.75); const px = x + P.lookX * 5, py = ey + P.lookY * 4;
+      else { const rw = 19, rh = 22 * Math.min(1.25, 0.35 + wide * 0.75); const px = x + P.lookX * 5, py = ey + P.lookY * 4;
         const lid = Math.max(0, 0.6 - wide * 0.5); const ly0 = py - rh + rh * 2 * lid;
         g.save(); g.beginPath(); g.rect(px - rw - 10, ly0 - (tilt * side) * 0.5 - 2, rw * 2 + 20, rh * 3); g.clip(); g.beginPath(); g.ellipse(px, py, rw, rh, 0, 0, 7); g.fill(); g.restore();
-        if (lid > 0.03) { g.lineWidth = 15; g.beginPath(); g.moveTo(px - rw - 6, ly0 - tilt * side * 0.5 + 2); g.quadraticCurveTo(px, ly0 - 5, px + rw + 6, ly0 + tilt * side * 0.5 + 2); g.stroke(); } }
+        if (lid > 0.03) { g.lineWidth = 17; g.lineCap = "round"; g.beginPath(); g.moveTo(px - rw * (side > 0 ? 1.3 : 1.6), ly0 - tilt * side * 0.5 + (side > 0 ? 0 : 8)); g.quadraticCurveTo(px, ly0 - 7, px + rw * (side > 0 ? 1.6 : 1.3), ly0 + tilt * side * 0.5 + (side > 0 ? 8 : 0)); g.stroke(); } }
       g.restore(); return;
     }
     g.save(); g.translate(x, ey); g.scale(1.22, 1.22); g.translate(-x, -ey);
@@ -127,7 +127,12 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
   };
   const browF = (side: number, brow: number, tilt: number) => {
     const by = ey - 84 - brow; const xin = cx + side * (ex - 36), xout = cx + side * (ex + 46);
-    inkStroke(g, look.toon ? [[xout, by + 16 + tilt * 0.35], [xout + (xin - xout) * 0.3, by - 10], [(xin + xout) / 2 + (xin - xout) * 0.1, by - 18], [xin, by + 4 - tilt]] : [[xout, by + 6 + tilt * 0.35], [(xin + xout) / 2, by - 8], [xin, by + 2 - tilt]], look.toon ? 27 : 17, 41 + side);
+    if (look.toon) {
+      const a: [number, number] = [xout, by + 14 + tilt * 0.35], c: [number, number] = [(xin + xout) / 2 + side * 4, by - 16], b: [number, number] = [xin, by + 4 - tilt]; const N = 14; g.strokeStyle = INK; g.lineCap = "round";
+      let px0 = a[0], py0 = a[1]; for (let k = 1; k <= N; k++) { const u = k / N; const x = (1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0]; const y = (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1]; g.lineWidth = 7 + 21 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.95 + 0.04)), 0.7); g.beginPath(); g.moveTo(px0, py0); g.lineTo(x, y); g.stroke(); px0 = x; py0 = y; }
+      return;
+    }
+    inkStroke(g, [[xout, by + 6 + tilt * 0.35], [(xin + xout) / 2, by - 8], [xin, by + 2 - tilt]], 17, 41 + side);
   };
   eye(-1, P.openL, P.browL, P.tiltL); eye(1, P.openR, P.browR, P.tiltR);
   if (look.lash && P.arc < 0.5) { for (const sd of [-1, 1]) { const lx = cx + sd * ex; const open = sd < 0 ? P.openL : P.openR; if (open > 0.15) for (let k = 0; k < 3; k++) inkStroke(g, [[lx + sd * (44 + k * 2), ey - 8 + k * 8 - 22 * (open > 0.6 ? 1 : 0.4)], [lx + sd * (62 + k * 3), ey - 20 + k * 10 - 22 * (open > 0.6 ? 1 : 0.4)]], 6, 90 + k + sd); } }
