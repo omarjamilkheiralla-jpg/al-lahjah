@@ -95,10 +95,10 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
       g.save(); g.fillStyle = INK; g.strokeStyle = INK; g.lineCap = "round";
       if (P.arc > 0.5) { inkStroke(g, [[x - 30, ey + 10], [x - 14, ey - 8], [x, ey - 12], [x + 14, ey - 8], [x + 30, ey + 10]], 14, 60 + side); }
       else if (wide < 0.2) { inkStroke(g, [[x - 28, ey + 2], [x, ey + 6], [x + 28, ey + 2]], 13, 61 + side); }
-      else { const rw = 25, rh = 30 * Math.min(1.25, 0.35 + wide * 0.75); const px = x + P.lookX * 5, py = ey + P.lookY * 4;
+      else { const rw = 21, rh = 25 * Math.min(1.25, 0.35 + wide * 0.75); const px = x + P.lookX * 5, py = ey + P.lookY * 4;
         const lid = Math.max(0, 0.6 - wide * 0.5); const ly0 = py - rh + rh * 2 * lid;
         g.save(); g.beginPath(); g.rect(px - rw - 10, ly0 - (tilt * side) * 0.5 - 2, rw * 2 + 20, rh * 3); g.clip(); g.beginPath(); g.ellipse(px, py, rw, rh, 0, 0, 7); g.fill(); g.restore();
-        if (lid > 0.03) { g.lineWidth = 12; g.beginPath(); g.moveTo(px - rw - 3, ly0 - tilt * side * 0.5); g.lineTo(px + rw + 3, ly0 + tilt * side * 0.5); g.stroke(); } }
+        if (lid > 0.03) { g.lineWidth = 15; g.beginPath(); g.moveTo(px - rw - 6, ly0 - tilt * side * 0.5 + 2); g.quadraticCurveTo(px, ly0 - 5, px + rw + 6, ly0 + tilt * side * 0.5 + 2); g.stroke(); } }
       g.restore(); return;
     }
     g.save(); g.translate(x, ey); g.scale(1.22, 1.22); g.translate(-x, -ey);
@@ -127,7 +127,7 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
   };
   const browF = (side: number, brow: number, tilt: number) => {
     const by = ey - 84 - brow; const xin = cx + side * (ex - 36), xout = cx + side * (ex + 46);
-    inkStroke(g, [[xout, by + 6 + tilt * 0.35], [(xin + xout) / 2, by - 8], [xin, by + 2 - tilt]], look.toon ? 24 : 17, 41 + side);
+    inkStroke(g, look.toon ? [[xout, by + 16 + tilt * 0.35], [xout + (xin - xout) * 0.3, by - 10], [(xin + xout) / 2 + (xin - xout) * 0.1, by - 18], [xin, by + 4 - tilt]] : [[xout, by + 6 + tilt * 0.35], [(xin + xout) / 2, by - 8], [xin, by + 2 - tilt]], look.toon ? 27 : 17, 41 + side);
   };
   eye(-1, P.openL, P.browL, P.tiltL); eye(1, P.openR, P.browR, P.tiltR);
   if (look.lash && P.arc < 0.5) { for (const sd of [-1, 1]) { const lx = cx + sd * ex; const open = sd < 0 ? P.openL : P.openR; if (open > 0.15) for (let k = 0; k < 3; k++) inkStroke(g, [[lx + sd * (44 + k * 2), ey - 8 + k * 8 - 22 * (open > 0.6 ? 1 : 0.4)], [lx + sd * (62 + k * 3), ey - 20 + k * 10 - 22 * (open > 0.6 ? 1 : 0.4)]], 6, 90 + k + sd); } }
@@ -138,7 +138,9 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
   g.lineWidth = 11; g.strokeStyle = INK;
   if (look.toon) {
     const tw = w * 0.62; const ly = my - 4;
-    if (open < 6) { const pts: [number, number][] = []; for (let i = 0; i <= 8; i++) { const u = i / 4 - 1; pts.push([cx + u * tw, ly + lift * 0.3 - lift * 0.55 * u * u - P.smirk * 10 * Math.max(0, u)]); } inkStroke(g, pts, 10, 55); }
+    if (open < 6) { const sm0 = Math.max(0.25, P.smile + 0.35); const N = 14; const pts: [number, number][] = []; for (let k = 0; k <= N; k++) { const u = k / N * 2 - 1; pts.push([cx + u * tw * 1.15, ly + 10 - sm0 * 22 * Math.pow(Math.max(0, u + 0.25), 1.6) + sm0 * 6 * (1 - u * u) * 0 + (P.smile < -0.05 ? -P.smile * -16 * (1 - u * u) : 0)]); }
+      g.strokeStyle = INK; g.lineCap = "round"; for (let k = 0; k < N; k++) { const u = k / N; g.lineWidth = 4 + 12 * Math.pow(Math.sin(Math.PI * (0.12 + 0.8 * u)), 0.7); g.beginPath(); g.moveTo(pts[k][0], pts[k][1]); g.lineTo(pts[k + 1][0], pts[k + 1][1]); g.stroke(); }
+      if (P.smile > 0.3) { const e = pts[N]; inkStroke(g, [[e[0] + 2, e[1] - 4], [e[0] + 10, e[1] - 12], [e[0] + 8, e[1] - 22]], 6, 57); } }
     else { const oh = Math.min(46, open * 0.7); g.fillStyle = INK; g.beginPath(); g.moveTo(cx - tw * 0.8, ly - lift * 0.2); g.quadraticCurveTo(cx, ly - lift * 0.1 - 4, cx + tw * 0.8, ly - lift * 0.2); g.quadraticCurveTo(cx + tw * 0.7, ly + oh, cx, ly + oh + 4); g.quadraticCurveTo(cx - tw * 0.7, ly + oh, cx - tw * 0.8, ly - lift * 0.2); g.fill(); }
   } else if (open < 5) { // closed: a clean parabola, corners up for a smile, down for a frown, one corner higher for a smirk
     const pts: [number, number][] = []; for (let i = 0; i <= 8; i++) { const u = i / 4 - 1; pts.push([cx + u * w, my + lift * 0.45 - lift * 0.9 * u * u - P.smirk * 16 * Math.max(0, u) + P.smirk * 4 * Math.min(0, u)]); }

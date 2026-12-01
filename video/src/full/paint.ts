@@ -103,7 +103,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
       g.fillRect(-S, -ry + i * 72, S * 2, 30); g.restore();
     }
   }
-  if (look.ref) {
+  if (look.ref && !look.toon) {
     // painted lighting like the Cashiers video: warm key from the top left, cool bounce, glowing rim, soft form shading
     const key = g.createRadialGradient(cx - rx * 0.38, cy - ry * 0.55, 10, cx - rx * 0.2, cy - ry * 0.3, rx * 1.15); key.addColorStop(0, "rgba(255,238,200,0.75)"); key.addColorStop(0.5, "rgba(255,238,200,0.22)"); key.addColorStop(1, "rgba(255,238,200,0)");
     g.fillStyle = key; g.fillRect(0, 0, S, S);
@@ -113,8 +113,16 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     g.strokeStyle = "rgba(255,226,170,0.85)"; g.lineWidth = 16; g.lineCap = "round"; g.filter = "blur(3px)"; g.beginPath(); g.arc(cx, cy, rx - 10, Math.PI * 0.82, Math.PI * 1.32); g.stroke(); g.filter = "none";
     g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, rx - 22, Math.PI * 0.86, Math.PI * 1.22); g.stroke();
   }
+  if (look.toon) {
+    // reference look: pale centre, warm darker rim all around, soft key light top-left, gentle shade bottom-right
+    const rg = g.createRadialGradient(cx - rx * 0.1, cy - ry * 0.12, rx * 0.12, cx, cy, rx * 1.04);
+    rg.addColorStop(0, "#fbf0dc"); rg.addColorStop(0.55, look.skin); rg.addColorStop(0.84, look.skinShade); rg.addColorStop(1, "#c9a27e");
+    g.fillStyle = rg; g.fillRect(0, 0, S, S);
+    const key = g.createRadialGradient(cx - rx * 0.4, cy - ry * 0.5, 4, cx - rx * 0.3, cy - ry * 0.35, rx * 0.8); key.addColorStop(0, "rgba(255,255,248,.55)"); key.addColorStop(1, "rgba(255,255,248,0)"); g.fillStyle = key; g.fillRect(0, 0, S, S);
+    const sh = g.createRadialGradient(cx + rx * 0.5, cy + ry * 0.55, 6, cx + rx * 0.4, cy + ry * 0.45, rx * 0.9); sh.addColorStop(0, "rgba(150,110,90,.28)"); sh.addColorStop(1, "rgba(150,110,90,0)"); g.fillStyle = sh; g.fillRect(0, 0, S, S);
+  }
   // cheeks + nose bump
-  g.fillStyle = look.ref ? "rgba(240,150,150,0.0)" : "rgba(240,150,150,0.35)";
+  g.fillStyle = look.ref || look.toon ? "rgba(240,150,150,0.0)" : "rgba(240,150,150,0.35)";
   g.beginPath(); g.ellipse(cx - rx * 0.56, cy + ry * 0.24, 30, 17, 0, 0, 7); g.fill();
   g.beginPath(); g.ellipse(cx + rx * 0.56, cy + ry * 0.24, 30, 17, 0, 0, 7); g.fill();
   grain(g, S, S, 9);
@@ -136,6 +144,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     const hg = g.createLinearGradient(cx - rx, cy - ry, cx + rx, cy);
     hg.addColorStop(0, look.hair); hg.addColorStop(1, look.hair);
     g.fillStyle = hg; g.fill();
+    if (look.toon) { g.save(); g.clip(); const t1 = g.createRadialGradient(cx - rx * 0.35, cy - ry * 0.85, 6, cx - rx * 0.2, cy - ry * 0.6, rx * 1.1); t1.addColorStop(0, look.hairHi); t1.addColorStop(0.5, "rgba(255,255,255,0.08)"); t1.addColorStop(1, "rgba(255,255,255,0)"); g.globalAlpha = 0.85; g.fillStyle = t1; g.fillRect(0, 0, S, S); g.globalAlpha = 1; const t2 = g.createLinearGradient(0, cy - ry * 1.1, 0, cy - ry * 0.3); t2.addColorStop(0, "rgba(0,0,0,0)"); t2.addColorStop(1, "rgba(10,5,10,0.5)"); g.fillStyle = t2; g.fillRect(0, 0, S, S); g.restore(); }
     g.save(); g.clip();
     g.strokeStyle = look.hairHi; g.lineCap = "round";
     g.globalAlpha = 0.9; g.lineWidth = 24; g.beginPath(); g.arc(cx, cy + 10, ry * 0.92, Math.PI * 1.1, Math.PI * 1.52); g.stroke();
@@ -143,8 +152,8 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     g.globalAlpha = 0.3; g.strokeStyle = INKD; g.lineWidth = 6;
     for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(cx - rx * 0.5 + i * 60, cy - ry * 0.95); g.quadraticCurveTo(cx - rx * 0.4 + i * 60, cy - ry * 0.7, cx - rx * 0.3 + i * 60 + side * 20, cy - ry * 0.45); g.stroke(); }
     g.globalAlpha = 1; g.restore();
-    g.lineWidth = 9; g.strokeStyle = INKD; g.lineJoin = "round"; g.stroke();
-    if (look.ref) {
+    g.lineWidth = look.toon ? 15 : 9; g.strokeStyle = INKD; g.lineJoin = "round"; g.stroke();
+    if (look.ref && !look.toon) {
       // glossy parallel streaks across the fringe
       g.save(); g.clip(); g.strokeStyle = look.hairHi; g.lineCap = "round"; g.globalAlpha = 0.9;
       for (let k = 0; k < 4; k++) { g.lineWidth = 9 - k; g.beginPath(); g.moveTo(cx - rx * 0.78 + k * 18, cy - ry * (0.52 - k * 0.05)); g.quadraticCurveTo(cx - rx * 0.1, cy - ry * (0.98 - k * 0.07), cx + rx * 0.7 - k * 18, cy - ry * (0.52 - k * 0.04)); g.stroke(); }
@@ -160,7 +169,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     for (const sd of [-1, 1]) {
       g.beginPath(); g.moveTo(cx + sd * rx * 0.96, cy - ry * 0.55); g.bezierCurveTo(cx + sd * rx * 1.07, cy - ry * 0.2, cx + sd * rx * 1.06, cy + ry * 0.3, cx + sd * rx * 0.97, cy + ry * 0.5);
       g.quadraticCurveTo(cx + sd * rx * 0.9, cy + ry * 0.58, cx + sd * rx * 0.86, cy + ry * 0.46); g.bezierCurveTo(cx + sd * rx * 0.9, cy + ry * 0.3, cx + sd * rx * 0.93, cy + ry * 0.05, cx + sd * rx * 0.93, cy - ry * 0.3); g.closePath();
-      g.fillStyle = hr; g.fill(); g.lineWidth = 9; g.strokeStyle = INKD; g.stroke();
+      g.fillStyle = hr; g.fill(); g.lineWidth = look.toon ? 14 : 9; g.strokeStyle = INKD; g.stroke();
       g.strokeStyle = look.hairHi; g.lineWidth = 7; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(cx + sd * rx * 1.0, cy - ry * 0.15); g.quadraticCurveTo(cx + sd * rx * 1.04, cy + ry * 0.2, cx + sd * rx * 0.96, cy + ry * 0.5); g.stroke(); g.globalAlpha = 1;
     }
     g.beginPath(); g.moveTo(cx - rx * 0.96, cy - ry * 0.74); g.quadraticCurveTo(cx, cy - ry * 1.0, cx + rx * 0.96, cy - ry * 0.74); g.lineTo(cx + rx * 0.94, cy - ry * 0.5); for (let i = 0; i < 8; i++) { const x1 = cx + rx * (0.94 - 1.88 * (i + 0.5) / 8), x2 = cx + rx * (0.94 - 1.88 * (i + 1) / 8); g.quadraticCurveTo(x1, cy - ry * (0.43 + (i % 2 ? 0 : 0.07)), x2, cy - ry * (0.5 - (i % 3) * 0.02)); } g.closePath();
@@ -528,4 +537,4 @@ LOOKS.sora = { ...LOOKS.ren, hairStyle: "bald", hair: "#12121a" };
 LOOKS.tomo = { ...LOOKS.salary, glasses: false, shirt: "#6a7a54", shirtShade: "#44502e", shirtHi: "#98a87c", tie: undefined as any, collar: "#6a7a54", hairStyle: "fringe" };
 
 // reference style ("explainer toon"): clean white round heads, no nose/ears/lashes, thin stick limbs
-for (const k of ["haru", "ren", "conductor", "master", "obaa", "noufu", "salary", "kid", "yui", "aoi", "mio", "kaito", "riku", "sora", "tomo"]) { const L = LOOKS[k]; L.toon = true; L.skin = "#fcfbf6"; L.skinShade = "#e4e2dc"; L.nose = false; L.ears = false; L.lash = false; }
+for (const k of ["haru", "ren", "conductor", "master", "obaa", "noufu", "salary", "kid", "yui", "aoi", "mio", "kaito", "riku", "sora", "tomo"]) { const L = LOOKS[k]; L.toon = true; L.skin = "#f6e8d0"; L.skinShade = "#e2c6a2"; L.nose = false; L.ears = false; L.lash = false; }
