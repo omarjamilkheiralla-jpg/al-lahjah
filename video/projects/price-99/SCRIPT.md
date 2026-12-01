@@ -1,0 +1,3 @@
+# "Why Prices End in .99" (Ricks-Clips-style idea, user picked it)
+Answer in the first line; quick pace (Kokoro am_liam, speed 1.0, short gaps); ONE continuous store + mall world, camera flies between views (blend of poses, no iris/fade closes), a new view every 2-5 s; reactive details (swaying price tags and hangers, heartbeat/pulse, camera wobble on the "aha").
+Facts (safe): charm pricing / left-digit effect (the first digit anchors how expensive a price feels); Anderson & Simester (2003, Quantitative Marketing and Economics): three field experiments, $9 price endings raised demand. Not claimed: any specific percentage. The "nine whispers a deal" line is the common marketing reading (a sale cue).
