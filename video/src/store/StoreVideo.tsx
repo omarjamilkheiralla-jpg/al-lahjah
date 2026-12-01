@@ -126,3 +126,28 @@ export const StoreVideo: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** Shorts cover (1080x1920). Render: npx remotion still src/index.ts StoreThumb out\otherline_thumb.png */
+export const StoreThumb: React.FC = () => {
+  const { width, height } = useVideoConfig();
+  const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
+  React.useEffect(() => { const h = delayRender("fonts"); loadFonts().then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
+  if (!ok) return <AbsoluteFill style={{ background: "#0c0806" }} />;
+  const t = ss(6) + 1.6; const q = samAt(t); const p: V3 = [q.x + 2.3, 1.7, q.z + 5.2]; const l: V3 = [q.x - 0.9, 1.9, q.z - 1.5];
+  const stroke: React.CSSProperties = { fontFamily: "'Lilita One', sans-serif", textTransform: "uppercase", WebkitTextStroke: "20px #140a0c", paintOrder: "stroke fill", textShadow: "0 14px 0 rgba(0,0,0,.5), 0 0 60px rgba(0,0,0,.7)", lineHeight: 0.9, position: "absolute", left: 0, right: 0, textAlign: "center" };
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 60, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={60} roll={-0.04} />
+        <Store t={t} cam={p} />
+        <PostFX focus={6} range={14} bokeh={2.2} frame={0} grain={0.16} />
+      </ThreeCanvas>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(255,230,160,.22) 0%, rgba(0,0,0,0) 50%)", mixBlendMode: "screen" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 38%, rgba(8,5,6,.7) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,8,20,.8) 0%, rgba(10,8,20,0) 25%, rgba(10,8,20,0) 62%, rgba(10,8,20,.85) 100%)" }} />
+      <div style={{ ...stroke, top: 90, fontSize: 170, color: "#fff" }}>The other line</div>
+      <div style={{ ...stroke, bottom: 60, fontSize: 210, color: "#ffd84a", transform: "rotate(-3deg)", WebkitTextStroke: "22px #140a0c" }}>is always<br />faster</div>
+      <div style={{ position: "absolute", top: 500, right: 40, fontFamily: "'Lilita One', sans-serif", fontSize: 100, color: "#fff", background: "#c7312a", padding: "8px 36px", borderRadius: 20, transform: "rotate(8deg)", boxShadow: "0 8px 0 rgba(0,0,0,.5)" }}>WHY?</div>
+    </AbsoluteFill>
+  );
+};
