@@ -28,7 +28,7 @@ const SHOTS: Shot[] = [
   { id: "bird", at: ss(1) + 2.3, cam: (t, u) => ({ p: lv([-9, 21, 10], [-1.6, 18.5, 8], ez(u)), l: [-1.2, 0.5, 3.2], fov: mix(52, 44, u), roll: 0.04 * (1 - u) }) },
   { id: "behind", at: ss(2), cam: (t, u) => ({ p: lv([5.4, 1.5, 4.2], [3.6, 1.55, 3.9], ez(u)), l: lv([-30, 1.2, 0.4], [-34, 1.3, 0.5], ez(u)), fov: mix(48, 42, u) }) },
   { id: "trackLvl", at: ss(2) + 1.9, cam: (t, u) => ({ p: lv([-14, 0.65, 0.0], [-16.5, 0.7, 0.0], ez(u)), l: lv([-60, 1.8, 0], [-70, 2.0, 0], u), fov: mix(30, 24, u) }) },
-  { id: "aisle", at: ss(3), cam: (t, u) => { const x = xA(t); return { p: [x - 3.8 + u * 5.2, 2.5, 0.05], l: [x + 7, 2.2, 0.25], fov: mix(66, 58, u) }; } },
+  { id: "aisle", at: ss(3), cam: (t, u) => { const x = xA(t); return { p: [x - 4.6 + u * 4.6, 2.6, 0.0], l: [x + 7, 2.3, 0.2], fov: mix(72, 64, u) }; } },
   { id: "side", at: ss(3) + 2.1, cam: (t, u) => { const x = xA(t); return { p: [x + 5 - u * 2, 1.9, -9.0], l: [x - 1.0, 2.2, 0], fov: 42 }; } },
   { id: "board", at: ss(4), cam: (t, u) => ({ p: lv([-3.8, 1.55, 3.7], [-0.6, 1.75, 3.2], ez(u)), l: lv([5.0, 1.3, 2.6], [5.4, 1.5, 2.2], ez(u)), fov: mix(46, 40, u) }) },
   { id: "bed", at: ss(4) + 2.2, cam: (t, u) => { const k = ez(u); const p = k < 0.55 ? lv([-39.8, 1.9, 8.5], [-40, 2.0, 15.2], ez(k / 0.55)) : lv([-40, 2.0, 15.2], [-40.9, 2.35, 17.3], ez((k - 0.55) / 0.45)); return { p, l: lv([-40, 1.9, 19], [-40, 1.25, 18.7], ez(u)), fov: mix(58, 38, u), roll: 0.03 * (1 - u) }; } },
@@ -77,9 +77,9 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
     </div>
   );
 };
-const BED_VOL = 0.15;
+const BED_VOL = 0.2;
 const duck = (f: number) => { const t = f / FPS; for (const s of SENT) if (t > s.start - 0.25 && t < s.end + 0.35) return BED_VOL * 0.5; return BED_VOL; };
-const sfx = (name: string, atT: number, vol = 0.6) => (<Sequence key={`${name}${atT}`} from={Math.max(0, Math.round(atT * FPS))} layout="none"><Audio src={staticFile(`japan/sfx_${name}.wav`)} volume={vol} /></Sequence>);
+const sfx = (name: string, atT: number, vol = 0.6) => (<Sequence key={`${name}${atT}`} from={Math.max(0, Math.round(atT * FPS))} layout="none"><Audio src={staticFile(`japan/sfx_${name}.wav`)} volume={vol * 0.55} /></Sequence>);
 const gradeOf = (t: number) => { const s = season(t); const a = `rgba(255,190,110,${0.1 * s.aut})`, w = `rgba(150,190,255,${0.1 * s.win})`, p = `rgba(255,200,220,${0.08 * s.spr})`; return `linear-gradient(180deg, ${a}, ${w}), linear-gradient(0deg, ${p}, rgba(0,0,0,0))`; };
 
 export const StationVideo: React.FC = () => {
@@ -110,8 +110,8 @@ export const StationVideo: React.FC = () => {
       {t < 0.4 ? <AbsoluteFill style={{ background: `rgba(10,8,6,${1 - t / 0.4})` }} /> : null}
       {!(timing as any).estimate ? <Audio src={staticFile("japan/narration.wav")} volume={1} /> : null}
       <Audio src={staticFile("japan/bed.wav")} volume={duck} />
-      {[0, 12, 24, 36, 48].map((a) => sfx("wind", a, a < 22 ? 0.3 : a < 34 ? 0.55 : 0.3))}{sfx("insects", 0, 0.35)}{sfx("insects", 10.4, 0.3)}{sfx("insects", 20.8, 0.2)}
-      {bounds.map((x) => sfx("whoosh", x - 0.15, 0.25))}
+      {[0, 12, 24, 36, 48].map((a) => sfx("wind", a, a < 22 ? 0.18 : a < 34 ? 0.4 : 0.2))}
+      
       {sfx("jingle", 0.6, 0.35)}
       {sfx("horn", A_ - 5.2, 0.5)}{sfx("bell", A_ - 5.0, 0.4)}{sfx("bell", A_ - 1.6, 0.35)}{sfx("clack", ss(3), 0.4)}{sfx("idle", ss(3) - 0.5, 0.35)}
       {sfx("brake", A_ - 2.3, 0.5)}{sfx("pass", A_ - 6.5, 0.4)}{sfx("door", A_ + 0.1, 0.5)}{sfx("step", A_ + 0.5, 0.4)}{sfx("tick", ss(4) + 3.6, 0.5)}{sfx("tick", ss(4) + 3.9, 0.5)}{sfx("tick", ss(4) + 4.2, 0.6)}{sfx("breath", ss(4) + 2.4, 0.4)}

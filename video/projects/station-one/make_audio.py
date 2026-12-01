@@ -63,20 +63,34 @@ d = 0.9; t = T(d); dr = hpf(lpf(noise(d), 8000), 1500) * np.exp(-t * 4) * 0.7; d
 d = 0.12; t = T(d); tk = bp(noise(d), 1500, 6000) * np.exp(-t * 120) + np.sin(2 * np.pi * 900 * t) * np.exp(-t * 90) * 0.5; write("tick", norm(tk, 0.5))
 d = 1.2; t = T(d); sg = bp(noise(d), 500, 2500) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5; write("breath", norm(sg, 0.35))
 d = 0.5; t = T(d); sw = hpf(lpf(noise(d), 5000), 700) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 2 * 0.7; write("swish", norm(reverb(sw, 0.3, 0.1), 0.4))
-# SCORE: koto motif + warm pad + sparse piano, D minor pentatonic-ish (D E G A B), 60 bpm, 66 s; swells at the truth and the end
-bpm = 66; beat = 60 / bpm; DUR = 68.0; N = int(DUR * SR); sc = np.zeros(N)
+# SCORE: quiet Japanese feel (hirajoshi scale D E F A Bb), slow soft koto plucks + breathy shakuhachi-like flute + low warm drone
+bpm = 50; beat = 60 / bpm; DUR = 68.0; N = int(DUR * SR); sc = np.zeros(N)
 def add(x, i, g=1.0):
     j = min(len(x), N - i)
     if j > 0: sc[i:i + j] += x[:j] * g
-scale = [62, 64, 67, 69, 71, 74, 76, 79]
-motif = [(0, 0, 2), (1, 2, 1), (2, 3, 1), (3, 2, 2), (5, 4, 2), (6, 3, 1), (7, 2, 1), (8, 0, 3)]
-for bar in range(int(DUR / (beat * 4))):
+hira = [62, 64, 65, 69, 70, 74, 76, 77, 81]
+def koto(m, d=3.2):
+    n = int(d * SR); t = np.arange(n) / SR; f = mf(m)
+    y = (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 2.0 * t) * np.exp(-t * 4) + 0.12 * np.sin(2 * np.pi * f * 3.01 * t) * np.exp(-t * 7)) * np.exp(-t * 1.5) * np.clip(t / 0.006, 0, 1)
+    y += bp(noise(0.03), 800, 4000)[: n].tolist().__len__() * 0 if False else 0
+    return lpf(y, 3200)
+def flute(m, d=4.0, vib=5.2):
+    n = int(d * SR); t = np.arange(n) / SR; f = mf(m) * (1 + 0.004 * np.sin(2 * np.pi * vib * t) * np.clip(t / 1.0, 0, 1))
+    ph = 2 * np.pi * np.cumsum(f) / SR; env = np.clip(t / 0.7, 0, 1) * np.clip((d - t) / 1.2, 0, 1)
+    y = (np.sin(ph) + 0.25 * np.sin(2 * ph) + 0.08 * np.sin(3 * ph)) * 0.8 + bp(noise(d), 1500, 4500, 2)[:n] * 0.10
+    return lpf(y * env, 3000)
+bars = int(DUR / (beat * 4))
+for bar in range(bars):
     base = bar * 4 * beat
-    for (bt, ix, ln) in motif[(bar % 2) * 4: (bar % 2) * 4 + 4]:
-        i = int((base + (bt % 4) * beat * 0.9 + 0.1) * SR); add(lpf(pluck(mf(scale[(ix + bar) % 8] + (12 if bar % 3 == 0 else 0)), 2.2 * ln, 0.55), 5000), i, 0.35)
-    chord = [[50, 57, 62], [48, 55, 60], [43, 50, 55], [45, 52, 57]][bar % 4]
-    tt = T(beat * 4.2); padv = sum(np.sin(2 * np.pi * mf(c) * tt) + 0.4 * np.sin(2 * np.pi * mf(c) * 2.005 * tt) for c in chord) * np.sin(np.pi * np.clip(tt / (beat * 4.2), 0, 1)) ** 1.2 * 0.05; add(lpf(padv, 1800), int(base * SR))
-    if bar % 2 == 1:
-        i = int((base + 2 * beat) * SR); tt = T(2.5); pn = (np.sin(2 * np.pi * mf(74 + (bar % 3) * 2) * tt) + 0.3 * np.sin(4 * np.pi * mf(74 + (bar % 3) * 2) * tt)) * np.exp(-tt * 1.6) * np.clip(tt / 0.004, 0, 1) * 0.12; add(lpf(pn, 4000), i)
-sc = reverb(sc, 1.8, 0.35)[:N]; sc = norm(sc, 0.6); sc[: int(1.5 * SR)] *= np.linspace(0, 1, int(1.5 * SR)); sc[-int(4 * SR):] *= np.linspace(1, 0, int(4 * SR)); write("bed", sc)
+    # koto: 2-3 gentle notes per bar, descending patterns
+    pat = [(0.0, 4), (1.5, 3), (2.5, 1), (3.0, 3)] if bar % 2 == 0 else [(0.5, 5), (2.0, 4), (3.2, 2)]
+    for (bt, ix) in pat:
+        if bar % 4 == 3 and bt > 1.6: continue
+        add(koto(hira[(ix + (bar // 4) % 3) % len(hira)] + (0 if bar % 3 else 12)), int((base + bt * beat) * SR), 0.20)
+    if bar % 2 == 0 and bar > 0:
+        add(flute(hira[[3, 4, 2, 1][(bar // 2) % 4] + 1], 4.6), int((base + 0.2) * SR), 0.16)
+    # warm low drone (fifth)
+    tt = T(beat * 4.3); dr = (np.sin(2 * np.pi * mf(38) * tt) + 0.5 * np.sin(2 * np.pi * mf(45) * tt)) * np.sin(np.pi * np.clip(tt / (beat * 4.3), 0, 1)) ** 1.5 * 0.05
+    add(lpf(dr, 600), int(base * SR))
+sc = reverb(sc, 2.4, 0.4)[:N]; sc = norm(sc, 0.5); sc[: int(2.0 * SR)] *= np.linspace(0, 1, int(2.0 * SR)); sc[-int(4 * SR):] *= np.linspace(1, 0, int(4 * SR)); write("bed", sc)
 print("ok")

@@ -113,7 +113,7 @@ const Hut: React.FC<{ s: Seas; t: number }> = ({ s, t }) => {
     <mesh position={[-1.2, 1.55, 0.99]} rotation={[0, Math.PI, 0]}><planeGeometry args={[1.0, 1.1]} /><meshStandardMaterial map={tj("timetable")} emissive="#fff" emissiveMap={tj("timetable")} emissiveIntensity={0.35} /></mesh>
     <mesh position={[1.0, 1.5, 0.99]} rotation={[0, Math.PI, 0]}><planeGeometry args={[0.8, 0.93]} /><meshStandardMaterial map={tj("calendar")} emissive="#fff" emissiveMap={tj("calendar")} emissiveIntensity={0.35} /></mesh>
     {notice ? <mesh position={[0.0, 1.6, 0.985]} rotation={[0, Math.PI, 0.03]}><planeGeometry args={[0.72, 1.0]} /><meshStandardMaterial map={tj("notice")} emissive="#fff" emissiveMap={tj("notice")} emissiveIntensity={0.5} /></mesh> : null}
-    <Bx g={[0.4, 0.7, 0.4]} p={[0, 0.4, 0.4]} m={M("#c8b080", null, 0.9)} cast={false} />
+    <group position={[-1.9, 0, 0.1]}><Cy r={0.26} h={0.7} p={[0, 0.38, 0]} m={M("#2a2a30", null, 0.4)} s={12} /><Cy r={0.04} h={1.6} p={[0, 1.4, 0]} m={M("#2a2a30", null, 0.4)} s={6} /><Sp r={0.06} p={[0, 0.45, 0.26]} m={M("#ff7030", null, 0.4, "#ff6020", 1.6)} /></group>
     <Sp r={0.14} p={[2.0, 2.45, -0.5]} m={M("#fff0c0", null, 0.4, "#ffd890", 1.4)} /><Glow p={[2.0, 2.45, -0.5]} s={2.4} c="#ffd48a" o={0.5} />
   </group>;
 };
@@ -134,7 +134,7 @@ const Platform: React.FC<{ s: Seas; t: number }> = ({ s, t }) => {
     {/* vending machines + trash + bike */}
     <group position={[6.6, 0.5, 5.7]}><Bx g={[0.9, 1.9, 0.8]} p={[0, 0.95, 0]} m={M("#e8e8ee", null, 0.4)} /><mesh position={[0, 1.1, -0.405]} rotation={[0, Math.PI, 0]}><planeGeometry args={[0.8, 1.6]} /><meshStandardMaterial map={tj("vend")} emissive="#fff" emissiveMap={tj("vend")} emissiveIntensity={0.9} /></mesh><Glow p={[0, 1.1, -0.8]} s={2.6} c="#bfe4ff" o={0.4} /></group>
     {[[-6.4, 5.0], [7.5, 3.6]].map(([x, z], i) => <Bicycle key={i} p={[x, 0.5, z]} ry={i ? 1.2 : 0.2} c={i ? "#2f6fb8" : "#c0402a"} />)}
-    <Bx g={[0.9, 0.5, 0.5]} p={[3.8, 0.75, 3.2]} m={M("#8a7a62", null, 0.9)} />
+    <group position={[7.9, 0.5, 5.3]}><Cy r={0.26} h={0.8} p={[0, 0.4, 0]} m={M("#2f5a3e", null, 0.6)} s={12} /><Cy r={0.29} h={0.1} p={[0, 0.85, 0]} m={M("#23472f", null, 0.5)} s={12} /></group>
   </group>;
 };
 export const Bicycle: React.FC<{ p: V3; ry: number; c: string }> = ({ p, ry, c }) => <group position={p} rotation={[0, ry, 0]}>{[-0.55, 0.55].map((x) => <mesh key={x} position={[x, 0.34, 0]} rotation={[0, 0, 0]}><torusGeometry args={[0.34, 0.025, 6, 22]} /><meshStandardMaterial color="#222" roughness={0.6} /></mesh>)}
@@ -176,7 +176,7 @@ const WL = 2.05;
 const PIL = [-9.6, -8.3, -6.9, -5.8, -4.4, -3.2, -1.9, -0.6, 0.7, 2.0, 3.3, 4.4, 5.8, 7.0, 8.3, 9.6];
 const Train: React.FC<{ x: number; open: number; t: number; moving: boolean; lit?: boolean }> = ({ x, open, t, moving, lit = true }) => {
   if (x < -300) return null;
-  const cream = M("#ece8da", null, 0.55); const green = M("#2f7a4a", null, 0.5); const dark = M("#3a3c44", null, 0.7); const glass = BM("#a8c8e0", null, 0.16, THREE.NormalBlending, THREE.DoubleSide);
+  const cream = M("#ffffff", tj("trainSide", 8, 1), 0.55); const green = M("#2f7a4a", null, 0.5); const dark = M("#3a3c44", null, 0.7); const glass = BM("#a8c8e0", null, 0.16, THREE.NormalBlending, THREE.DoubleSide);
   const seat = M("#ffffff", tj("seat", 4, 1), 0.9); const sway = moving ? Math.sin(t * 9 + x * 0.3) * 0.0025 : 0;
   return <group position={[x, 0, 0]} rotation={[sway, 0, 0]}>
     {/* underframe, skirts and wheel sets */}
@@ -200,6 +200,15 @@ const Train: React.FC<{ x: number; open: number; t: number; moving: boolean; lit
     {/* rails and hanging straps */}
     {[-0.5, 0.5].map((z) => <Cy key={z} r={0.025} h={18} p={[0, 3.55, z]} m={M("#c8cad0", null, 0.3, undefined, 1, { metalness: 0.8 } as any)} rot={[0, 0, Math.PI / 2]} s={6} cast={false} />)}
     {Array.from({ length: 16 }, (_, i) => [-0.5, 0.5].map((z) => <group key={`${i}${z}`} position={[-8.4 + i * 1.12, 3.55, z]} rotation={[moving ? Math.sin(t * 3.1 + i) * 0.08 : 0, 0, moving ? Math.sin(t * 2.3 + i * 1.7) * 0.06 : 0]}><mesh position={[0, -0.3, 0]}><boxGeometry args={[0.02, 0.5, 0.04]} /><meshStandardMaterial color="#d8d8dc" roughness={0.5} /></mesh><mesh position={[0, -0.6, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.1, 0.02, 6, 14]} /><meshStandardMaterial color="#e8e8ee" roughness={0.4} /></mesh></group>))}
+    {[1, -1].map((sd) => <group key={`dt${sd}`}>
+      {PIL.slice(0, -1).map((a, i) => { const b = PIL[i + 1]; if ((a === -5.8 && b === -4.4) || (a === 4.4 && b === 5.8)) return null; const mx = (a + b) / 2; return <group key={i}><Bx g={[b - a - 0.18, 0.05, 0.1]} p={[mx, 1.9, sd * 1.43]} m={dark} cast={false} /><Bx g={[b - a - 0.18, 0.05, 0.1]} p={[mx, 3.04, sd * 1.43]} m={dark} cast={false} />{(i + (sd > 0 ? 0 : 3)) % 3 === 0 ? <mesh position={[mx, 2.78, sd * 1.355]} rotation={[0, sd > 0 ? 0 : Math.PI, 0]}><planeGeometry args={[b - a - 0.2, 0.55]} /><meshStandardMaterial color="#e8dcc0" roughness={1} side={THREE.DoubleSide} /></mesh> : null}</group>; })}
+      {[-5.1, 5.1].map((dx) => <group key={dx}>{[-1, 1].map((h) => <mesh key={h} position={[dx + h * (0.33 + open * 0.62), 2.55, sd * 1.5]} rotation={[0, sd > 0 ? 0 : Math.PI, 0]}><planeGeometry args={[0.42, 0.7]} /><meshStandardMaterial color="#9ec0d8" roughness={0.2} transparent opacity={0.55} /></mesh>)}{[-1, 1].map((h) => <Bx key={`h${h}`} g={[0.04, 0.3, 0.05]} p={[dx + h * (0.08 + open * 0.62), 2.0, sd * 1.52]} m={M("#b8b8bc", null, 0.3)} cast={false} />)}</group>)}
+      <Bx g={[19.8, 0.05, 0.12]} p={[0, 1.2, sd * 1.435]} m={M("#c8302a", null, 0.5)} cast={false} />
+      {[-3.5, 3.5].map((tx) => <Cy key={tx} r={0.28} h={1.6} p={[tx, 0.55, sd * 0.85]} m={M("#3a3c44", null, 0.5)} rot={[0, 0, Math.PI / 2]} s={10} />)}
+    </group>)}
+    {[-7.5, -2.5, 2.5, 7.5].map((vx) => <Cy key={vx} r={0.22} h={0.35} p={[vx, 4.62, 0.7]} m={M("#b0b0b6", null, 0.5)} s={10} />)}
+    <Bx g={[19.4, 0.06, 0.12]} p={[0, 4.46, 1.18]} m={M("#9a9aa0", null, 0.5)} cast={false} /><Bx g={[19.4, 0.06, 0.12]} p={[0, 4.46, -1.18]} m={M("#9a9aa0", null, 0.5)} cast={false} />
+    {[1, -1].map((sd) => <group key={`cp${sd}`} position={[sd * 10.2, 0, 0]}><Bx g={[0.5, 0.22, 0.4]} p={[0, 0.82, 0]} m={M("#2a2a30", null, 0.5)} /><Bx g={[0.06, 0.34, 0.8]} p={[sd * 0.05, 1.2, 0]} m={M("#2a2a30", null, 0.5)} cast={false} />{[-0.5, 0.5].map((z) => <Bx key={z} g={[0.08, 0.04, 0.5]} p={[sd * 0.2, 3.4, z]} m={M("#1a1a1e", null, 0.5)} cast={false} />)}</group>)}
     {/* the roof, aircon box, end caps with windscreen, headlights, destination sign */}
     <mesh geometry={rbox(19.6, 0.5, 2.9, 0.22)} position={[0, 4.2, 0]} castShadow receiveShadow><meshStandardMaterial color="#e2dfd2" roughness={0.6} /></mesh>
     {[-4, 4].map((ax) => <Bx key={ax} g={[2.6, 0.4, 1.3]} p={[ax, 4.6, 0]} m={M("#c8c8cc", null, 0.6)} />)}
@@ -235,17 +244,22 @@ export const crossingAct = (t: number) => { let a = 0; (["A", "B", "C"] as Train
 const gableGeo = (w: number, h: number) => memo(`gable${w}${h}`, () => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, h); sh.closePath(); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false }); g.translate(0, 0, -0.1); return g; });
 type HouseP = { p: V3; w?: number; d?: number; h?: number; wall: string; roofC: string; s: Seas; ry?: number; porch?: boolean };
 const House: React.FC<HouseP> = ({ p, w = 7, d = 6, h = 3.4, wall, roofC, s, ry = 0, porch = true }) => {
-  const wm = M(wall, tj("wallW", w / 3, 1), 0.9); const rm = M(roofC, tj("roofM", w / 1.5, 2), 0.55); const rise = d * 0.34; const slope = Math.atan2(rise, d / 2); const rl = Math.hypot(d / 2, rise) + 0.5;
+  const wm = M(wall, tj("siding", w / 2.5, h / 2.5), 0.85); const rm = M(roofC, tj("roofM", w / 1.5, 2), 0.55); const rise = d * 0.34; const slope = Math.atan2(rise, d / 2); const rl = Math.hypot(d / 2, rise) + 0.5;
   return <group position={p} rotation={[0, ry, 0]}>
     <Bx g={[w, h, d]} p={[0, h / 2, 0]} m={wm} />
     {[-1, 1].map((sd) => <group key={sd}><mesh material={rm} position={[0, h + rise / 2 + 0.05, sd * d / 4 + sd * 0.2]} rotation={[-sd * slope, 0, 0]} castShadow receiveShadow><boxGeometry args={[w + 0.9, 0.14, rl]} /></mesh>
       {s.win > 0.02 ? <mesh position={[0, h + rise / 2 + 0.22 * s.win + 0.06, sd * d / 4 + sd * 0.2]} rotation={[-sd * slope, 0, 0]} scale={[1, s.win, 1]}><boxGeometry args={[w + 0.9, 0.2, rl + 0.05]} /><meshStandardMaterial color="#f4f8ff" roughness={0.95} /></mesh> : null}</group>)}
     {[-1, 1].map((sd) => <mesh key={sd} geometry={gableGeo(d, rise)} material={wm} position={[sd * (w / 2 + 0.02), h, 0]} rotation={[0, Math.PI / 2, 0]} />)}
     <Bx g={[w + 0.9, 0.12, 0.16]} p={[0, h + rise + 0.08, 0]} m={M("#3a2a28", null, 0.8)} />
-    {[-1, 1].map((k) => <group key={k} position={[k * w * 0.27, 1.9, -d / 2 - 0.02]}><Bx g={[1.5, 1.2, 0.08]} p={[0, 0, 0]} m={M("#3a2a20", null, 0.8)} /><mesh position={[0, 0, -0.05]} rotation={[0, Math.PI, 0]}><planeGeometry args={[1.3, 1.0]} /><meshStandardMaterial color="#cfe4f2" roughness={0.2} emissive="#ffe6b0" emissiveIntensity={0.28} /></mesh><Bx g={[1.7, 0.08, 0.3]} p={[0, -0.64, -0.12]} m={M("#6a4a30", null, 0.8)} /></group>)}
+    {[-1, 1].map((k) => <group key={k} position={[k * w * 0.27, 1.95, -d / 2 - 0.02]}><Bx g={[1.7, 1.3, 0.1]} p={[0, 0, 0]} m={M("#f4f0e4", null, 0.6)} /><mesh position={[0, 0, -0.06]} rotation={[0, Math.PI, 0]}><planeGeometry args={[1.5, 1.1]} /><meshStandardMaterial color="#bcd8ea" roughness={0.15} metalness={0.3} emissive="#ffe0a8" emissiveIntensity={0.3} /></mesh><Bx g={[0.05, 1.1, 0.06]} p={[0, 0, -0.08]} m={M("#f4f0e4", null, 0.6)} cast={false} /><Bx g={[1.5, 0.05, 0.06]} p={[0, 0.1, -0.08]} m={M("#f4f0e4", null, 0.6)} cast={false} />{[-1, 1].map((c) => <mesh key={c} position={[c * 0.6, 0.1, -0.1]} rotation={[0, Math.PI, 0]}><planeGeometry args={[0.38, 1.0]} /><meshStandardMaterial color={c > 0 ? "#e8b8a8" : "#e8c8a0"} roughness={1} side={THREE.DoubleSide} /></mesh>)}<Bx g={[1.9, 0.08, 0.34]} p={[0, -0.7, -0.14]} m={M("#6a4a30", null, 0.8)} /><mesh position={[0.5, -0.5, -0.2]}><cylinderGeometry args={[0.1, 0.07, 0.18, 8]} /><meshStandardMaterial color="#b86a4a" roughness={0.9} /></mesh><Sp r={0.11} p={[0.5, -0.36, -0.2]} m={M("#4a8a3a", null, 0.9)} /></group>)}
     <Bx g={[1.0, 2.1, 0.08]} p={[0, 1.05, -d / 2 - 0.02]} m={M("#5a3a24", tj("wood", 1, 1), 0.8)} />
     {porch ? <><Bx g={[2.2, 0.1, 1.3]} p={[0, 2.35, -d / 2 - 0.55]} m={rm} /><Bx g={[2.2, 0.16, 1.3]} p={[0, 0.08, -d / 2 - 0.6]} m={M("#9a968c", tj("concrete", 1, 1), 0.9)} /></> : null}
     <Cy r={0.14} h={1.8} p={[w * 0.3, h + rise + 0.5, 0.4]} m={M("#4a4a54", null, 0.6)} s={8} />
+    <Bx g={[w + 1.2, 0.3, 0.3]} p={[0, h - 0.05, -d / 2 - 0.1]} m={M("#7a7a82", null, 0.6)} cast={false} />
+    <Bx g={[w + 0.4, 0.5, 0.1]} p={[0, 0.25, -d / 2 - 0.04]} m={M("#9a968c", tj("concrete", 3, 1), 0.9)} />
+    <Bx g={[w + 3, 0.7, 0.5]} p={[0, 0.35, -d / 2 - 2.4]} m={M("#ffffff", tj("hedge", 4, 1), 0.95)} />
+    <Cy r={0.4} h={0.9} p={[w / 2 + 0.9, 0.55, 0.5]} m={M("#3a6aa8", null, 0.5)} s={10} /><Bx g={[0.8, 0.6, 0.35]} p={[-w / 2 - 0.3, 0.7, 0.2]} m={M("#e8e8ee", null, 0.5)} />
+    <Bx g={[1.4, 0.8, 0.5]} p={[-w / 2 + 0.2, 0.4, d / 2 + 0.3]} m={M("#8a6a44", tj("bark", 2, 1), 1)} />
   </group>;
 };
 const Shop: React.FC<{ s: Seas }> = ({ s }) => {
@@ -277,7 +291,12 @@ const School: React.FC<{ s: Seas; t: number }> = ({ s, t }) => {
     <mesh position={[0, 9.0, 6.72]}><circleGeometry args={[1.4, 24]} /><meshStandardMaterial map={tj("clockface")} emissive="#fff" emissiveMap={tj("clockface")} emissiveIntensity={0.35} /></mesh>
     <mesh position={[0, 5.6, 6.72]}><planeGeometry args={[6, 1.9]} /><meshStandardMaterial map={tj("school")} emissive="#fff" emissiveMap={tj("school")} emissiveIntensity={0.3} /></mesh>
     <mesh position={[0, 3.2, 6.74]}><planeGeometry args={[7.2, 2.4]} /><meshStandardMaterial map={tj("grad")} emissive="#fff" emissiveMap={tj("grad")} emissiveIntensity={0.35} /></mesh>
-    <Bx g={[2.6, 2.6, 0.12]} p={[0, 1.3, 6.7]} m={M("#4a3a2a", null, 0.7)} />
+    <group position={[0, 0, 6.72]}>
+      <Bx g={[4.0, 3.0, 0.12]} p={[0, 1.5, -0.02]} m={M("#9a968c", tj("concrete", 2, 1), 0.9)} />
+      {[-1, 1].map((sd) => <group key={sd}><Bx g={[1.5, 2.5, 0.08]} p={[sd * 0.78, 1.25, 0.06]} m={M("#4a5560", null, 0.5)} /><mesh position={[sd * 0.78, 1.35, 0.11]}><planeGeometry args={[1.28, 2.0]} /><meshStandardMaterial color="#cfe6f4" roughness={0.1} emissive="#ffe8c0" emissiveIntensity={0.55} /></mesh><Bx g={[0.05, 0.9, 0.06]} p={[sd * 0.1, 1.2, 0.16]} m={M("#c8c8cc", null, 0.3)} cast={false} /></group>)}
+      <Bx g={[4.6, 0.14, 1.5]} p={[0, 2.95, 0.7]} m={M("#6a727c", null, 0.6)} /><Cy r={0.07} h={2.9} p={[-2.1, 1.45, 1.35]} m={M("#6a727c", null, 0.5)} s={6} /><Cy r={0.07} h={2.9} p={[2.1, 1.45, 1.35]} m={M("#6a727c", null, 0.5)} s={6} />
+      {[0.15, 0.45, 0.75].map((z, i) => <Bx key={i} g={[4.8, 0.12, 0.5]} p={[0, 0.06 + i * 0.12, 1.2 + i * 0.45]} m={M("#b8b4aa", tj("concrete", 2, 1), 0.9)} />)}
+    </group>
     {/* flagpole with Hinomaru, gate, bike racks */}
     <group position={[-9, 0, 10]}><Cy r={0.07} h={9} p={[0, 4.5, 0]} m={M("#d8d8de", null, 0.3)} s={6} /><mesh position={[0.95, 8.1, 0]} rotation={[0, 0, Math.sin(t * 2.1) * 0.03]}><planeGeometry args={[1.9, 1.25]} /><meshStandardMaterial map={tj("flag")} side={THREE.DoubleSide} roughness={0.9} /></mesh></group>
     {[-3, 3].map((x) => <group key={x}><Bx g={[0.7, 2.2, 0.7]} p={[x, 1.1, 18]} m={M("#9a968c", tj("concrete", 1, 1), 0.9)} /></group>)}
@@ -292,16 +311,34 @@ const Farm: React.FC<{ p: V3; s: Seas }> = ({ p, s }) => <group position={p}>
   {s.win > 0.02 ? <mesh position={[0, 4.55, 0]} scale={[1, s.win, 1]}><boxGeometry args={[8.7, 0.14, 5.7]} /><meshStandardMaterial color="#f4f8ff" roughness={0.95} /></mesh> : null}
 </group>;
 const Hay: React.FC<{ p: V3 }> = ({ p }) => <mesh position={[p[0], 0.7, p[2]]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.7, 0.7, 1.2, 14]} /><meshStandardMaterial color="#f2f2ea" roughness={0.6} /></mesh>;
-// sakura / maple
+// sakura / maple: real branching trunk + hundreds of small blossoms (instanced); bare + snow in winter
+const limb = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number) => { const len = a.distanceTo(b); const g = new THREE.CylinderGeometry(r1, r0, len, 6, 1); const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1))); return g.toNonIndexed(); };
+const treeShape = (seed: number) => memo(`tshape${seed}`, () => {
+  const r = rnd(seed * 17 + 3); const gs: THREE.BufferGeometry[] = []; const tips: THREE.Vector3[] = [];
+  const grow = (p: THREE.Vector3, dir: THREE.Vector3, len: number, rad: number, depth: number) => {
+    const e = p.clone().add(dir.clone().multiplyScalar(len)); gs.push(limb(p, e, rad, rad * 0.62));
+    if (depth === 0) { tips.push(e); return; }
+    const n = depth > 2 ? 3 : 2;
+    for (let k = 0; k < n; k++) { const d = dir.clone().add(new THREE.Vector3((r() - 0.5) * 1.1, (r() - 0.3) * 0.5 + 0.12, (r() - 0.5) * 1.1)).normalize(); grow(e, d, len * (0.7 + r() * 0.12), rad * 0.62, depth - 1); }
+    if (depth <= 2) tips.push(e.clone().add(new THREE.Vector3((r() - 0.5) * 0.3, 0.1, (r() - 0.5) * 0.3)));
+  };
+  const trunkTop = new THREE.Vector3((r() - 0.5) * 0.3, 2.4, (r() - 0.5) * 0.3); gs.push(limb(new THREE.Vector3(0, -0.1, 0), trunkTop, 0.36, 0.24));
+  for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + r(); grow(trunkTop, new THREE.Vector3(Math.cos(a) * 0.75, 0.7 + r() * 0.3, Math.sin(a) * 0.75).normalize(), 1.5 + r() * 0.5, 0.17, 3); }
+  const bark = mergeGeometries(gs)!; const fl: { p: THREE.Vector3; s: number; v: number }[] = [];
+  tips.forEach((t) => { for (let k = 0; k < 30; k++) fl.push({ p: new THREE.Vector3(t.x + (r() - 0.5) * 1.5, t.y + (r() - 0.35) * 1.2, t.z + (r() - 0.5) * 1.5), s: 0.08 + r() * 0.12, v: 0.75 + r() * 0.5 }); });
+  return { bark, fl };
+});
 const Sakura: React.FC<{ p: V3; s: Seas; sc?: number; k?: number }> = ({ p, s, sc = 1, k = 0 }) => {
-  const cm = memo(`skM${k}`, () => new THREE.MeshStandardMaterial({ color: "#f6b6c8", roughness: 0.9, flatShading: true }));
-  const col = mixC(mixC("#d8481e", "#d8dce4", s.win), "#f6b6c8", s.spr); cm.color.set(col); cm.emissive.set(mixC("#000000", "#7a2a3a", s.spr)); cm.emissiveIntensity = 0.12;
-  const canopy = s.win < 0.6;
-  return <group position={p} scale={sc}>
-    <Cy r={0.2} rb={0.34} h={3.2} p={[0, 1.6, 0]} m={M("#4a382a", tj("bark"), 0.95)} s={7} />
-    {[[0.9, 3.2, 0.1, -0.9], [-0.8, 3.3, 0.4, 0.8], [0.1, 3.5, -0.9, 0.1]].map(([x, y, z, r], i) => <mesh key={i} position={[x * 0.5, y - 0.3, z * 0.5]} rotation={[z * 0.6, 0, -x * 0.8]} castShadow><cylinderGeometry args={[0.07, 0.14, 1.9, 5]} /><meshStandardMaterial color="#4a382a" roughness={1} /></mesh>)}
-    {canopy ? [[0, 4.4, 0, 2.3], [1.6, 3.9, 0.5, 1.7], [-1.5, 4.0, -0.3, 1.8], [0.3, 5.3, 0.6, 1.5], [-0.5, 4.2, 1.5, 1.4]].map(([x, y, z, r], i) => <mesh key={i} position={[x, y, z]} material={cm} castShadow><icosahedronGeometry args={[r, 1]} /></mesh>) : null}
-    {s.win > 0.3 ? [[0, 4.4, 0, 2.3], [1.6, 3.9, 0.5, 1.7]].map(([x, y, z, r], i) => <mesh key={`w${i}`} position={[x, y + r * 0.6, z]} scale={[1, 0.25 * s.win, 1]}><icosahedronGeometry args={[r * 0.9, 1]} /><meshStandardMaterial color="#f4f8ff" roughness={1} flatShading /></mesh>) : null}
+  const sh = treeShape(k % 6); const ref = React.useRef<THREE.InstancedMesh>(null);
+  const fm = memo(`fm${k}`, () => new THREE.MeshStandardMaterial({ color: "#f8b8cc", roughness: 0.8, flatShading: true }));
+  const col = mixC(mixC("#d8501e", "#d8dce4", s.win), "#f8b4c8", s.spr); fm.color.set(col); fm.emissive.set(mixC("#000000", "#8a3a52", s.spr)); fm.emissiveIntensity = 0.16;
+  React.useLayoutEffect(() => { const m = ref.current; if (!m) return; const o = new THREE.Object3D(); const c = new THREE.Color(); sh.fl.forEach((f, i) => { o.position.copy(f.p); o.scale.setScalar(f.s); o.rotation.set(i, i * 2, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setScalar(f.v)); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }, [sh]);
+  const bm = memo("barkSak", () => new THREE.MeshStandardMaterial({ map: tj("bark"), color: "#6a4e3e", roughness: 1 }));
+  const leafy = s.win < 0.7;
+  return <group position={p} scale={sc} rotation={[0, k * 1.7, 0]}>
+    <mesh geometry={sh.bark} material={bm} castShadow receiveShadow />
+    <instancedMesh ref={ref} args={[memo("flG", () => new THREE.IcosahedronGeometry(1, 0)), fm, sh.fl.length]} visible={leafy} castShadow frustumCulled={false} />
+    {s.win > 0.2 ? <mesh position={[0, 2.5, 0]} scale={[1, 0.12 * s.win, 1]}><sphereGeometry args={[2.6, 10, 6]} /><meshStandardMaterial color="#f4f8ff" roughness={1} transparent opacity={0.8} /></mesh> : null}
   </group>;
 };
 
@@ -322,8 +359,8 @@ const Bedroom: React.FC<{ t: number; s: Seas }> = ({ t, s }) => {
     {/* futon + pillow + blanket (so the girl is half under it) */}
     <mesh geometry={rbox(1.6, 0.18, 2.3, 0.07)} position={[0.0, 0.7, 0.2]} receiveShadow castShadow><meshStandardMaterial color="#f4f0ea" roughness={1} /></mesh>
     <mesh geometry={rbox(0.7, 0.16, 0.45, 0.07)} position={[0.0, 0.84, 1.1]}><meshStandardMaterial color="#e8f0f8" roughness={1} /></mesh>
-    <mesh geometry={rbox(1.5, 0.28, 1.35, 0.12)} position={[0.0, 0.98, -0.28]} rotation={[0.03, 0, 0]} castShadow><meshStandardMaterial color="#5a86b8" roughness={0.95} /></mesh>
-    <mesh position={[0, 1.13, -0.95]}><boxGeometry args={[1.45, 0.05, 0.18]} /><meshStandardMaterial color="#f8f4ec" roughness={1} /></mesh>
+    <mesh geometry={rbox(1.5, 0.34, 1.2, 0.16)} position={[0.0, 1.0, -0.42]} rotation={[0.05, 0, 0]} castShadow><meshStandardMaterial color="#5a86b8" roughness={0.95} /></mesh>
+    <mesh geometry={rbox(1.5, 0.1, 0.3, 0.05)} position={[0, 1.1, -0.95]}><meshStandardMaterial color="#f8f4ec" roughness={1} /></mesh><mesh geometry={rbox(0.5, 0.3, 0.3, 0.12)} position={[-0.55, 0.9, 0.95]}><meshStandardMaterial color="#e8a0b0" roughness={1} /></mesh>
     {/* bedside table with the alarm clock */}
     <Bx g={[0.8, 0.5, 0.7]} p={[1.5, 0.85, 0.5]} m={wd} /><group position={[1.5, 1.28, 0.38]} rotation={[0, 0, 0]}><Bx g={[0.46, 0.3, 0.22]} p={[0, 0, 0]} m={M("#e8d8c0", null, 0.5)} /><mesh position={[0, 0, -0.115]} rotation={[0, Math.PI, 0]}><planeGeometry args={[0.38, 0.19]} /><meshBasicMaterial map={tj("clockd")} /></mesh><Glow p={[0, 0, -0.2]} s={0.9} c="#ff5030" o={0.5} /></group>
     {/* desk with lamp, bookshelf, hanging uniform, paper lantern */}
@@ -331,7 +368,7 @@ const Bedroom: React.FC<{ t: number; s: Seas }> = ({ t, s }) => {
     <Cy r={0.03} h={0.5} p={[-3.0, 1.6, 2.5]} m={M("#4a4a52", null, 0.6)} s={5} /><Sp r={0.13} p={[-2.9, 1.9, 2.5]} m={M("#fff0c0", null, 0.4, "#ffe0a0", 1.5)} />
     <Bx g={[0.4, 2.2, 1.8]} p={[3.2, 1.65, 1.0]} m={wd} />{[0, 1, 2].map((r) => <mesh key={r} position={[2.98, 1.0 + r * 0.7, 1.0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[1.6, 0.6]} /><meshStandardMaterial map={tj("spines")} /></mesh>)}
     <mesh geometry={rbox(0.7, 0.9, 0.2, 0.08)} position={[2.6, 2.3, 2.85]}><meshStandardMaterial color="#1c2a52" roughness={0.9} /></mesh><Bx g={[0.8, 0.04, 0.04]} p={[2.6, 2.78, 2.85]} m={M("#8a6a4a", null, 0.8)} />
-    <Sp r={0.34} p={[-0.2, 3.0, 0.4]} m={M("#fff4d8", null, 0.7, "#ffe4a8", 0.9)} /><pointLight position={[0, 2.6, 0.4]} color="#ffe2b8" intensity={22} distance={9} decay={1.4} />
+    <Cy r={0.012} h={0.7} p={[-0.2, 3.3, 0.4]} m={M("#3a2a20", null, 0.6)} s={4} cast={false} /><Cy r={0.3} rb={0.24} h={0.5} p={[-0.2, 2.82, 0.4]} m={M("#fff4d8", null, 0.7, "#ffe4a8", 0.9)} s={14} cast={false} /><Cy r={0.32} h={0.04} p={[-0.2, 3.09, 0.4]} m={M("#6a4a30", null, 0.7)} s={14} cast={false} /><pointLight position={[0, 2.6, 0.4]} color="#ffe2b8" intensity={22} distance={9} decay={1.4} />
     {/* outer shell of the house: gabled roof so it reads as a home from the street */}
     {[-1, 1].map((sd) => <mesh key={sd} material={M("#2f5a8a", tj("roofM", 5, 3), 0.55)} position={[0, 4.55, sd * 1.75]} rotation={[-sd * 0.5, 0, 0]} castShadow><boxGeometry args={[8.2, 0.14, 4.0]} /></mesh>)}
     {s.win > 0.02 ? [-1, 1].map((sd) => <mesh key={`sn${sd}`} position={[0, 4.74 * 1, sd * 1.75]} rotation={[-sd * 0.5, 0, 0]} scale={[1, s.win, 1]}><boxGeometry args={[8.2, 0.2, 4.0]} /><meshStandardMaterial color="#f4f8ff" roughness={0.95} /></mesh>) : null}
@@ -363,6 +400,25 @@ const Road: React.FC<{ s: Seas }> = ({ s }) => <group>
   {s.win > 0.02 ? <mesh position={[0, 0.055, 13.3]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 1, 1]}><planeGeometry args={[320, 5.0]} /><meshStandardMaterial color="#e8eef6" transparent opacity={s.win * 0.8} roughness={0.95} polygonOffset polygonOffsetFactor={-3} /></mesh> : null}
 </group>;
 
+
+// ---------------------------------------------------------------- swaying grass (instanced blades with a wind shader)
+const bladeG = () => memo("bladeG", () => { const g = new THREE.BufferGeometry(); const v = [-0.04, 0, 0, 0.04, 0, 0, -0.03, 0.3, 0, 0.03, 0.3, 0, 0, 0.62, 0]; g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]); g.computeVertexNormals(); return g; });
+const grassMat = () => memo("grassMat", () => { const m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9, side: THREE.DoubleSide }); m.onBeforeCompile = (sh) => { sh.uniforms.uT = { value: 0 }; (m.userData as any).sh = sh; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT;").replace("#include <begin_vertex>", `#include <begin_vertex>
+  vec4 wpg = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+  float hh = position.y;
+  transformed.x += sin(uT * 2.2 + wpg.x * 0.55 + wpg.z * 0.35) * 0.16 * hh * hh + sin(uT * 5.1 + wpg.x * 1.7) * 0.03 * hh;
+  transformed.z += cos(uT * 1.7 + wpg.z * 0.5) * 0.08 * hh * hh;`); }; return m; });
+const GrassField: React.FC<{ t: number; s: Seas }> = ({ t, s }) => {
+  const N = 9000; const ref = React.useRef<THREE.InstancedMesh>(null); const m = grassMat();
+  const sh = (m.userData as any).sh; if (sh) sh.uniforms.uT.value = t;
+  React.useLayoutEffect(() => { const q = ref.current!; const r = rnd(33); const o = new THREE.Object3D(); const c = new THREE.Color(); let n = 0, g = 0;
+    while (n < N && g++ < N * 6) { const x = mix(-62, 78, r()), z = mix(-13, 30, r()); if (Math.abs(z) < 2.5 || (z > 1.8 && z < 6.6 && x > -8 && x < 9) || (z > 10.4 && z < 16.2) || (Math.abs(x - CROSS_X) < 2.2 && z < 12) || (x > 8.5 && x < 12 && z < 12) || (x > -18 && x < -6 && z > 17 && z < 23) || (x > -44 && x < -36 && z > 15 && z < 23) || (z > -24 && z < -14)) continue;
+      o.position.set(x, terrain(x, z) - 0.02, z); o.rotation.set(0, r() * 6.28, (r() - 0.5) * 0.3); o.scale.set(1, 0.6 + r() * 1.1, 1); o.updateMatrix(); q.setMatrixAt(n, o.matrix); q.setColorAt(n, c.setHSL(0.17 + r() * 0.07, 0.45, 0.45 + r() * 0.2)); n++; }
+    q.count = n; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; q.computeBoundingSphere(); }, []);
+  m.color.set(mixC(mixC("#f0d070", "#ffffff", s.win), "#8ed860", s.spr));
+  return <instancedMesh ref={ref} args={[bladeG(), m, N]} visible={s.win < 0.75} frustumCulled={false} receiveShadow />;
+};
+
 // ---------------------------------------------------------------- cast: positions over time + faces
 
 type Stage = { sit?: number; t0: number; t1?: number; a: V3; b?: V3; pose?: string; rel?: TrainId; hide?: boolean };
@@ -373,13 +429,18 @@ const stageAt = (list: Stage[], t: number, tr: (id: TrainId) => number): { p: V3
   return { p: off(cur.b ?? cur.a), mv: false, pose: cur.pose ?? "idle", hide: !!cur.hide, sit: cur.sit ?? 0 };
 };
 const A_ = ss(4) + 1.3, B_ = T_SPR + 0.3;
+const CONDA: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: A_ - 2.4, t1: A_ - 0.9, a: [17, 0.5, 2.7], b: [7.7, 0.5, 2.7] }, { t0: A_ + 3.4, t1: A_ + 5.0, a: [7.7, 0.5, 2.7], b: [17, 0.5, 2.7] }, { t0: A_ + 5.1, a: [0, 0, 0], hide: true }];
+const CONDB: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: B_ - 2.2, t1: B_ - 0.7, a: [17, 0.5, 2.7], b: [7.7, 0.5, 2.7] }, { t0: B_ + 3.0, t1: B_ + 4.6, a: [7.7, 0.5, 2.7], b: [17, 0.5, 2.7] }, { t0: B_ + 4.7, a: [0, 0, 0], hide: true }];
+const MASTER: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: T_WIN - 2.0, t1: T_WIN + 0.2, a: [-8, 0.5, 3.9], b: [0.2, 0.5, 3.9] }, { t0: T_WIN + 0.2, a: [0.2, 0.5, 3.9], pose: "point" }, { t0: se(5), a: [0, 0, 0], hide: true }, { t0: ss(7) - 3.4, t1: ss(7) - 0.5, a: [-10, 0.5, 3.5], b: [-0.6, 0.5, 3.5] }, { t0: ss(7) - 0.5, a: [-0.6, 0.5, 3.5], pose: "point" }, { t0: ss(7) + 3.6, a: [0, 0, 0], hide: true }];
+const MIO: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: ss(8) - 3.2, t1: ss(8) - 0.9, a: [12, 0.5, 3.4], b: [2.9, 0.5, 5.3] }, { t0: ss(8) - 0.9, a: [2.9, 0.5, 5.3], pose: "hold", sit: 0.45 }, { t0: ss(8) + 3.4, a: [0, 0, 0], hide: true }];
 const HARU: Stage[] = [
   { t0: 0, a: [-1.2, 0.5, 3.1] },
   { t0: 15.4, t1: 16.9, a: [-1.2, 0.5, 3.1], b: [5.4, 0.5, 3.0] },
   { t0: 16.9, a: [5.4, 0.5, 3.0] },
   { t0: A_ + 0.5, t1: A_ + 0.95, a: [5.4, 0.5, 3.0], b: [5.6, 0.5, 2.1] },
   { t0: A_ + 0.95, t1: A_ + 1.35, a: [5.6, 0.5, 2.1], b: [5.2, 1.1, 0.9] },
-  { t0: A_ + 1.35, a: [BED.x + 0.0, 0.62, BED.z - 0.55], pose: "sleep", sit: 0.42 },
+  { t0: A_ + 1.35, a: [BED.x + 0.0, 0.92, BED.z - 0.35], pose: "sleep", sit: 0.45 },
+  { t0: ss(4) + 4.15, a: [BED.x + 0.0, 0.92, BED.z - 0.35], pose: "cheer", sit: 0.45 },
   { t0: T_WIN + 0.15, a: [1.3, 0.5, 3.9], pose: "idle" },
   { t0: ss(5) + 2.6, t1: ss(5) + 3.9, a: [1.3, 0.5, 3.9], b: [5.3, 0.5, 3.0] },
   { t0: ss(5) + 3.9, a: [5.3, 0.5, 3.0] },
@@ -395,7 +456,7 @@ const harFaces = (): FaceKey[] => [{ t: 0, e: "neutral" }, { t: ss(0) + 1.0, e: 
 const crowdFaces = (i: number, pool: string[]): FaceKey[] => Array.from({ length: 40 }, (_, k) => ({ t: k * (1.7 + (i % 3) * 0.3) + i * 0.41, e: pool[(k + i * 3) % pool.length] }));
 const STU: [string, number, number][] = [["yui", -3.0, 1], ["aoi", -1.2, 1], ["mio", 0.6, 1], ["kaito", 2.4, 1], ["riku", -2.6, -1], ["sora", -0.6, -1], ["ren", 1.4, -1], ["tomo", 3.2, -1]];
 const Students: React.FC<{ id: TrainId; x: number; t: number; cam: V3; cheer?: boolean }> = ({ id, x, t, cam, cheer }) => x < -300 ? null : <>
-  {STU.map(([look, lx, sd], i) => <Char key={look} look={look} t={t} p={[x + lx, 1.1, sd * 0.96]} cam={cam} scale={0.96} sit={0.5} pose={cheer && i % 2 ? "cheer" : "idle"} tint="#fff0e0" seed={40 + i + (id === "B" ? 9 : 0)} face={facePerf(crowdFaces(i + (id === "B" ? 3 : 0), cheer ? ["laugh", "grin", "happy"] : ["happy", "smile", "laugh", "neutral", "grin"]), t, 40 + i)} />)}
+  {STU.map(([look, lx, sd], i) => <Char key={look} look={look} t={t} p={[x + lx * 1.05, 1.27, sd * 1.0]} cam={cam} scale={0.94} sit={0.5} pose={cheer && i % 2 ? "cheer" : "idle"} tint="#fff0e0" seed={40 + i + (id === "B" ? 9 : 0)} face={facePerf(crowdFaces(i + (id === "B" ? 3 : 0), cheer ? ["laugh", "grin", "happy"] : ["happy", "smile", "laugh", "neutral", "grin"]), t, 40 + i)} />)}
 </>;
 
 const TBoards: React.FC = () => <group>{[[-6.4, "timeline"], [-0.9, "timeline2"], [3.7, "timeline3"]].map(([x, n]) => <group key={n as string} position={[x as number, 0.5, 2.9]}><Cy r={0.04} h={2.0} p={[-0.95, 1.0, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><Cy r={0.04} h={2.0} p={[0.95, 1.0, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><mesh position={[0, 1.7, 0]} castShadow><boxGeometry args={[2.1, 1.06, 0.08]} /><meshStandardMaterial map={tj(n as string)} emissive="#fff" emissiveMap={tj(n as string)} emissiveIntensity={0.35} /></mesh></group>)}</group>;
@@ -431,16 +492,17 @@ export const StationWorld: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => {
       <group position={[-4.5, 0, 11.6]}><Bx g={[3.6, 0.9, 1.5]} p={[0, 0.8, 0]} m={M("#f2f2f0", null, 0.4)} /><Bx g={[1.3, 1.1, 1.45]} p={[0.9, 1.7, 0]} m={M("#f2f2f0", null, 0.4)} /><Bx g={[1.0, 0.5, 0.05]} p={[1.0, 1.9, 0.74]} m={M("#9ac0d8", null, 0.1)} /><Bx g={[2.0, 0.5, 1.4]} p={[-0.9, 1.4, 0]} m={M("#c8c8c4", null, 0.6)} />{[[-1.1, 0.7], [1.1, 0.7], [-1.1, -0.7], [1.1, -0.7]].map(([x, z], i) => <mesh key={i} position={[x, 0.3, z]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.3, 0.3, 0.2, 10]} /><meshStandardMaterial color="#222" roughness={0.8} /></mesh>)}</group>
       <group position={[-58, 0, 11.3]}><Cy r={0.05} h={2.4} p={[0, 1.2, 0]} m={M("#6a6a72", null, 0.5)} s={5} /><mesh position={[0, 2.3, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[0.9, 0.9, 0.04]} /><meshStandardMaterial color="#f2c820" roughness={0.5} /></mesh></group>
       {t > ss(8) + 0.4 && t < ss(8) + 7.2 ? <TBoards /> : null}
+      <GrassField t={t} s={s} />
       <Weather t={t} cam={cam} s={s} />
       {/* cast */}
       {!hr.hide ? <Char look="haru" t={t} p={hr.p} cam={cam} scale={1.0} tint="#fff0e0" seed={7} pose={hr.pose as any} sit={hr.sit} gait={0.95} amp={0.95} face={facePerf(harFaces(), t, 7)} /> : null}
-      {(stillA && t < ss(4) + 4.6 || (xA > -300 && t < A_ + 3 && t > A_ - 0.2)) && doorsA ? <Char look="conductor" t={t} p={[7.7, 0.5, 2.6]} cam={cam} scale={1.0} tint="#fff0e0" seed={21} face={facePerf([{ t: 0, e: "neutral" }, { t: A_ + 1.0, e: "smile" }], t, 21)} /> : null}
-      {stillB && doorsB ? <Char look="conductor" t={t} p={[7.7, 0.5, 2.6]} cam={cam} scale={1.0} tint="#fff0e0" seed={22} face={facePerf([{ t: 0, e: "smile" }], t, 22)} /> : null}
-      {t > T_WIN - 0.1 && t < se(5) ? <Char look="master" t={t} p={[0.2, 0.5, 3.9]} cam={cam} scale={1.0} tint="#fff0e0" seed={9} pose={t > T_WIN + 0.4 ? "point" : "idle"} face={facePerf([{ t: 0, e: "sad" }, { t: ss(5) + 2.2, e: "worried" }], t, 9)} /> : null}
-      {t > ss(7) - 0.3 && t < ss(7) + 3.4 ? <><Char look="master" t={t} p={[-0.6, 0.5, 3.5]} cam={cam} scale={1.0} tint="#fff0e0" seed={10} pose="point" face={facePerf([{ t: 0, e: "think" }, { t: ss(7) + 1.4, e: "deadpan" }], t, 10)} />
+      {(() => { const w = stageAt(CONDA, t, tr); return !w.hide ? <Char look="conductor" t={t} p={w.p} cam={cam} scale={1.0} tint="#fff0e0" seed={21} pose={w.mv ? "walk" : "idle"} face={facePerf([{ t: 0, e: "neutral" }, { t: A_ + 1.0, e: "smile" }], t, 21)} /> : null; })()}
+      {(() => { const w = stageAt(CONDB, t, tr); return !w.hide ? <Char look="conductor" t={t} p={w.p} cam={cam} scale={1.0} tint="#fff0e0" seed={22} pose={w.mv ? "walk" : "idle"} face={facePerf([{ t: 0, e: "smile" }], t, 22)} /> : null; })()}
+      {(() => { const w = stageAt(MASTER, t, tr); return !w.hide ? <Char look="master" t={t} p={w.p} cam={cam} scale={1.0} tint="#fff0e0" seed={9} pose={w.mv ? "walk" : w.pose as any} face={facePerf([{ t: 0, e: "sad" }, { t: ss(5) + 2.2, e: "worried" }, { t: ss(7) - 0.5, e: "think" }, { t: ss(7) + 1.4, e: "deadpan" }], t, 9)} /> : null; })()}
+      {t > ss(7) - 0.05 && t < ss(7) + 3.6 ? <>
         <group position={[-2.2, 0.5, 3.0]}><Cy r={0.04} h={2.2} p={[-1.0, 1.1, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><Cy r={0.04} h={2.2} p={[1.0, 1.1, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><mesh position={[0, 1.9, 0]} castShadow><boxGeometry args={[2.3, 1.15, 0.08]} /><meshStandardMaterial map={tj("counter")} emissive="#fff" emissiveMap={tj("counter")} emissiveIntensity={0.3} /></mesh></group></> : null}
-      {t > ss(7) + 3.2 && t < ss(8) - 0.2 ? <><Char look="obaa" t={t} p={[-12.0, 0.1, 21.9]} cam={cam} scale={0.95} tint="#fff0e0" seed={12} face={facePerf([{ t: 0, e: "smile" }, { t: ss(7) + 5.8, e: "think" }], t, 12)} /><Char look="kid" t={t} p={[-11.0, 0.1, 19.7]} cam={cam} scale={0.7} tint="#fff0e0" seed={13} face={facePerf([{ t: 0, e: "grin" }], t, 13)} /></> : null}
-      {t > ss(8) - 0.2 && t < ss(8) + 3.3 ? <Char look="mio" t={t} p={[2.9, 0.5, 5.3]} cam={cam} scale={0.96} sit={0.45} pose="hold" tint="#fff0e0" seed={14} face={facePerf([{ t: 0, e: "shock" }, { t: ss(8) + 1.4, e: "happy" }], t, 14)} handR={<mesh position={[0.05, -0.04, 0.18]} rotation={[-0.5, 0, 0]}><planeGeometry args={[0.2, 0.36]} /><meshStandardMaterial map={tj("phone")} emissive="#fff" emissiveMap={tj("phone")} emissiveIntensity={0.7} side={THREE.DoubleSide} /></mesh>} /> : null}
+      {<><Char look="obaa" t={t} p={[-12.0, 0.1, 21.9]} cam={cam} scale={0.95} tint="#fff0e0" seed={12} face={facePerf([{ t: 0, e: "smile" }, { t: ss(7) + 5.8, e: "think" }], t, 12)} /><Char look="kid" t={t} p={[-11.0, 0.1, 19.7]} cam={cam} scale={0.7} tint="#fff0e0" seed={13} face={facePerf([{ t: 0, e: "grin" }], t, 13)} /></>}
+      {(() => { const w = stageAt(MIO, t, tr); return !w.hide ? <Char look="mio" t={t} p={w.p} cam={cam} scale={0.96} sit={w.sit} pose={w.mv ? "walk" : w.pose as any} tint="#fff0e0" seed={14} face={facePerf([{ t: 0, e: "shock" }, { t: ss(8) + 1.4, e: "happy" }], t, 14)} handR={<mesh position={[0.05, -0.04, 0.18]} rotation={[-0.5, 0, 0]}><planeGeometry args={[0.2, 0.36]} /><meshStandardMaterial map={tj("phone")} emissive="#fff" emissiveMap={tj("phone")} emissiveIntensity={0.7} side={THREE.DoubleSide} /></mesh>} /> : null; })()}
       {/* school crowd at graduation */}
       {t > ss(6) + 2.4 && t < se(6) ? ["yui", "aoi", "mio", "kaito", "riku", "sora", "ren", "tomo", "yui", "aoi", "kaito", "riku", "mio", "sora"].map((look, i) => <Char key={i} look={look} t={t} p={[33 + (i % 7) * 2.4 + (i > 6 ? 1.2 : 0), 0, 23.5 + Math.floor(i / 7) * 2.2 + Math.sin(i * 3) * 0.4]} cam={cam} scale={0.97} tint="#fff0e0" seed={60 + i} pose={i % 3 === 0 ? "cheer" : "idle"} face={facePerf(crowdFaces(i, ["happy", "laugh", "grin", "smile"]), t, 60 + i)} />) : null}
       {t > ss(6) + 2.4 && t < se(6) ? <Char look="noufu" t={t} p={[28, 0, 24]} cam={cam} scale={1} tint="#fff0e0" seed={70} face={facePerf([{ t: 0, e: "smile" }], t, 70)} /> : null}
