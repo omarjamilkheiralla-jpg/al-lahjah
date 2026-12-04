@@ -118,7 +118,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   const HK = look.hat ? 0.66 : 0.78; g.save(); g.translate(S / 2, S * 0.9); g.scale(HK, HK); g.translate(-S / 2, -S * 0.905);
   const cx = S / 2, cy = S * 0.5, rx = S * 0.41, ry = S * 0.405;
   const outline0 = blob(cx, cy, rx, ry, 100, 0.012, 5 + v * 7);
-  const outline = look.toon ? outline0.map(([x, y]) => { const u = (y - cy) / ry; const wd = u > 0 ? 1 + 0.1 * Math.pow(u, 1.2) : 1 - 0.03 * Math.abs(u); return [cx + (x - cx) * wd * (look.hw ?? 1), cy + (u > 0 ? u * ry * 0.97 : u * ry * 0.98) * (look.hh ?? 1)] as [number, number]; }) : outline0;
+  const outline = look.toon ? outline0.map(([x, y]) => { const u = (y - cy) / ry; const wd = u > 0 ? 1 + 0.05 * Math.pow(u, 1.2) : 1 - 0.03 * Math.abs(u); return [cx + (x - cx) * wd * (look.hw ?? 1), cy + (u > 0 ? u * ry * 0.97 : u * ry * 0.98) * (look.hh ?? 1)] as [number, number]; }) : outline0;
 
   // base skin with soft cel shading (light top-left, cool shade bottom-right)
   g.save(); path(g, outline); g.clip();
@@ -594,20 +594,20 @@ for (const k of Object.keys(HC)) { LOOKS[k].hair = HC[k][0]; LOOKS[k].hairHi = H
 
 // every character: different head shape, face proportions and outfit
 const V: Record<string, Partial<Look>> = {
-  haru: { hw: 1.0, hh: 1.0, eyeSc: 1.05 },
-  ren: { hw: 0.95, hh: 1.06, eyeSc: 0.95, eyeGap: 1.05 },
-  yui: { hw: 1.05, hh: 0.97, eyeSc: 1.12, shirt: "#e8a838", shirtShade: "#b97a1c", shirtHi: "#ffd27a", pattern: "stripes" },
-  aoi: { hw: 0.97, hh: 1.05, eyeSc: 1.1, eyeGap: 0.95, shirt: "#2fa89a", shirtShade: "#1a6e66", shirtHi: "#7ae0d2", pattern: "dots" },
-  mio: { hw: 1.07, hh: 0.96, eyeSc: 0.98, mouthSc: 1.2, shirt: "#d8404a", shirtShade: "#901f2e", shirtHi: "#ff8a8a", pattern: "check" },
-  kaito: { hw: 1.0, hh: 1.07, eyeGap: 1.1, shirt: "#4a9a4e", shirtShade: "#2a6a30", shirtHi: "#9ae09a", pattern: "hoodie" },
-  riku: { hw: 0.93, hh: 1.04, eyeSc: 0.9, shirt: "#7a8aa8", shirtShade: "#4a5a78", shirtHi: "#c0d0ea", pattern: "stripes" },
-  sora: { hw: 1.06, hh: 0.99, eyeSc: 1.0, shirt: "#e8782a", shirtShade: "#a84a10", shirtHi: "#ffb070", pattern: "hoodie" },
-  tomo: { hw: 1.02, hh: 1.0, eyeSc: 0.92, shirt: "#8a6ad0", shirtShade: "#5a3aa0", shirtHi: "#c8b0ff", pattern: "check" },
-  kid: { hw: 1.12, hh: 0.92, eyeSc: 1.2, eyeGap: 0.92, mouthSc: 1.1 },
-  obaa: { hw: 1.0, hh: 0.98, eyeSc: 0.9, shirt: "#a85a8a", shirtShade: "#6e2a58", shirtHi: "#e0a0c8", pattern: "dots" },
-  master: { hw: 1.0, hh: 1.0, eyeSc: 0.95 },
-  conductor: { hw: 1.03, hh: 1.0, eyeSc: 1.0 },
-  salary: { hw: 0.97, hh: 1.02, eyeSc: 0.95, shirt: "#5a6270", shirtShade: "#323844", shirtHi: "#9aa4b8", pattern: "stripes" },
-  noufu: { hw: 1.05, hh: 1.0, eyeSc: 0.92, shirt: "#2a68b8", shirtShade: "#16427e", shirtHi: "#74a8f0", pattern: "check" },
+  haru: {},
+  ren: {},
+  yui: { shirt: "#e8a838", shirtShade: "#b97a1c", shirtHi: "#ffd27a", pattern: "stripes" },
+  aoi: { shirt: "#2fa89a", shirtShade: "#1a6e66", shirtHi: "#7ae0d2", pattern: "dots" },
+  mio: { shirt: "#d8404a", shirtShade: "#901f2e", shirtHi: "#ff8a8a", pattern: "check" },
+  kaito: { shirt: "#4a9a4e", shirtShade: "#2a6a30", shirtHi: "#9ae09a", pattern: "hoodie" },
+  riku: { shirt: "#7a8aa8", shirtShade: "#4a5a78", shirtHi: "#c0d0ea", pattern: "stripes" },
+  sora: { shirt: "#e8782a", shirtShade: "#a84a10", shirtHi: "#ffb070", pattern: "hoodie" },
+  tomo: { shirt: "#8a6ad0", shirtShade: "#5a3aa0", shirtHi: "#c8b0ff", pattern: "check" },
+  kid: { mouthSc: 1.1 },
+  obaa: { shirt: "#a85a8a", shirtShade: "#6e2a58", shirtHi: "#e0a0c8", pattern: "dots" },
+  master: { eyeSc: 0.95 },
+  conductor: { eyeSc: 1.0 },
+  salary: { shirt: "#5a6270", shirtShade: "#323844", shirtHi: "#9aa4b8", pattern: "stripes" },
+  noufu: { shirt: "#2a68b8", shirtShade: "#16427e", shirtHi: "#74a8f0", pattern: "check" },
 };
 for (const k of Object.keys(V)) Object.assign(LOOKS[k], V[k]);
