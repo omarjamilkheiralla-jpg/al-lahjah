@@ -82,9 +82,9 @@ const toonHair = (g: CanvasRenderingContext2D, look: Look, cx: number, cy: numbe
     g.beginPath(); g.moveTo(lx - 8, tipY + 14);
     g.bezierCurveTo(lx - 30, cy - ry * 0.7, cx - rx * 0.75, top, cx, top); g.bezierCurveTo(cx + rx * 0.75, top, rxp + 30, cy - ry * 0.7, rxp + 8, tipY + 14);
     g.lineTo(rxp - 6, tipY - 8);
-    if (st === "fringe" || st === "bun") { const y0 = cy - ry * 0.48; g.bezierCurveTo(rxp - rx * 0.15, y0 + 18, cx + rx * 0.72, y0 - 4, cx + rx * 0.45, y0 + 8); g.bezierCurveTo(cx + rx * 0.3, y0 - 14, cx + rx * 0.12, y0 + 12, cx - rx * 0.05, y0 - 6); g.bezierCurveTo(cx - rx * 0.25, y0 + 14, cx - rx * 0.45, y0 - 8, cx - rx * 0.6, y0 + 10); g.bezierCurveTo(cx - rx * 0.78, y0 - 4, lx + rx * 0.1, y0 + 14, lx + 6, tipY - 8); }
-    else if (st === "bob") { const y0 = cy - ry * 0.4; g.bezierCurveTo(rxp - rx * 0.1, y0 + 10, cx + rx * 0.6, y0 - 8, cx, y0 - 6); g.bezierCurveTo(cx - rx * 0.6, y0 - 8, lx + rx * 0.1, y0 + 10, lx + 6, tipY - 8); }
-    else { g.bezierCurveTo(rxp - rx * 0.12, cy - ry * 0.3, cx + rx * 0.7, cy - ry * 0.55, cx + rx * 0.35, cy - ry * 0.56); g.bezierCurveTo(cx + rx * 0.1, cy - ry * 0.6, cx - rx * 0.12, cy - ry * 0.7, cx - rx * 0.2, cy - ry * 0.7); g.bezierCurveTo(cx - rx * 0.55, cy - ry * 0.56, lx + rx * 0.1, cy - ry * 0.3, lx + 6, tipY - 8); }
+    if (st === "fringe" || st === "bun") { const y0 = cy - ry * 0.6; g.bezierCurveTo(rxp - rx * 0.15, y0 + 18, cx + rx * 0.72, y0 - 4, cx + rx * 0.45, y0 + 8); g.bezierCurveTo(cx + rx * 0.3, y0 - 14, cx + rx * 0.12, y0 + 12, cx - rx * 0.05, y0 - 6); g.bezierCurveTo(cx - rx * 0.25, y0 + 14, cx - rx * 0.45, y0 - 8, cx - rx * 0.6, y0 + 10); g.bezierCurveTo(cx - rx * 0.78, y0 - 4, lx + rx * 0.1, y0 + 14, lx + 6, tipY - 8); }
+    else if (st === "bob") { const y0 = cy - ry * 0.54; g.bezierCurveTo(rxp - rx * 0.1, y0 + 10, cx + rx * 0.6, y0 - 8, cx, y0 - 6); g.bezierCurveTo(cx - rx * 0.6, y0 - 8, lx + rx * 0.1, y0 + 10, lx + 6, tipY - 8); }
+    else { g.bezierCurveTo(rxp - rx * 0.12, cy - ry * 0.4, cx + rx * 0.7, cy - ry * 0.7, cx + rx * 0.35, cy - ry * 0.72); g.bezierCurveTo(cx + rx * 0.1, cy - ry * 0.76, cx - rx * 0.12, cy - ry * 0.86, cx - rx * 0.2, cy - ry * 0.86); g.bezierCurveTo(cx - rx * 0.55, cy - ry * 0.72, lx + rx * 0.1, cy - ry * 0.4, lx + 6, tipY - 8); }
     g.closePath(); extra?.();
   };
   const paintShell = (hi: boolean) => {
