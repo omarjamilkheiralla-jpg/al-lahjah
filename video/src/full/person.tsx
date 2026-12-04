@@ -25,6 +25,7 @@ const armGeo = ribbon(0.31, 0.02, 0.016);
 const armRim = ribbon(0.3, 0.004, 0.003);
 const legGeo = ribbon(0.68, 0.02, 0.016);
 const handGeo = disc(0.075);
+const kneeGeo = new THREE.CircleGeometry(0.05, 14);
 const shoeGeo = (() => { const g = new THREE.CircleGeometry(0.1, 20); g.scale(1.25, 0.62, 1); return g; })();
 
 type Angles = { as: number; ae: number; bs: number; be: number };
@@ -129,8 +130,8 @@ export const Person2: React.FC<PersonProps> = ({
           const sw = walking ? side * step * 0.17 * amp : 0;
           const lift = walking ? Math.max(0, side * step) * 0.07 * Math.min(2, amp) : 0;
           return (
-            <group key={side} position={[side * (sitPose ? 0.13 : 0.11), 0.62 + lift, sitPose ? 0.42 : -0.03]} rotation={[0, 0, sitPose ? 0 : sw]} scale={[1, sitPose ?? 1, 1]}>
-              <mesh geometry={legGeo} material={ink} />
+            <group key={side} position={[side * (sitPose ? 0.13 : 0.11), 0.62 + lift, sitPose ? 0.3 : -0.03]} rotation={[0, 0, sitPose ? 0 : sw]} scale={[1, sitPose ?? 1, 1]}>
+              <mesh geometry={legGeo} material={ink} />{sitPose ? <mesh geometry={kneeGeo} material={ink} position={[0, 0.0, 0.003]} /> : null}
               <mesh geometry={shoeGeo} material={ink} position={[side * 0.055, -0.66, 0.002]} />
               <mesh geometry={shoeGeo} material={rim} scale={[0.5, 0.25, 1]} position={[side * 0.06, -0.625, 0.004]} />
             </group>
