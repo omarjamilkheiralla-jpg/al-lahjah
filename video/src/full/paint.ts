@@ -5,7 +5,7 @@ export const INKD = "#2a1a1e";
 
 export type Look = {
   skin: string; skinShade: string;
-  toon?: boolean; pattern?: string; hw?: number; hh?: number; eyeSc?: number; eyeGap?: number; mouthSc?: number; hair: string; hairHi: string; hairStyle?: "side" | "fringe" | "bald" | "bun" | "bob";
+  toon?: boolean; pattern?: string; hw?: number; hh?: number; eyeSc?: number; eyeGap?: number; mouthSc?: number; hair: string; hairHi: string; hairStyle?: "side" | "fringe" | "bald" | "bun" | "bob" | "long" | "twin" | "pony"; bow?: string; skirt?: string;
   shirt: string; shirtShade: string; shirtHi: string;
   tie?: string; tie2?: string; collar?: string; vest?: string;
   pants: string;
@@ -83,7 +83,7 @@ const toonHair = (g: CanvasRenderingContext2D, look: Look, cx: number, cy: numbe
     g.bezierCurveTo(lx - 30, cy - ry * 0.7, cx - rx * 0.75, top, cx, top); g.bezierCurveTo(cx + rx * 0.75, top, rxp + 30, cy - ry * 0.7, rxp + 8, tipY + 14);
     g.lineTo(rxp - 6, tipY - 8);
     if (st === "fringe" || st === "bun") { const y0 = cy - ry * 0.6; g.bezierCurveTo(rxp - rx * 0.15, y0 + 18, cx + rx * 0.72, y0 - 4, cx + rx * 0.45, y0 + 8); g.bezierCurveTo(cx + rx * 0.3, y0 - 14, cx + rx * 0.12, y0 + 12, cx - rx * 0.05, y0 - 6); g.bezierCurveTo(cx - rx * 0.25, y0 + 14, cx - rx * 0.45, y0 - 8, cx - rx * 0.6, y0 + 10); g.bezierCurveTo(cx - rx * 0.78, y0 - 4, lx + rx * 0.1, y0 + 14, lx + 6, tipY - 8); }
-    else if (st === "bob") { const y0 = cy - ry * 0.54; g.bezierCurveTo(rxp - rx * 0.1, y0 + 10, cx + rx * 0.6, y0 - 8, cx, y0 - 6); g.bezierCurveTo(cx - rx * 0.6, y0 - 8, lx + rx * 0.1, y0 + 10, lx + 6, tipY - 8); }
+    else if (st === "bob" || st === "long") { const y0 = cy - ry * 0.54; g.bezierCurveTo(rxp - rx * 0.1, y0 + 10, cx + rx * 0.6, y0 - 8, cx, y0 - 6); g.bezierCurveTo(cx - rx * 0.6, y0 - 8, lx + rx * 0.1, y0 + 10, lx + 6, tipY - 8); }
     else { g.bezierCurveTo(rxp - rx * 0.12, cy - ry * 0.4, cx + rx * 0.7, cy - ry * 0.7, cx + rx * 0.35, cy - ry * 0.72); g.bezierCurveTo(cx + rx * 0.1, cy - ry * 0.76, cx - rx * 0.12, cy - ry * 0.86, cx - rx * 0.2, cy - ry * 0.86); g.bezierCurveTo(cx - rx * 0.55, cy - ry * 0.72, lx + rx * 0.1, cy - ry * 0.4, lx + 6, tipY - 8); }
     g.closePath(); extra?.();
   };
@@ -102,9 +102,13 @@ const toonHair = (g: CanvasRenderingContext2D, look: Look, cx: number, cy: numbe
       g.strokeStyle = "#35200f"; g.lineWidth = 9; g.beginPath(); g.moveTo(cx + rx * 0.06, cy - ry * 1.1); g.quadraticCurveTo(cx + rx * 0.1, cy - ry * 0.9, cx + rx * 0.05, cy - ry * 0.7); g.stroke(); }
     g.restore(); shell(); g.lineWidth = 21; g.strokeStyle = INKD; g.lineJoin = "round"; g.stroke();
   };
-  if (st === "bob") for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(cx + sd * (rx + 4), cy - ry * 0.3); g.bezierCurveTo(cx + sd * (rx + 34), cy - ry * 0.05, cx + sd * (rx + 30), cy + ry * 0.4, cx + sd * (rx + 4), cy + ry * 0.66); g.quadraticCurveTo(cx + sd * (rx - 22), cy + ry * 0.72, cx + sd * (rx - 34), cy + ry * 0.58); g.bezierCurveTo(cx + sd * (rx - 10), cy + ry * 0.3, cx + sd * (rx - 14), cy, cx + sd * (rx - 12), cy - ry * 0.3); g.closePath(); g.fillStyle = look.hair; g.fill(); g.save(); g.clip(); const sg = g.createLinearGradient(cx + sd * (rx - 30), 0, cx + sd * (rx + 34), 0); sg.addColorStop(0, "rgba(255,255,255,0.0)"); sg.addColorStop(0.5, look.hairHi); sg.addColorStop(1, "rgba(0,0,0,0.45)"); g.globalAlpha = 0.7; g.fillStyle = sg; g.fillRect(0, 0, 512, 512); g.globalAlpha = 1; g.restore(); g.lineWidth = 15; g.strokeStyle = INKD; g.stroke(); }
+  const cl = st === "long" ? 1.0 : 0.66;
+  if (st === "bob" || st === "long") for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(cx + sd * (rx + 4), cy - ry * 0.3); g.bezierCurveTo(cx + sd * (rx + 34), cy - ry * 0.05, cx + sd * (rx + 30), cy + ry * (cl * 0.6), cx + sd * (rx + 4), cy + ry * cl); g.quadraticCurveTo(cx + sd * (rx - 22), cy + ry * (cl + 0.06), cx + sd * (rx - 34), cy + ry * (cl - 0.08)); g.bezierCurveTo(cx + sd * (rx - 10), cy + ry * 0.3, cx + sd * (rx - 14), cy, cx + sd * (rx - 12), cy - ry * 0.3); g.closePath(); g.fillStyle = look.hair; g.fill(); g.save(); g.clip(); const sg = g.createLinearGradient(cx + sd * (rx - 30), 0, cx + sd * (rx + 34), 0); sg.addColorStop(0, "rgba(255,255,255,0.0)"); sg.addColorStop(0.5, look.hairHi); sg.addColorStop(1, "rgba(0,0,0,0.45)"); g.globalAlpha = 0.7; g.fillStyle = sg; g.fillRect(0, 0, 512, 512); g.globalAlpha = 1; g.restore(); g.lineWidth = 15; g.strokeStyle = INKD; g.stroke(); }
   if (st === "bun") { g.beginPath(); g.arc(cx + rx * 0.05, top - 22, 46, 0, 7); g.fillStyle = look.hair; g.fill(); g.lineWidth = 15; g.strokeStyle = INKD; g.stroke(); g.fillStyle = look.hairHi; g.globalAlpha = 0.6; g.beginPath(); g.arc(cx - 10, top - 36, 16, 0, 7); g.fill(); g.globalAlpha = 1; }
+  if (st === "twin") for (const sd of [-1, 1]) { const bx = cx + sd * (rx + 4), by = cy - ry * 0.05; g.beginPath(); g.moveTo(bx - sd * 10, by - 20); g.bezierCurveTo(bx + sd * 70, by + 30, bx + sd * 80, by + ry * 0.7, bx + sd * 30, by + ry * 0.95); g.bezierCurveTo(bx + sd * 6, by + ry * 0.7, bx - sd * 10, by + 60, bx - sd * 10, by + 24); g.closePath(); g.fillStyle = look.hair; g.fill(); g.save(); g.clip(); const tg = g.createLinearGradient(bx, by, bx + sd * 80, by + ry * 0.9); tg.addColorStop(0, look.hairHi); tg.addColorStop(1, "rgba(0,0,0,0.35)"); g.globalAlpha = 0.7; g.fillStyle = tg; g.fillRect(0, 0, 512, 512); g.globalAlpha = 1; g.restore(); g.lineWidth = 17; g.strokeStyle = INKD; g.lineJoin = "round"; g.stroke(); g.fillStyle = look.bow ?? "#d8304a"; g.beginPath(); g.arc(bx - sd * 2, by - 6, 17, 0, 7); g.fill(); g.lineWidth = 8; g.stroke(); }
+  if (st === "pony") { const bx = cx + rx * 0.92, by = cy - ry * 0.55; g.beginPath(); g.moveTo(bx - 14, by - 16); g.bezierCurveTo(bx + 90, by - 20, bx + 110, by + ry * 0.5, bx + 40, by + ry * 0.95); g.bezierCurveTo(bx + 30, by + ry * 0.5, bx + 10, by + 40, bx - 14, by + 22); g.closePath(); g.fillStyle = look.hair; g.fill(); g.save(); g.clip(); const tg = g.createLinearGradient(bx, by, bx + 100, by + ry); tg.addColorStop(0, look.hairHi); tg.addColorStop(1, "rgba(0,0,0,0.35)"); g.globalAlpha = 0.7; g.fillStyle = tg; g.fillRect(0, 0, 512, 512); g.globalAlpha = 1; g.restore(); g.lineWidth = 17; g.strokeStyle = INKD; g.lineJoin = "round"; g.stroke(); g.fillStyle = look.bow ?? "#f2c030"; g.beginPath(); g.arc(bx - 2, by + 2, 17, 0, 7); g.fill(); g.lineWidth = 8; g.stroke(); }
   paintShell(true);
+  if (look.bow && st !== "twin" && st !== "pony") { const bx = cx - rx * 0.62, by = cy - ry * 0.98; g.fillStyle = look.bow; g.strokeStyle = INKD; g.lineWidth = 9; g.lineJoin = "round"; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + sd * 52, by - 30); g.lineTo(bx + sd * 52, by + 30); g.closePath(); g.fill(); g.stroke(); } g.beginPath(); g.arc(bx, by, 13, 0, 7); g.fill(); g.stroke(); }
 };
 
 const headCache = new Map<string, THREE.CanvasTexture>();
@@ -163,7 +167,6 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   grain(g, S, S, 9);
 
   // ---- hair
-  if (look.toon) toonHair(g, look, cx, cy, rx, ry);
   if (look.hairStyle !== "bald" && !look.toon) {
     const L0 = Math.PI * 1.03, L1 = Math.PI * 1.97;
     const lx = cx + Math.cos(L0) * (rx + 10), ly = cy + Math.sin(L0) * (ry + 10);
@@ -198,6 +201,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   }
   g.restore();
   inkStroke(g, outline, look.toon ? 27 : 15, 2 + v * 5, true);
+  if (look.toon) toonHair(g, look, cx, cy, rx, ry);
 
   if (look.hairStyle === "bob" && !look.toon) {
     // straight, glossy bob: two side curtains past the cheeks and blunt bangs just above the brows
@@ -476,6 +480,7 @@ export const torsoTexture = (look: Look, key: string, v = 0) => {
     g.strokeStyle = "rgba(255,255,255,0.18)"; g.lineWidth = 5; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(cx - 120 + k * 14, 210 + k * 30); g.quadraticCurveTo(cx - 60, 300 + k * 40, cx - 100 + k * 8, 470 + k * 20); g.stroke(); }
   }
   if (look.toon && look.pattern) { g.save(); g.globalAlpha = 0.5; g.strokeStyle = look.shirtShade; g.fillStyle = look.shirtShade; g.lineWidth = 16; if (look.pattern === "stripes") { for (let y = 70; y < H; y += 56) { g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(cx, y + 18, W, y); g.stroke(); } } else if (look.pattern === "check") { for (let y = 40; y < H; y += 64) g.fillRect(0, y, W, 26); for (let x = 20; x < W; x += 64) g.fillRect(x, 0, 26, H); } else if (look.pattern === "dots") { g.fillStyle = look.shirtHi; g.globalAlpha = 0.7; for (let y = 70; y < H; y += 60) for (let x = (y / 60 % 2) * 30 + 40; x < W; x += 60) { g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); } } else if (look.pattern === "hoodie") { g.globalAlpha = 0.6; g.lineWidth = 10; g.beginPath(); g.moveTo(cx - 70, 40); g.quadraticCurveTo(cx, 170, cx + 70, 40); g.stroke(); g.strokeRect(cx - 60, 330, 120, 120); } g.restore(); }
+  if (look.toon && look.skirt) { g.fillStyle = look.skirt; g.beginPath(); g.moveTo(0, H * 0.64); g.quadraticCurveTo(cx, H * 0.6, W, H * 0.64); g.lineTo(W, H); g.lineTo(0, H); g.fill(); g.strokeStyle = "rgba(255,255,255,0.18)"; g.lineWidth = 7; for (let x = 40; x < W; x += 46) { g.beginPath(); g.moveTo(x, H * 0.64); g.lineTo(x - 12 + (x - cx) * 0.08, H); g.stroke(); } g.strokeStyle = INKD; g.lineWidth = 9; g.beginPath(); g.moveTo(0, H * 0.64); g.quadraticCurveTo(cx, H * 0.6, W, H * 0.64); g.stroke(); }
   if (look.toon) { const hl = g.createLinearGradient(0, 0, W, 0); hl.addColorStop(0, "rgba(255,255,255,0.28)"); hl.addColorStop(0.35, "rgba(255,255,255,0)"); hl.addColorStop(0.7, "rgba(0,0,30,0)"); hl.addColorStop(1, "rgba(0,0,30,0.36)"); g.fillStyle = hl; g.fillRect(0, 0, W, H); const bt = g.createLinearGradient(0, H * 0.6, 0, H); bt.addColorStop(0, "rgba(0,0,0,0)"); bt.addColorStop(1, "rgba(0,0,20,0.3)"); g.fillStyle = bt; g.fillRect(0, 0, W, H); }
   // folds
   if (!look.toon) { g.strokeStyle = "rgba(42,26,30,0.28)"; g.lineWidth = 7;
@@ -611,3 +616,17 @@ const V: Record<string, Partial<Look>> = {
   noufu: { shirt: "#2a68b8", shirtShade: "#16427e", shirtHi: "#74a8f0", pattern: "check" },
 };
 for (const k of Object.keys(V)) Object.assign(LOOKS[k], V[k]);
+
+// girls: long hair / ponytail / twin tails, bows and skirts so they read as girls at a glance
+LOOKS.ayu = { ...LOOKS.haru, hair: "#5a3420", hairHi: "#a87850", shirt: "#e8e0d0", shirtShade: "#b8aa94", shirtHi: "#ffffff", pattern: undefined };
+LOOKS.nana = { ...LOOKS.haru, hair: "#2a2030", hairHi: "#6a5a80", shirt: "#7ab0e0", shirtShade: "#3a74b0", shirtHi: "#c0e0ff", pattern: "stripes" };
+const G: Record<string, Partial<Look>> = {
+  haru: { hairStyle: "long", bow: "#d8304a", skirt: "#232f62" },
+  yui: { hairStyle: "pony", bow: "#f2c030", skirt: "#6a2a3a" },
+  aoi: { hairStyle: "twin", bow: "#2fa89a", skirt: "#1f5a5a" },
+  mio: { hairStyle: "bob", bow: "#ffffff", skirt: "#7a3a2a" },
+  ayu: { hairStyle: "long", bow: "#6ac2f2", skirt: "#3a3a6a" },
+  nana: { hairStyle: "twin", bow: "#ffd23a", skirt: "#2a4a7a" },
+  obaa: {},
+};
+for (const k of Object.keys(G)) { Object.assign(LOOKS[k], G[k]); LOOKS[k].toon = true; LOOKS[k].skin = "#f6e8d0"; LOOKS[k].skinShade = "#e2c6a2"; LOOKS[k].nose = false; LOOKS[k].ears = false; LOOKS[k].lash = false; }

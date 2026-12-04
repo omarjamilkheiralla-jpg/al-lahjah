@@ -2,6 +2,7 @@ import * as THREE from "three";
 import React, { useMemo } from "react";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Cy, Sp, Glow, M, BM, Char as CharBase, memo, rnd, type V3 } from "../eiffel/kit";
+import { bake, texOf, type Kind, type Part } from "./models";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { facePerf, type FaceKey } from "../full/face";
 import { rbox } from "../price/garment";
@@ -22,7 +23,7 @@ const rbg = (w: number, h: number, d: number) => memo(`rbg${w},${h},${d}`, () =>
 const Bx: React.FC<{ g: V3; p: V3; m: THREE.Material; r?: V3; cast?: boolean; recv?: boolean }> = ({ g, p, m, r, cast = true, recv = true }) => <mesh geometry={rbg(...g)} material={m} position={p} rotation={r} castShadow={cast} receiveShadow={recv} />;
 /** characters are drawn bigger so they read clearly in every shot */
 const CH_SCALE = 1.4;
-const Char = (props: React.ComponentProps<typeof CharBase>) => <CharBase {...props} scale={(props.scale ?? 1) * CH_SCALE} />;
+const Char = (props: React.ComponentProps<typeof CharBase>) => <CharBase {...props} p={[props.p[0], props.p[1] + 0.1, props.p[2]]} scale={(props.scale ?? 1) * CH_SCALE} />;
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const mixC = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), clamp(k)).getHexString();
 /** season weights at time t: autumn until the closure notice, winter, then spring from the first of March */
@@ -82,6 +83,65 @@ const Forest: React.FC<{ s: Seas }> = ({ s }) => {
     <Inst geo={larchG()} mat={lm} list={L.larch.concat(L.near)} shade /><Inst geo={trunkG()} mat={tm} list={L.larch.concat(L.near)} />
     <Inst geo={birchG()} mat={bm} list={L.birch} /><Inst geo={birchT()} mat={wm} list={L.birch} />
     {snowLarch ? null : null}
+  </group>;
+};
+// ---------------------------------------------------------------- real tree / bush / grass / rock models (Quaternius, CC0)
+type TI = { x: number; z: number; s: number; v: number };
+const SPT: Record<string, { bark: string; leaf: string }> = { MapleTree: { bark: "MapleTree_Bark.jpg", leaf: "MapleTree_Leaves_BW.png" }, BirchTree: { bark: "BirchTree_Bark.jpg", leaf: "Leaves_BW.png" }, NormalTree: { bark: "MapleTree_Bark.jpg", leaf: "Leaves_BW.png" }, PineTree: { bark: "PineTree_Bark.jpg", leaf: "PineTree_Leaves.png" }, Bush: { bark: "Bush_Leaves.png", leaf: "Bush_Leaves.png" }, Flower: { bark: "Flowers.png", leaf: "Flowers.png" }, Grass: { bark: "Grass.png", leaf: "Grass.png" }, Rock: { bark: "Rocks.jpg", leaf: "Rocks.jpg" } };
+const matFor = (sp: string, kind: Kind, grp: string) => memo(`rm${sp}${kind}${grp}`, () => {
+  const t = SPT[sp] ?? SPT.MapleTree; const isLeaf = kind === "leaf" || kind === "flower" || kind === "grass";
+  const m = new THREE.MeshStandardMaterial({ map: texOf(kind === "bark" || kind === "rock" ? t.bark : t.leaf) ?? null, roughness: 0.9, side: isLeaf ? THREE.DoubleSide : THREE.FrontSide, alphaTest: isLeaf ? 0.5 : 0 });
+  return addSway(m, kind === "rock" ? 0 : sp === "Grass" ? 0.2 : sp === "PineTree" ? 0.012 : 0.02, true);
+});
+const PartInst: React.FC<{ part: Part; sp: string; grp: string; list: TI[]; leaf: string; bark: string; leafOn: boolean; shade: boolean; ground: boolean }> = ({ part, sp, grp, list, leaf, bark, leafOn, shade, ground }) => {
+  const ref = React.useRef<THREE.InstancedMesh>(null);
+  const mats = part.kinds.map((k) => matFor(sp, k, grp));
+  mats.forEach((m, i) => { const k = part.kinds[i]; if (k === "leaf" || k === "grass") { (m as THREE.MeshStandardMaterial).color.set(leaf); (m as THREE.MeshStandardMaterial).emissive.set(leaf); (m as THREE.MeshStandardMaterial).emissiveIntensity = 0.32; m.visible = leafOn; } else if (k === "flower") { (m as THREE.MeshStandardMaterial).color.set("#ffffff"); m.visible = leafOn; } else (m as THREE.MeshStandardMaterial).color.set(bark); });
+  React.useLayoutEffect(() => { const q = ref.current; if (!q) return; const o = new THREE.Object3D(); const c = new THREE.Color(); list.forEach((t, i) => { o.position.set(t.x, ground ? terrain(t.x, t.z) - 0.04 : 0, t.z); o.scale.setScalar(t.s); o.rotation.set(0, t.x * 7.7 + t.z * 3.1, 0); o.updateMatrix(); q.setMatrixAt(i, o.matrix); q.setColorAt(i, c.setScalar(t.v)); }); q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; q.computeBoundingSphere(); }, [list, ground]);
+  return <instancedMesh ref={ref} args={[part.geo, mats.length > 1 ? mats : mats[0], Math.max(1, list.length)]} castShadow={shade} receiveShadow={shade} frustumCulled={false} count={list.length} />;
+};
+const Species: React.FC<{ name: string; h: number; list: TI[]; grp: string; leaf?: string; bark?: string; leafOn?: boolean; shade?: boolean; ground?: boolean }> = ({ name, h, list, grp, leaf = "#ffffff", bark = "#ffffff", leafOn = true, shade = false, ground = true }) => {
+  if (!list.length) return null; const sp = name.split("_")[0];
+  return <>{bake(name, h).map((p, i) => <PartInst key={i} part={p} sp={sp} grp={grp} list={list} leaf={leaf} bark={bark} leafOn={leafOn} shade={shade} ground={ground} />)}</>;
+};
+const split3 = (l: TI[]) => [l.filter((_, i) => i % 3 === 0), l.filter((_, i) => i % 3 === 1), l.filter((_, i) => i % 3 === 2)];
+const RealForest: React.FC<{ s: Seas }> = ({ s }) => {
+  const L = useMemo(() => ({
+    pine: placeTrees(3, 300, [-110, 3], [-130, 130], noGo).concat(placeTrees(13, 80, [66, 130], [-130, 130], () => false)),
+    broad: placeTrees(5, 260, [-100, -3], [-130, 130], noGo).concat(placeTrees(15, 50, [64, 120], [-130, 130], () => false)),
+    birch: placeTrees(7, 110, [-40, -5], [-60, 90], (x, z) => noGo(x, z) || (z > -9)),
+    near: placeTrees(21, 12, [-12, -6], [-45, 45], (x) => Math.abs(x) < 16),
+  }), []);
+  const aut = (a: string, b: string) => mixC(mixC(a, b, s.win), "#8ed860", s.spr); const on = s.win < 0.6;
+  const pineC = mixC(mixC("#3e8a5a", "#d2e2ea", s.win * 0.8), "#4aa86a", s.spr);
+  return <group>
+    {split3(L.pine).map((l, i) => <Species key={`p${i}`} name={`PineTree_${i + 1}`} h={9.5} list={l} grp="forest" leaf={pineC} bark="#8a6a50" />)}
+    {split3(L.broad).map((l, i) => <Species key={`m${i}`} name={i === 2 ? "NormalTree_1" : `MapleTree_${i + 1}`} h={8} list={l} grp="forestB" leaf={i === 2 ? aut("#e8902a", "#ffffff") : aut("#f2a82a", "#ffffff")} bark="#9a7a60" leafOn={on} />)}
+    {[L.birch.filter((_, i) => i % 2 === 0), L.birch.filter((_, i) => i % 2 === 1)].map((l, i) => <Species key={`b${i}`} name={`BirchTree_${i + 1}`} h={7} list={l} grp="birch" leaf={aut("#f0d850", "#ffffff")} bark="#f0ece4" leafOn={on} />)}
+    <Species name="NormalTree_2" h={8.5} list={L.near} grp="near" leaf={aut("#e8902a", "#ffffff")} bark="#9a7a60" leafOn={on} shade />
+  </group>;
+};
+const SAKURA: [number, number][] = [[8.5, 8.5], [12.6, 6.5], [18, 9.8], [-4, 9.5], [-36, 10.2], [24, 9.8], [30, 17], [28, 30.5], [34, 30.6], [37.5, 30.4], [46.5, 30.5], [50, 30.4], [56, 30.6]];
+const Blossoms: React.FC<{ s: Seas }> = ({ s }) => {
+  const lists = useMemo(() => split3(SAKURA.map(([x, z], i) => ({ x, z, s: 0.95 + (i % 3) * 0.12, v: 0.92 + (i % 4) * 0.05 }))), []);
+  const col = mixC(mixC("#e8401e", "#ffffff", s.win), "#ffb4cc", s.spr);
+  return <>{lists.map((l, i) => <Species key={i} name={`MapleTree_${i + 1}`} h={7} list={l} grp="sak" leaf={col} bark="#7a5a46" leafOn={s.win < 0.6} shade />)}</>;
+};
+const SceneryProps: React.FC<{ s: Seas }> = ({ s }) => {
+  const L = useMemo(() => {
+    const r = rnd(77); const ok = (x: number, z: number) => !(Math.abs(z) < 2.5 || (z > 1.8 && z < 6.6 && x > -8 && x < 9) || (z > 10.4 && z < 16.2) || (Math.abs(x - CROSS_X) < 2.4 && z < 12) || (x > 8.5 && x < 12 && z < 12) || (z > -24 && z < -14));
+    const grass: TI[] = []; for (let g = 0; g < 900 && grass.length < 380; g++) { const x = mix(-55, 70, r()), z = mix(-12, 30, r()); if (ok(x, z)) grass.push({ x, z, s: 0.9 + r() * 0.8, v: 0.8 + r() * 0.35 }); }
+    const bush: TI[] = []; for (let i = 0; i < 16; i++) bush.push({ x: -6 + i * 1.0, z: 7.6, s: 1.0 + (i % 3) * 0.2, v: 0.9 + (i % 4) * 0.05 }); for (let g = 0; g < 200 && bush.length < 46; g++) { const x = mix(-55, 65, r()), z = mix(16, 34, r()); if (z > 16.4 && !(x > -18 && x < -6 && z < 24) && !(x > -44 && x < -36 && z < 24)) bush.push({ x, z, s: 0.9 + r() * 0.7, v: 0.85 + r() * 0.2 }); }
+    const flow: TI[] = []; for (let g = 0; g < 300 && flow.length < 70; g++) { const x = mix(-50, 65, r()), z = mix(-12, 30, r()); if (ok(x, z)) flow.push({ x, z, s: 0.9 + r() * 0.6, v: 0.9 + r() * 0.2 }); }
+    const rock: TI[] = []; for (let i = 0; i < 40; i++) rock.push({ x: mix(-70, 70, r()), z: -16.2 - r() * 7.5, s: 0.7 + r() * 1.4, v: 0.7 + r() * 0.3 });
+    return { grass, bush, flow, rock };
+  }, []);
+  const gc = mixC(mixC("#d8c860", "#e8f0f6", s.win), "#7ed860", s.spr); const bc = mixC(mixC("#b8c050", "#dfe9ee", s.win), "#6cc850", s.spr);
+  return <group>
+    {split3(L.grass).map((l, i) => i === 0 ? <Species key={i} name="Grass_Large" h={0.9} list={l} grp="grass" leaf={gc} leafOn={s.win < 0.85} /> : null)}
+    {split3(L.bush).map((l, i) => i === 0 ? <Species key={i} name="Bush_Flowers" h={1.1} list={l} grp="bushF" leaf={bc} leafOn shade /> : i === 1 ? <Species key={i} name="Bush_Large" h={1.4} list={l} grp="bushL" leaf={bc} leafOn shade /> : null)}
+    <Species name="Flower_3_Clump" h={0.6} list={L.flow.filter((_, i) => i % 2 === 0)} grp="fl3" leafOn={s.win < 0.6} /><Species name="Flower_4_Clump" h={0.6} list={L.flow.filter((_, i) => i % 2 === 1)} grp="fl4" leafOn={s.win < 0.6} />
+    {split3(L.rock).map((l, i) => <Species key={i} name={`Rock_${i + 1}`} h={1.0} list={l} grp="rock" leaf="#ffffff" bark={mixC("#b8b4ac", "#f0f4fa", s.win * 0.6)} shade />)}
   </group>;
 };
 // big soft mountains far away
@@ -212,7 +272,7 @@ const Train: React.FC<{ x: number; open: number; t: number; moving: boolean; lit
       {[-5.1, 5.1].map((dx) => <Bx key={dx} g={[1.5, 0.05, 0.4]} p={[dx, 0.97, sd * 1.5]} m={dark} cast={false} />)}
     </group>)}
     {/* seats (bench along each wall between the doors), backs under the windows */}
-    {[1, -1].map((sd) => [[-9.4, -6.2], [-3.9, 3.9], [6.3, 9.4]].map(([a, b], i) => <group key={`${sd}${i}`}><Bx g={[b - a, 0.2, 0.62]} p={[(a + b) / 2, 1.52, sd * 1.02]} m={seat} /><Bx g={[b - a, 0.62, 0.12]} p={[(a + b) / 2, 1.9, sd * 1.28]} m={seat} /></group>))}
+    {[1, -1].map((sd) => [[-9.4, -6.2], [-3.9, 3.9], [6.3, 9.4]].map(([a, b], i) => <group key={`${sd}${i}`}><Bx g={[b - a, 0.2, 0.62]} p={[(a + b) / 2, 1.52, sd * 1.02]} m={seat} /><Bx g={[b - a - 0.1, 0.44, 0.58]} p={[(a + b) / 2, 1.32, sd * 1.02]} m={M("#1f3a72", null, 0.9)} /><Bx g={[b - a, 0.62, 0.12]} p={[(a + b) / 2, 1.9, sd * 1.28]} m={seat} /></group>))}
     {/* rails and hanging straps */}
     {[-0.5, 0.5].map((z) => <Cy key={z} r={0.025} h={18} p={[0, 3.55, z]} m={M("#c8cad0", null, 0.3, undefined, 1, { metalness: 0.8 } as any)} rot={[0, 0, Math.PI / 2]} s={6} cast={false} />)}
     {Array.from({ length: 16 }, (_, i) => [-0.5, 0.5].map((z) => <group key={`${i}${z}`} position={[-8.4 + i * 1.12, 3.55, z]} rotation={[moving ? Math.sin(t * 3.1 + i) * 0.08 : 0, 0, moving ? Math.sin(t * 2.3 + i * 1.7) * 0.06 : 0]}><mesh position={[0, -0.3, 0]}><boxGeometry args={[0.02, 0.5, 0.04]} /><meshStandardMaterial color="#d8d8dc" roughness={0.5} /></mesh><mesh position={[0, -0.6, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.1, 0.02, 6, 14]} /><meshStandardMaterial color="#e8e8ee" roughness={0.4} /></mesh></group>))}
@@ -263,8 +323,8 @@ const House: React.FC<HouseP> = ({ p, w = 7, d = 6, h = 3.4, wall, roofC, s, ry 
   const wm = M(wall, tj("siding", w / 2.5, h / 2.5), 0.85); const rm = M(roofC, tj("roofM", w / 1.5, 2), 0.55); const rise = d * 0.34; const slope = Math.atan2(rise, d / 2); const rl = Math.hypot(d / 2, rise) + 0.5;
   return <group position={p} rotation={[0, ry, 0]}>
     <Bx g={[w, h, d]} p={[0, h / 2, 0]} m={wm} />
-    {[-1, 1].map((sd) => <group key={sd}><mesh material={rm} position={[0, h + rise / 2 + 0.05, sd * d / 4 + sd * 0.2]} rotation={[-sd * slope, 0, 0]} castShadow receiveShadow><boxGeometry args={[w + 0.9, 0.14, rl]} /></mesh>
-      {s.win > 0.02 ? <mesh position={[0, h + rise / 2 + 0.22 * s.win + 0.06, sd * d / 4 + sd * 0.2]} rotation={[-sd * slope, 0, 0]} scale={[1, s.win, 1]}><boxGeometry args={[w + 0.9, 0.2, rl + 0.05]} /><meshStandardMaterial color="#f4f8ff" roughness={0.95} /></mesh> : null}</group>)}
+    {[-1, 1].map((sd) => <group key={sd}><mesh material={rm} position={[0, h + rise / 2 + 0.05, sd * d / 4 + sd * 0.2]} rotation={[sd * slope, 0, 0]} castShadow receiveShadow><boxGeometry args={[w + 0.9, 0.14, rl]} /></mesh>
+      {s.win > 0.02 ? <mesh position={[0, h + rise / 2 + 0.22 * s.win + 0.06, sd * d / 4 + sd * 0.2]} rotation={[sd * slope, 0, 0]} scale={[1, s.win, 1]}><boxGeometry args={[w + 0.9, 0.2, rl + 0.05]} /><meshStandardMaterial color="#f4f8ff" roughness={0.95} /></mesh> : null}</group>)}
     {[-1, 1].map((sd) => <mesh key={sd} geometry={gableGeo(d, rise)} material={wm} position={[sd * (w / 2 + 0.02), h, 0]} rotation={[0, Math.PI / 2, 0]} />)}
     <Bx g={[w + 0.9, 0.12, 0.16]} p={[0, h + rise + 0.08, 0]} m={M("#3a2a28", null, 0.8)} />
     {[-1, 1].map((k) => <group key={k} position={[k * w * 0.27, 1.95, -d / 2 - 0.02]}><Bx g={[1.7, 1.3, 0.1]} p={[0, 0, 0]} m={M("#f4f0e4", null, 0.6)} /><mesh position={[0, 0, -0.06]} rotation={[0, Math.PI, 0]}><planeGeometry args={[1.5, 1.1]} /><meshStandardMaterial color="#bcd8ea" roughness={0.15} metalness={0.3} emissive="#ffe0a8" emissiveIntensity={0.3} /></mesh><Bx g={[0.05, 1.1, 0.06]} p={[0, 0, -0.08]} m={M("#f4f0e4", null, 0.6)} cast={false} /><Bx g={[1.5, 0.05, 0.06]} p={[0, 0.1, -0.08]} m={M("#f4f0e4", null, 0.6)} cast={false} />{[-1, 1].map((c) => <mesh key={c} position={[c * 0.6, 0.1, -0.1]} rotation={[0, Math.PI, 0]}><planeGeometry args={[0.38, 1.0]} /><meshStandardMaterial color={c > 0 ? "#e8b8a8" : "#e8c8a0"} roughness={1} side={THREE.DoubleSide} /></mesh>)}<Bx g={[1.9, 0.08, 0.34]} p={[0, -0.7, -0.14]} m={M("#6a4a30", null, 0.8)} /><mesh position={[0.5, -0.5, -0.2]}><cylinderGeometry args={[0.1, 0.07, 0.18, 8]} /><meshStandardMaterial color="#b86a4a" roughness={0.9} /></mesh><Sp r={0.11} p={[0.5, -0.36, -0.2]} m={M("#4a8a3a", null, 0.9)} /></group>)}
@@ -386,8 +446,8 @@ const Bedroom: React.FC<{ t: number; s: Seas }> = ({ t, s }) => {
     <mesh geometry={rbox(0.7, 0.9, 0.2, 0.08)} position={[2.6, 2.3, 2.85]}><meshStandardMaterial color="#1c2a52" roughness={0.9} /></mesh><Bx g={[0.8, 0.04, 0.04]} p={[2.6, 2.78, 2.85]} m={M("#8a6a4a", null, 0.8)} />
     <Cy r={0.012} h={0.7} p={[-0.2, 3.3, 0.4]} m={M("#3a2a20", null, 0.6)} s={4} cast={false} /><Cy r={0.3} rb={0.24} h={0.5} p={[-0.2, 2.82, 0.4]} m={M("#fff4d8", null, 0.7, "#ffe4a8", 0.9)} s={14} cast={false} /><Cy r={0.32} h={0.04} p={[-0.2, 3.09, 0.4]} m={M("#6a4a30", null, 0.7)} s={14} cast={false} /><pointLight position={[0, 2.6, 0.4]} color="#ffe2b8" intensity={22} distance={9} decay={1.4} />
     {/* outer shell of the house: gabled roof so it reads as a home from the street */}
-    {[-1, 1].map((sd) => <mesh key={sd} material={M("#2f5a8a", tj("roofM", 5, 3), 0.55)} position={[0, 4.55, sd * 1.75]} rotation={[-sd * 0.5, 0, 0]} castShadow><boxGeometry args={[8.2, 0.14, 4.0]} /></mesh>)}
-    {s.win > 0.02 ? [-1, 1].map((sd) => <mesh key={`sn${sd}`} position={[0, 4.74 * 1, sd * 1.75]} rotation={[-sd * 0.5, 0, 0]} scale={[1, s.win, 1]}><boxGeometry args={[8.2, 0.2, 4.0]} /><meshStandardMaterial color="#f4f8ff" roughness={0.95} /></mesh>) : null}
+    {[-1, 1].map((sd) => <mesh key={sd} material={M("#2f5a8a", tj("roofM", 5, 3), 0.55)} position={[0, 4.55, sd * 1.75]} rotation={[sd * 0.5, 0, 0]} castShadow><boxGeometry args={[8.2, 0.14, 4.0]} /></mesh>)}
+    {s.win > 0.02 ? [-1, 1].map((sd) => <mesh key={`sn${sd}`} position={[0, 4.74 * 1, sd * 1.75]} rotation={[sd * 0.5, 0, 0]} scale={[1, s.win, 1]}><boxGeometry args={[8.2, 0.2, 4.0]} /><meshStandardMaterial color="#f4f8ff" roughness={0.95} /></mesh>) : null}
     <mesh geometry={gableGeo(6.4, 2.0)} material={cl} position={[3.56, 3.7, 0]} rotation={[0, Math.PI / 2, 0]} /><mesh geometry={gableGeo(6.4, 2.0)} material={cl} position={[-3.56, 3.7, 0]} rotation={[0, Math.PI / 2, 0]} />
   </group>;
 };
@@ -447,7 +507,7 @@ const stageAt = (list: Stage[], t: number, tr: (id: TrainId) => number): { p: V3
 const A_ = ss(4) + 1.3, B_ = T_SPR + 0.3;
 const CONDA: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: A_ - 2.4, t1: A_ - 0.9, a: [17, 0.5, 2.7], b: [7.7, 0.5, 2.7] }, { t0: A_ + 3.4, t1: A_ + 5.0, a: [7.7, 0.5, 2.7], b: [17, 0.5, 2.7] }, { t0: A_ + 5.1, a: [0, 0, 0], hide: true }];
 const CONDB: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: B_ - 2.2, t1: B_ - 0.7, a: [17, 0.5, 2.7], b: [7.7, 0.5, 2.7] }, { t0: B_ + 3.0, t1: B_ + 4.6, a: [7.7, 0.5, 2.7], b: [17, 0.5, 2.7] }, { t0: B_ + 4.7, a: [0, 0, 0], hide: true }];
-const MASTER: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: T_WIN - 2.0, t1: T_WIN + 0.2, a: [-8, 0.5, 3.9], b: [0.2, 0.5, 3.9] }, { t0: T_WIN + 0.2, a: [0.2, 0.5, 3.9], pose: "point" }, { t0: se(5), a: [0, 0, 0], hide: true }, { t0: ss(7) - 3.4, t1: ss(7) - 0.5, a: [-10, 0.5, 3.5], b: [-0.6, 0.5, 3.5] }, { t0: ss(7) - 0.5, a: [-0.6, 0.5, 3.5], pose: "point" }, { t0: ss(7) + 3.6, a: [0, 0, 0], hide: true }];
+const MASTER: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: T_WIN - 2.0, t1: T_WIN + 0.2, a: [-8, 0.5, 2.5], b: [0.2, 0.5, 3.9] }, { t0: T_WIN + 0.2, a: [0.2, 0.5, 3.9], pose: "point" }, { t0: se(5), a: [0, 0, 0], hide: true }, { t0: ss(7) - 3.4, t1: ss(7) - 0.9, a: [-10, 0.5, 2.5], b: [-0.9, 0.5, 2.5] }, { t0: ss(7) - 0.9, t1: ss(7) - 0.4, a: [-0.9, 0.5, 2.5], b: [-0.6, 0.5, 3.5] }, { t0: ss(7) - 0.5, a: [-0.6, 0.5, 3.5], pose: "point" }, { t0: ss(7) + 3.6, a: [0, 0, 0], hide: true }];
 const MIO: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: ss(8) - 3.2, t1: ss(8) - 0.9, a: [12, 0.5, 3.4], b: [2.9, 0.62, 4.85] }, { t0: ss(8) - 0.9, a: [2.9, 0.62, 4.85], pose: "hold", sit: 0.72 }, { t0: ss(8) + 3.4, a: [0, 0, 0], hide: true }];
 const HARU: Stage[] = [
   { t0: 0, a: [-1.2, 0.5, 3.1] },
@@ -455,8 +515,8 @@ const HARU: Stage[] = [
   { t0: 16.9, a: [5.4, 0.5, 3.0] },
   { t0: A_ + 0.5, t1: A_ + 0.95, a: [5.4, 0.5, 3.0], b: [5.6, 0.5, 2.1] },
   { t0: A_ + 0.95, t1: A_ + 1.35, a: [5.6, 0.5, 2.1], b: [5.2, 1.1, 0.9] },
-  { t0: A_ + 1.35, a: [BED.x + 0.0, 0.92, BED.z - 0.35], pose: "sleep", sit: 0.78 },
-  { t0: ss(4) + 4.15, a: [BED.x + 0.0, 0.92, BED.z - 0.35], pose: "cheer", sit: 0.78 },
+  { t0: A_ + 1.35, a: [BED.x - 1.9, 0.6, BED.z + 0.1], pose: "sleep" },
+  { t0: ss(4) + 4.15, a: [BED.x - 1.9, 0.6, BED.z + 0.1], pose: "cheer" },
   { t0: T_WIN + 0.15, a: [1.3, 0.5, 3.9], pose: "idle" },
   { t0: ss(5) + 2.6, t1: ss(5) + 3.9, a: [1.3, 0.5, 3.9], b: [5.3, 0.5, 3.0] },
   { t0: ss(5) + 3.9, a: [5.3, 0.5, 3.0] },
@@ -470,9 +530,9 @@ const HARU: Stage[] = [
 ];
 const harFaces = (): FaceKey[] => [{ t: 0, e: "neutral" }, { t: ss(0) + 1.0, e: "deadpan" }, { t: ss(2) + 0.2, e: "hopeful" }, { t: 15.5, e: "neutral" }, { t: A_ - 0.6, e: "sleepy" }, { t: A_ + 0.9, e: "smile" }, { t: A_ + 1.6, e: "sleepy" }, { t: ss(4) + 4.3, e: "shock" }, { t: T_WIN + 0.3, e: "worried" }, { t: ss(5) + 2.0, e: "sad" }, { t: ss(5) + 3.4, e: "sad" }, { t: T_SPR + 0.2, e: "determined" }, { t: B_ + 0.8, e: "smile" }, { t: B_ + 1.8, e: "happy" }, { t: ss(6) + 2.4, e: "laugh" }, { t: ss(6) + 3.6, e: "smile" }, { t: ss(6) + 5.0, e: "sad" }, { t: SENT[9].start - 0.4, e: "sleepy" }, { t: SENT[9].start + 3.4, e: "smile" }];
 const crowdFaces = (i: number, pool: string[]): FaceKey[] => Array.from({ length: 40 }, (_, k) => ({ t: k * (1.7 + (i % 3) * 0.3) + i * 0.41, e: pool[(k + i * 3) % pool.length] }));
-const STU: [string, number, number][] = [["yui", -3.0, 1], ["aoi", -1.2, 1], ["mio", 0.6, 1], ["kaito", 2.4, 1], ["riku", -2.6, -1], ["sora", -0.6, -1], ["ren", 1.4, -1], ["tomo", 3.2, -1]];
+const STU: [string, number, number][] = [["yui", -3.0, 1], ["kaito", -1.2, 1], ["aoi", 0.6, 1], ["riku", 2.4, 1], ["ayu", -2.6, -1], ["sora", -0.6, -1], ["nana", 1.4, -1], ["ren", 3.2, -1]];
 const Students: React.FC<{ id: TrainId; x: number; t: number; cam: V3; cheer?: boolean }> = ({ id, x, t, cam, cheer }) => x < -300 ? null : <>
-  {STU.map(([look, lx, sd], i) => <Char key={look} look={look} t={t} p={[x + lx * 1.05, 1.27, sd * 1.0]} cam={cam} scale={0.94} sit={0.8} pose={cheer && i % 2 ? "cheer" : "idle"} tint="#fff0e0" seed={40 + i + (id === "B" ? 9 : 0)} face={facePerf(crowdFaces(i + (id === "B" ? 3 : 0), cheer ? ["laugh", "grin", "happy"] : ["happy", "smile", "laugh", "neutral", "grin"]), t, 40 + i)} />)}
+  {STU.map(([look, lx, sd], i) => <Char key={look} look={look} t={t} p={[x + lx * 1.05, 1.27, sd * 1.0]} cam={cam} scale={0.94} sit={0.8} pose={cheer && i % 2 ? "cheer" : "idle"} yawOverride={sd > 0 ? Math.PI : 0} tint="#fff0e0" seed={40 + i + (id === "B" ? 9 : 0)} face={facePerf(crowdFaces(i + (id === "B" ? 3 : 0), cheer ? ["laugh", "grin", "happy"] : ["happy", "smile", "laugh", "neutral", "grin"]), t, 40 + i)} />)}
 </>;
 
 const TBoards: React.FC = () => <group>{[[-6.4, "timeline"], [-0.9, "timeline2"], [3.7, "timeline3"]].map(([x, n]) => <group key={n as string} position={[x as number, 0.5, 2.9]}><Cy r={0.04} h={2.0} p={[-0.95, 1.0, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><Cy r={0.04} h={2.0} p={[0.95, 1.0, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><mesh position={[0, 1.7, 0]} castShadow><boxGeometry args={[2.1, 1.06, 0.08]} /><meshStandardMaterial map={tj(n as string)} emissive="#fff" emissiveMap={tj(n as string)} emissiveIntensity={0.35} /></mesh></group>)}</group>;
@@ -491,7 +551,7 @@ export const StationWorld: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => {
       <Sky2 s={s} cam={cam} warm={warm} />
       <Lights s={s} t={t} />
       {warm > 0.02 ? <><directionalLight color="#ff9a5a" intensity={2.4 * warm} position={[-50, 7, 8]} /><hemisphereLight args={["#ffb48a", "#6a4a40", 0.5 * warm]} /></> : null}
-      <Ground s={s} /><Mountains s={s} /><River t={t} s={s} /><Forest s={s} />
+      <Ground s={s} /><Mountains s={s} /><River t={t} s={s} /><RealForest s={s} /><Blossoms s={s} /><SceneryProps s={s} />
       <Track s={s} /><Platform s={s} t={t} /><Hut s={s} t={t} /><Poles /><Road s={s} /><GuidePoles />
       <Crossing act={crossingAct(t)} t={t} /><Shafts s={s} />
       {/* trains */}
@@ -502,8 +562,6 @@ export const StationWorld: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => {
       {[[-66, 24, "#efe6d0", "#8a3a32"], [-54, 33, "#cfe0e8", "#2f5a8a"], [-26, 29, "#f0d8d0", "#3a6a4a"], [-2, 27, "#e8e0c8", "#7a2a2a"], [8, 35, "#d8e4d0", "#2f5a8a"], [14, 22, "#f2e8d8", "#4a4a52"], [-76, 38, "#e8d8c0", "#8a3a32"], [-16, 41, "#dfe8ee", "#6a2a2a"], [22, 45, "#efe6d0", "#2f5a8a"], [-45, 44, "#f0e4d4", "#3a6a4a"]].map(([x, z, w, r], i) => <House key={i} p={[x as number, 0, z as number]} wall={w as string} roofC={r as string} s={s} ry={Math.sin(i * 2.1) * 0.12} w={6 + (i % 3)} d={5.4 + (i % 2)} />)}
       <Farm p={[-80, 0, 55]} s={s} /><Farm p={[78, 0, 50]} s={s} />
       {[[-40, 52], [-34, 55], [-30, 49], [32, 55], [40, 58], [-8, 50], [50, 52]].map(([x, z], i) => <Hay key={i} p={[x, 0, z]} />)}
-      {[[8.5, 8.5], [12.6, 6.5], [18, 9.8], [-4, 9.5], [-36, 10.2], [24, 9.8], [30, 17]].map(([x, z], i) => <Sakura key={i} p={[x, 0, z]} s={s} sc={1.0 + (i % 3) * 0.15} k={i} />)}
-      {[[28, 30.5], [34, 30.6], [37.5, 30.4], [46.5, 30.5], [50, 30.4], [56, 30.6]].map(([x, z], i) => <Sakura key={`sc${i}`} p={[x, 0, z]} s={s} sc={1.2} k={20 + i} />)}
       {/* kei truck + signs */}
       <group position={[-4.5, 0, 11.6]}><Bx g={[3.6, 0.9, 1.5]} p={[0, 0.8, 0]} m={M("#f2f2f0", null, 0.4)} /><Bx g={[1.3, 1.1, 1.45]} p={[0.9, 1.7, 0]} m={M("#f2f2f0", null, 0.4)} /><Bx g={[1.0, 0.5, 0.05]} p={[1.0, 1.9, 0.74]} m={M("#9ac0d8", null, 0.1)} /><Bx g={[2.0, 0.5, 1.4]} p={[-0.9, 1.4, 0]} m={M("#c8c8c4", null, 0.6)} />{[[-1.1, 0.7], [1.1, 0.7], [-1.1, -0.7], [1.1, -0.7]].map(([x, z], i) => <mesh key={i} position={[x, 0.3, z]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.3, 0.3, 0.2, 10]} /><meshStandardMaterial color="#222" roughness={0.8} /></mesh>)}</group>
       <group position={[-58, 0, 11.3]}><Cy r={0.05} h={2.4} p={[0, 1.2, 0]} m={M("#6a6a72", null, 0.5)} s={5} /><mesh position={[0, 2.3, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[0.9, 0.9, 0.04]} /><meshStandardMaterial color="#f2c820" roughness={0.5} /></mesh></group>
@@ -520,7 +578,7 @@ export const StationWorld: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => {
       {<><Char look="obaa" t={t} p={[-12.0, 0.45, 21.5]} cam={cam} scale={0.95} tint="#fff0e0" seed={12} face={facePerf([{ t: 0, e: "smile" }, { t: ss(7) + 5.8, e: "think" }], t, 12)} /><Char look="kid" t={t} p={[-10.6, 0.12, 19.0]} cam={cam} scale={0.8} tint="#fff0e0" seed={13} face={facePerf([{ t: 0, e: "grin" }], t, 13)} /></>}
       {(() => { const w = stageAt(MIO, t, tr); return !w.hide ? <Char look="mio" t={t} p={w.p} cam={cam} scale={0.96} sit={w.sit} pose={w.mv ? "walk" : w.pose as any} tint="#fff0e0" seed={14} face={facePerf([{ t: 0, e: "shock" }, { t: ss(8) + 1.4, e: "happy" }], t, 14)} handR={<mesh position={[0.05, -0.04, 0.18]} rotation={[-0.5, 0, 0]}><planeGeometry args={[0.2, 0.36]} /><meshStandardMaterial map={tj("phone")} emissive="#fff" emissiveMap={tj("phone")} emissiveIntensity={0.7} side={THREE.DoubleSide} /></mesh>} /> : null; })()}
       {/* school crowd at graduation */}
-      {t > ss(6) + 2.4 && t < se(6) ? ["yui", "aoi", "mio", "kaito", "riku", "sora", "ren", "tomo", "yui", "aoi", "kaito", "riku", "mio", "sora"].map((look, i) => <Char key={i} look={look} t={t} p={[33 + (i % 7) * 2.4 + (i > 6 ? 1.2 : 0), 0, 23.5 + Math.floor(i / 7) * 2.2 + Math.sin(i * 3) * 0.4]} cam={cam} scale={0.97} tint="#fff0e0" seed={60 + i} pose={i % 3 === 0 ? "cheer" : "idle"} face={facePerf(crowdFaces(i, ["happy", "laugh", "grin", "smile"]), t, 60 + i)} />) : null}
+      {t > ss(6) + 2.4 && t < se(6) ? ["yui", "kaito", "aoi", "riku", "ayu", "sora", "nana", "ren", "mio", "tomo", "yui", "riku", "ayu", "sora"].map((look, i) => <Char key={i} look={look} t={t} p={[33 + (i % 7) * 2.4 + (i > 6 ? 1.2 : 0), 0, 23.5 + Math.floor(i / 7) * 2.2 + Math.sin(i * 3) * 0.4]} cam={cam} scale={0.97} tint="#fff0e0" seed={60 + i} pose={i % 3 === 0 ? "cheer" : "idle"} face={facePerf(crowdFaces(i, ["happy", "laugh", "grin", "smile"]), t, 60 + i)} />) : null}
       {t > ss(6) + 2.4 && t < se(6) ? <Char look="noufu" t={t} p={[28, 0, 24]} cam={cam} scale={1} tint="#fff0e0" seed={70} face={facePerf([{ t: 0, e: "smile" }], t, 70)} /> : null}
       {/* extra life: a farmer in the field, a woman waiting with a bike near the shop */}
       <Char look="noufu" t={t} p={[34 + Math.sin(t * 0.2) * 0.6, 0, 47]} cam={cam} scale={1} tint="#fff0e0" seed={71} pose="idle" face={facePerf([{ t: 0, e: "neutral" }], t, 71)} />

@@ -6,7 +6,7 @@ import { PRESETS } from "../full/face";
 import { loadJapanFonts } from "./fonts";
 
 /** Character approval sheet: the Japanese cast in the reference style. Render: npx remotion still src/index.ts ToonPreview out/toon_preview.png */
-const CAST: [string, string][] = [["haru", "smug"], ["aoi", "happy"], ["mio", "grin"], ["kaito", "think"], ["riku", "deadpan"], ["sora", "laugh"], ["kid", "shock"], ["obaa", "relieved"], ["master", "annoyed"], ["conductor", "smug"], ["salary", "worried"], ["noufu", "happy"]];
+const CAST: [string, string][] = [["haru", "smug"], ["yui", "happy"], ["aoi", "grin"], ["mio", "think"], ["ayu", "relieved"], ["nana", "laugh"], ["kaito", "deadpan"], ["riku", "shock"], ["sora", "happy"], ["obaa", "relieved"], ["master", "annoyed"], ["conductor", "smug"]];
 export const ToonPreview: React.FC = () => {
   const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
   React.useEffect(() => { const h = delayRender("fonts"); loadJapanFonts().then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);

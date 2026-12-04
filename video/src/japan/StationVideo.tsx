@@ -6,6 +6,7 @@ import { useThree } from "@react-three/fiber";
 import { PostFX } from "../hotel/PostFX";
 import { ShotAge } from "../eiffel/kit";
 import { loadJapanFonts } from "./fonts";
+import { loadModels } from "./models";
 import { SENT, TOTAL, ss, se, clamp, sm } from "./timeline";
 import { StationWorld, season, trainX, BED, T_WIN, T_SPR } from "./world";
 import timing from "./timing.json";
@@ -25,13 +26,13 @@ const SHOTS: Shot[] = [
   { id: "estab", at: 0, cam: (t, u) => ({ p: lv([-58, 26, 60], [-24, 14, 32], ez(u)), l: lv([-5, 3, 0], [0, 1.5, 2], ez(u)), fov: mix(44, 48, u) }) },
   { id: "lowHaru", at: 2.4, cam: (t, u) => ({ p: lv([-9.5, 1.3, 0.2], [-6.8, 1.5, 0.9], ez(u)), l: [-1.2, 1.9, 3.1], fov: mix(40, 34, u) }) },
   { id: "sign", at: ss(1), cam: (t, u) => ({ p: lv([-3.0, 2.9, 1.5], [-1.0, 2.3, -7.0], ez(u)), l: lv([-3.4, 2.75, 3.3], [-3.4, 2.4, 3.3], ez(u)), fov: mix(40, 52, u) }) },
-  { id: "bird", at: ss(1) + 2.3, cam: (t, u) => ({ p: lv([-9, 21, 10], [-1.6, 18.5, 8], ez(u)), l: [-1.2, 0.5, 3.2], fov: mix(52, 44, u), roll: 0.04 * (1 - u) }) },
+  { id: "bird", at: ss(1) + 2.3, cam: (t, u) => ({ p: lv([-8, 9.5, 11], [-1.5, 8.2, 9.5], ez(u)), l: [-1.2, 1.6, 3.2], fov: mix(50, 44, u), roll: 0.03 * (1 - u) }) },
   { id: "behind", at: ss(2), cam: (t, u) => ({ p: lv([5.4, 1.5, 4.2], [3.6, 1.55, 3.9], ez(u)), l: lv([-30, 1.2, 0.4], [-34, 1.3, 0.5], ez(u)), fov: mix(48, 42, u) }) },
   { id: "trackLvl", at: ss(2) + 1.9, cam: (t, u) => ({ p: lv([-14, 0.65, 0.0], [-16.5, 0.7, 0.0], ez(u)), l: lv([-60, 1.8, 0], [-70, 2.0, 0], u), fov: mix(30, 24, u) }) },
   { id: "aisle", at: ss(3), cam: (t, u) => { const x = xA(t); return { p: [x - 4.6 + u * 4.6, 2.6, 0.0], l: [x + 7, 2.3, 0.2], fov: mix(72, 64, u) }; } },
   { id: "side", at: ss(3) + 2.1, cam: (t, u) => { const x = xA(t); return { p: [x + 5 - u * 2, 1.9, -9.0], l: [x - 1.0, 2.2, 0], fov: 42 }; } },
   { id: "board", at: ss(4), cam: (t, u) => ({ p: lv([-3.8, 1.55, 3.7], [-0.6, 1.75, 3.2], ez(u)), l: lv([5.0, 1.3, 2.6], [5.4, 1.5, 2.2], ez(u)), fov: mix(46, 40, u) }) },
-  { id: "bed", at: ss(4) + 2.2, cam: (t, u) => { const k = ez(u); const p = k < 0.55 ? lv([-39.8, 1.9, 8.5], [-40, 2.0, 15.2], ez(k / 0.55)) : lv([-40, 2.0, 15.2], [-40.6, 2.5, 15.4], ez((k - 0.55) / 0.45)); return { p, l: lv([-40, 2.0, 19], [-40, 1.8, 18.7], ez(u)), fov: mix(58, 46, u), roll: 0.03 * (1 - u) }; } },
+  { id: "bed", at: ss(4) + 2.2, cam: (t, u) => { const k = ez(u); const p = k < 0.55 ? lv([-39.8, 1.9, 8.5], [-40, 2.0, 15.2], ez(k / 0.55)) : lv([-40, 2.0, 15.2], [-40.6, 2.5, 15.4], ez((k - 0.55) / 0.45)); return { p, l: lv([-40, 2.0, 19], [-41.6, 2.1, 19.2], ez(u)), fov: mix(58, 50, u), roll: 0.03 * (1 - u) }; } },
   { id: "notice", at: ss(5), cam: (t, u) => ({ p: lv([4.6, 1.9, 3.4], [3.6, 2.0, 4.3], ez(u)), l: [2.2, 2.1, 6.0], fov: mix(40, 27, u) }) },
   { id: "haruSad", at: ss(5) + 1.5, cam: (t, u) => ({ p: lv([2.4, 1.9, -1.8], [1.9, 1.9, -0.9], ez(u)), l: [1.3, 2.3, 3.9], fov: mix(36, 30, u) }) },
   { id: "winter", at: ss(5) + 2.9, cam: (t, u) => ({ p: lv([-38, 26, -36], [-26, 24, -32], ez(u)), l: lv([-6, 1, 3], [4, 1, 3], ez(u)), fov: mix(36, 32, u) }) },
@@ -85,7 +86,7 @@ const gradeOf = (t: number) => { const s = season(t); const a = `rgba(255,190,11
 export const StationVideo: React.FC = () => {
   const f = useCurrentFrame(); const { width, height } = useVideoConfig(); const t = f / FPS;
   const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
-  React.useEffect(() => { const h = delayRender("fonts"); loadJapanFonts().then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
+  React.useEffect(() => { const h = delayRender("fonts"); Promise.all([loadJapanFonts(), loadModels()]).then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
   if (!ok) return <AbsoluteFill style={{ background: "#0c0a08" }} />;
   const si = idx(t); const sAge = t - SHOTS[si].at; const { c: cam, b } = camAt(t);
   let wob = 0; for (const e of EVENTS) { const tau = t - e.t; if (tau > 0 && tau < 1.6) wob += e.a * Math.exp(-3.2 * tau) * Math.sin(17 * tau); }
@@ -127,7 +128,7 @@ export const StationVideo: React.FC = () => {
 export const StationThumb: React.FC = () => {
   const { width, height } = useVideoConfig();
   const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
-  React.useEffect(() => { const h = delayRender("fonts"); loadJapanFonts().then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
+  React.useEffect(() => { const h = delayRender("fonts"); Promise.all([loadJapanFonts(), loadModels()]).then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
   if (!ok) return <AbsoluteFill style={{ background: "#0c0a08" }} />;
   const t = 11.3; const p: V3 = [3.4, 1.15, -3.2]; const l: V3 = [-2.4, 2.0, 3.2]; 
   const _unused: React.CSSProperties = { position: "absolute", left: 40, right: 40, bottom: 330, textAlign: "center", fontFamily: "'Lilita One', sans-serif", fontSize: 104, lineHeight: 1.05, color: "#fff", textTransform: "uppercase", letterSpacing: 1, WebkitTextStroke: "12px #1a1014", paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(0,0,0,.4), 0 0 22px rgba(0,0,0,.45)" };
