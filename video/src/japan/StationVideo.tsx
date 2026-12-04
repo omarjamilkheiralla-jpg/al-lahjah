@@ -45,7 +45,7 @@ const SHOTS: Shot[] = [
   { id: "timeline", at: ss(8) + 2.8, cam: (t, u) => ({ p: [-1.4, 1.9, -7.0], l: [-6.4 + 5.5 * sm(clamp((u - 0.18) / 0.26)) + 4.6 * sm(clamp((u - 0.6) / 0.26)), 2.1, 2.9], fov: 36 }) },
   { id: "calendar", at: ss(8) + 5.6, cam: (t, u) => ({ p: lv([3.5, 1.9, 3.5], [3.2, 2.0, 4.7], ez(u)), l: [3.2, 2.0, 6.0], fov: mix(36, 26, u) }) },
   { id: "aerial", at: ss(8) + 8.5, cam: (t, u) => ({ p: lv([-42, 9, -12], [12, 15, -14], ez(u)), l: lv([-12, 2, 3], [3, 1.5, 3], ez(u)), fov: 46, roll: 0.03 * Math.sin(u * 3) }) },
-  { id: "sleep", at: ss(9), cam: (t, u) => { const x = xC(t); return { p: [x - 7.2, 2.6, -1.0], l: [x - 2.4, 2.45, 1.0], fov: mix(46, 42, u) }; } },
+  { id: "sleep", at: ss(9), cam: (t, u) => { const x = xC(t); return { p: [x - 7.4, 2.6, -0.9], l: [x - 3.0, 2.45, 0.95], fov: mix(46, 42, u) }; } },
   { id: "outro", at: ss(9) + 2.6, cam: (t, u) => { const x = xC(t); return { p: [x + 9 - u * 2, 1.8, -9.5], l: [x, 2.5, 0], fov: 40 }; } },
   { id: "end", at: se(9) - 0.2, cam: (t, u) => ({ p: lv([7.8, 1.6, 2.9], [6.0, 1.6, 2.9], ez(u)), l: lv([-6, 1.7, 2.0], [-4, 1.8, 2.5], ez(u)), fov: mix(40, 34, u) }) },
 ];

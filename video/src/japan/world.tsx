@@ -249,6 +249,7 @@ export const trainX = (id: TrainId, t: number): number => {
 };
 export const trainOpen = (id: TrainId, t: number) => { const x = trainX(id, t); const tx2 = trainX(id, t + 0.3); const tx0 = trainX(id, t - 0.3); const still = Math.abs(tx2 - tx0) < 0.06 && Math.abs(x - 0.5) < 0.2; return still ? 1 : 0; };
 const WL = 2.05;
+const ROWS = [-8.0, -6.6, -3.0, -1.4, 0.2, 1.8, 3.4];
 const PIL = [-9.6, -8.3, -6.9, -5.8, -4.4, -3.2, -1.9, -0.6, 0.7, 2.0, 3.3, 4.4, 5.8, 7.0, 8.3, 9.6];
 const Train: React.FC<{ x: number; open: number; t: number; moving: boolean; lit?: boolean }> = ({ x, open, t, moving, lit = true }) => {
   if (x < -300) return null;
@@ -271,8 +272,11 @@ const Train: React.FC<{ x: number; open: number; t: number; moving: boolean; lit
       {[[-5.1], [5.1]].map(([dx]) => <group key={dx}>{[-1, 1].map((h) => <Bx key={h} g={[0.64, 2.0, 0.07]} p={[dx + h * (0.33 + open * 0.62), 2.0, sd * 1.46]} m={M("#e4e0d0", null, 0.5)} />)}</group>)}
       {[-5.1, 5.1].map((dx) => <Bx key={dx} g={[1.5, 0.05, 0.4]} p={[dx, 0.97, sd * 1.5]} m={dark} cast={false} />)}
     </group>)}
-    {/* seats (bench along each wall between the doors), backs under the windows */}
-    {[1, -1].map((sd) => [[-9.4, -6.2], [-3.9, 3.9], [6.3, 9.4]].map(([a, b], i) => <group key={`${sd}${i}`}><Bx g={[b - a, 0.2, 0.62]} p={[(a + b) / 2, 1.52, sd * 1.02]} m={seat} />{[a + 0.3, b - 0.3].map((lx) => <Bx key={lx} g={[0.08, 0.42, 0.5]} p={[lx, 1.31, sd * 1.02]} m={M("#33384a", null, 0.5)} />)}<Bx g={[b - a, 0.62, 0.12]} p={[(a + b) / 2, 1.9, sd * 1.28]} m={seat} /></group>))}
+    {/* forward-facing seat rows on both sides of the aisle: cushion, high back behind the passenger, two legs */}
+    {[1, -1].map((sd) => ROWS.map((rx) => <group key={`${sd}${rx}`}>
+      <Bx g={[0.56, 0.2, 0.92]} p={[rx, 1.52, sd * 0.88]} m={seat} /><Bx g={[0.14, 0.78, 0.92]} p={[rx + 0.31, 1.93, sd * 0.88]} m={seat} />
+      {[-0.36, 0.36].map((dz) => <Bx key={dz} g={[0.5, 0.42, 0.06]} p={[rx, 1.31, sd * 0.88 + dz]} m={M("#33384a", null, 0.5)} />)}
+    </group>))}
     {/* rails and hanging straps */}
     {[-0.5, 0.5].map((z) => <Cy key={z} r={0.025} h={18} p={[0, 3.55, z]} m={M("#c8cad0", null, 0.3, undefined, 1, { metalness: 0.8 } as any)} rot={[0, 0, Math.PI / 2]} s={6} cast={false} />)}
     {Array.from({ length: 16 }, (_, i) => [-0.5, 0.5].map((z) => <group key={`${i}${z}`} position={[-8.4 + i * 1.12, 3.55, z]} rotation={[moving ? Math.sin(t * 3.1 + i) * 0.08 : 0, 0, moving ? Math.sin(t * 2.3 + i * 1.7) * 0.06 : 0]}><mesh position={[0, -0.3, 0]}><boxGeometry args={[0.02, 0.5, 0.04]} /><meshStandardMaterial color="#d8d8dc" roughness={0.5} /></mesh><mesh position={[0, -0.6, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.1, 0.02, 6, 14]} /><meshStandardMaterial color="#e8e8ee" roughness={0.4} /></mesh></group>))}
@@ -526,13 +530,13 @@ const HARU: Stage[] = [
   { t0: ss(6) + 2.6, a: [39, 0, 26.5], pose: "idle" },
   { t0: ss(6) + 4.4, t1: ss(6) + 5.6, a: [39, 0, 26.5], b: [42.5, 0, 24.6] },
   { t0: se(6) - 0.0, a: [-500, 0, 0], hide: true },
-  { t0: SENT[9].start - 0.2, a: [-2.4, 1.1, 1.0], rel: "C", pose: "sleep", sit: 0.21, sp: 0.73 },
+  { t0: SENT[9].start - 0.2, a: [-3.0, 1.1, 0.88], rel: "C", pose: "sleep", sit: 0.21, sp: 0.73 },
 ];
 const harFaces = (): FaceKey[] => [{ t: 0, e: "neutral" }, { t: ss(0) + 1.0, e: "deadpan" }, { t: ss(2) + 0.2, e: "hopeful" }, { t: 15.5, e: "neutral" }, { t: A_ - 0.6, e: "sleepy" }, { t: A_ + 0.9, e: "smile" }, { t: A_ + 1.6, e: "sleepy" }, { t: ss(4) + 4.3, e: "shock" }, { t: T_WIN + 0.3, e: "worried" }, { t: ss(5) + 2.0, e: "sad" }, { t: ss(5) + 3.4, e: "sad" }, { t: T_SPR + 0.2, e: "determined" }, { t: B_ + 0.8, e: "smile" }, { t: B_ + 1.8, e: "happy" }, { t: ss(6) + 2.4, e: "laugh" }, { t: ss(6) + 3.6, e: "smile" }, { t: ss(6) + 5.0, e: "sad" }, { t: SENT[9].start - 0.4, e: "sleepy" }, { t: SENT[9].start + 3.4, e: "smile" }];
 const crowdFaces = (i: number, pool: string[]): FaceKey[] => Array.from({ length: 40 }, (_, k) => ({ t: k * (1.7 + (i % 3) * 0.3) + i * 0.41, e: pool[(k + i * 3) % pool.length] }));
-const STU: [string, number, number][] = [["yui", -3.0, 1], ["kaito", -1.2, 1], ["aoi", 0.6, 1], ["riku", 2.4, 1], ["ayu", -2.6, -1], ["sora", -0.6, -1], ["nana", 1.4, -1], ["ren", 3.2, -1]];
+const STU: [string, number, number][] = [["yui", -6.6, 1], ["kaito", -1.4, 1], ["aoi", 1.8, 1], ["riku", 3.4, 1], ["ayu", -8.0, -1], ["sora", -3.0, -1], ["nana", 0.2, -1], ["ren", 3.4, -1]];
 const Students: React.FC<{ id: TrainId; x: number; t: number; cam: V3; cheer?: boolean }> = ({ id, x, t, cam, cheer }) => x < -300 ? null : <>
-  {STU.map(([look, lx, sd], i) => <Char key={look} look={look} t={t} p={[x + lx * 1.05, 1.1, sd * 0.92]} cam={cam} scale={0.85} sit={0.11} sitPose={0.86} pose={cheer && i % 2 ? "cheer" : i % 3 === 0 ? "cross" : "idle"} tint="#fff0e0" seed={40 + i + (id === "B" ? 9 : 0)} face={facePerf(crowdFaces(i + (id === "B" ? 3 : 0), cheer ? ["laugh", "grin", "happy"] : ["happy", "smile", "laugh", "neutral", "grin"]), t, 40 + i)} />)}
+  {STU.map(([look, lx, sd], i) => <Char key={look} look={look} t={t} p={[x + lx, 1.1, sd * 0.88]} cam={cam} scale={0.85} sit={0.11} sitPose={0.86} pose={cheer && i % 2 ? "cheer" : i % 3 === 0 ? "cross" : "idle"} tint="#fff0e0" seed={40 + i + (id === "B" ? 9 : 0)} face={facePerf(crowdFaces(i + (id === "B" ? 3 : 0), cheer ? ["laugh", "grin", "happy"] : ["happy", "smile", "laugh", "neutral", "grin"]), t, 40 + i)} />)}
 </>;
 
 const TBoards: React.FC = () => <group>{[[-6.4, "timeline"], [-0.9, "timeline2"], [3.7, "timeline3"]].map(([x, n]) => <group key={n as string} position={[x as number, 0.5, 2.9]}><Cy r={0.04} h={2.0} p={[-0.95, 1.0, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><Cy r={0.04} h={2.0} p={[0.95, 1.0, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><mesh position={[0, 1.7, 0]} castShadow><boxGeometry args={[2.1, 1.06, 0.08]} /><meshStandardMaterial map={tj(n as string)} emissive="#fff" emissiveMap={tj(n as string)} emissiveIntensity={0.35} /></mesh></group>)}</group>;
