@@ -5,7 +5,7 @@ export const INKD = "#2a1a1e";
 
 export type Look = {
   skin: string; skinShade: string;
-  toon?: boolean; hair: string; hairHi: string; hairStyle?: "side" | "fringe" | "bald" | "bun" | "bob";
+  toon?: boolean; pattern?: string; hw?: number; hh?: number; eyeSc?: number; eyeGap?: number; mouthSc?: number; hair: string; hairHi: string; hairStyle?: "side" | "fringe" | "bald" | "bun" | "bob";
   shirt: string; shirtShade: string; shirtHi: string;
   tie?: string; tie2?: string; collar?: string; vest?: string;
   pants: string;
@@ -118,7 +118,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
   const HK = look.hat ? 0.66 : 0.78; g.save(); g.translate(S / 2, S * 0.9); g.scale(HK, HK); g.translate(-S / 2, -S * 0.905);
   const cx = S / 2, cy = S * 0.5, rx = S * 0.41, ry = S * 0.405;
   const outline0 = blob(cx, cy, rx, ry, 100, 0.012, 5 + v * 7);
-  const outline = look.toon ? outline0.map(([x, y]) => { const u = (y - cy) / ry; const wd = u > 0 ? 1 + 0.1 * Math.pow(u, 1.2) : 1 - 0.03 * Math.abs(u); return [cx + (x - cx) * wd, cy + (u > 0 ? u * ry * 0.97 : u * ry * 0.98)] as [number, number]; }) : outline0;
+  const outline = look.toon ? outline0.map(([x, y]) => { const u = (y - cy) / ry; const wd = u > 0 ? 1 + 0.1 * Math.pow(u, 1.2) : 1 - 0.03 * Math.abs(u); return [cx + (x - cx) * wd * (look.hw ?? 1), cy + (u > 0 ? u * ry * 0.97 : u * ry * 0.98) * (look.hh ?? 1)] as [number, number]; }) : outline0;
 
   // base skin with soft cel shading (light top-left, cool shade bottom-right)
   g.save(); path(g, outline); g.clip();
@@ -243,6 +243,18 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     g.lineWidth = 12; g.strokeStyle = INKD;
     g.beginPath(); g.ellipse(cx, cy - ry * 0.78, rx * 1.12, 28, 0, 0, 7); g.stroke();
     g.beginPath(); g.ellipse(cx, cy - ry * 0.8, rx * 0.74, ry * 0.52, 0, Math.PI, 0); g.stroke();
+  } else if (look.hat === "cap" && look.toon) {
+    // complete cap: domed crown with gradient, headband all the way round, front peak, button, badge, thick outline
+    const bandY = cy - ry * 0.5; const topY = cy - ry * 1.42;
+    g.beginPath(); g.moveTo(cx - rx * 1.06, bandY); g.bezierCurveTo(cx - rx * 1.12, topY - 10, cx + rx * 1.12, topY - 10, cx + rx * 1.06, bandY); g.closePath();
+    const cg = g.createLinearGradient(cx - rx, topY, cx + rx * 0.6, bandY); cg.addColorStop(0, "#3a4f86"); cg.addColorStop(0.5, hc); cg.addColorStop(1, "#141c38"); g.fillStyle = cg; g.fill(); g.save(); g.clip();
+    g.strokeStyle = "rgba(170,190,255,0.35)"; g.lineWidth = 16; g.lineCap = "round"; g.beginPath(); g.moveTo(cx - rx * 0.7, bandY - 70); g.quadraticCurveTo(cx - rx * 0.4, topY + 40, cx - rx * 0.05, topY + 26); g.stroke(); g.restore();
+    g.lineWidth = 15; g.strokeStyle = INKD; g.lineJoin = "round"; g.beginPath(); g.moveTo(cx - rx * 1.06, bandY); g.bezierCurveTo(cx - rx * 1.12, topY - 10, cx + rx * 1.12, topY - 10, cx + rx * 1.06, bandY); g.closePath(); g.stroke();
+    g.fillStyle = look.hatBand ?? "#e8c860"; g.beginPath(); g.roundRect(cx - rx * 1.1, bandY - 20, rx * 2.2, 54, 24); g.fill(); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.roundRect(cx - rx * 1.0, bandY - 12, rx * 1.2, 12, 6); g.fill();
+    g.fillStyle = hc; g.beginPath(); g.moveTo(cx - rx * 0.8, bandY + 24); g.quadraticCurveTo(cx, bandY + 100, cx + rx * 0.9, bandY + 24); g.quadraticCurveTo(cx, bandY + 46, cx - rx * 0.8, bandY + 24); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = look.hatBand ?? "#e8c860"; g.beginPath(); g.arc(cx, bandY + 6, 17, 0, 7); g.fill(); g.lineWidth = 8; g.stroke();
+    g.fillStyle = hc; g.beginPath(); g.arc(cx, topY + 8, 15, 0, 7); g.fill(); g.lineWidth = 10; g.stroke();
   } else if (look.hat === "cap") {
     g.fillStyle = hc;
     g.beginPath(); g.ellipse(cx, cy - ry * 0.7, rx * 0.98, ry * 0.58, 0, Math.PI, 0); g.fill();
@@ -440,7 +452,7 @@ export const torsoTexture = (look: Look, key: string, v = 0) => {
   const body: [number, number][] = [];
   const curve = (t: number) => {
     // t 0..1 top to bottom, half width
-    const w = look.ref ? 105 + 80 * Math.sin(Math.min(1, t * 1.1) * Math.PI * 0.6) : 120 + 120 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.62);
+    const w = look.toon ? 120 + 52 * Math.sin(Math.min(1, t * 1.1) * Math.PI * 0.55) : look.ref ? 105 + 80 * Math.sin(Math.min(1, t * 1.1) * Math.PI * 0.6) : 120 + 120 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.62);
     return Math.min(w, look.ref ? 175 : 210) * (t > 0.92 ? 1 - (t - 0.92) * 6 : 1);
   };
   for (let i = 0; i <= 50; i++) { const t = i / 50; body.push([cx + curve(t), 40 + t * (H - 80)]); }
@@ -456,18 +468,20 @@ export const torsoTexture = (look: Look, key: string, v = 0) => {
     g.lineWidth = 8; g.strokeStyle = INKD; g.beginPath(); g.moveTo(0, H * 0.5); g.quadraticCurveTo(cx, H * 0.42, W, H * 0.5); g.stroke();
     g.fillStyle = "#e8c66a"; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(cx, H * 0.6 + i * 60, 9, 0, 7); g.fill(); }
   }
-  if (look.ref) {
+  if (look.ref && !look.toon) {
     const kl = g.createRadialGradient(cx - 90, 110, 10, cx - 40, 220, 340); kl.addColorStop(0, "rgba(255,240,205,0.5)"); kl.addColorStop(1, "rgba(255,240,205,0)"); g.fillStyle = kl; g.fillRect(0, 0, W, H);
     const sd = g.createLinearGradient(cx + 20, 0, W, 0); sd.addColorStop(0, "rgba(20,10,40,0)"); sd.addColorStop(1, "rgba(20,10,40,0.38)"); g.fillStyle = sd; g.fillRect(0, 0, W, H);
     const bt = g.createLinearGradient(0, H * 0.55, 0, H); bt.addColorStop(0, "rgba(20,10,30,0)"); bt.addColorStop(1, "rgba(20,10,30,0.4)"); g.fillStyle = bt; g.fillRect(0, 0, W, H);
     g.strokeStyle = "rgba(255,230,180,0.6)"; g.lineWidth = 12; g.lineCap = "round"; g.filter = "blur(2px)"; g.beginPath(); g.moveTo(cx - 165, 140); g.quadraticCurveTo(cx - 185, 330, cx - 150, 560); g.stroke(); g.filter = "none";
     g.strokeStyle = "rgba(255,255,255,0.18)"; g.lineWidth = 5; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(cx - 120 + k * 14, 210 + k * 30); g.quadraticCurveTo(cx - 60, 300 + k * 40, cx - 100 + k * 8, 470 + k * 20); g.stroke(); }
   }
+  if (look.toon && look.pattern) { g.save(); g.globalAlpha = 0.5; g.strokeStyle = look.shirtShade; g.fillStyle = look.shirtShade; g.lineWidth = 16; if (look.pattern === "stripes") { for (let y = 70; y < H; y += 56) { g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(cx, y + 18, W, y); g.stroke(); } } else if (look.pattern === "check") { for (let y = 40; y < H; y += 64) g.fillRect(0, y, W, 26); for (let x = 20; x < W; x += 64) g.fillRect(x, 0, 26, H); } else if (look.pattern === "dots") { g.fillStyle = look.shirtHi; g.globalAlpha = 0.7; for (let y = 70; y < H; y += 60) for (let x = (y / 60 % 2) * 30 + 40; x < W; x += 60) { g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); } } else if (look.pattern === "hoodie") { g.globalAlpha = 0.6; g.lineWidth = 10; g.beginPath(); g.moveTo(cx - 70, 40); g.quadraticCurveTo(cx, 170, cx + 70, 40); g.stroke(); g.strokeRect(cx - 60, 330, 120, 120); } g.restore(); }
+  if (look.toon) { const hl = g.createLinearGradient(0, 0, W, 0); hl.addColorStop(0, "rgba(255,255,255,0.28)"); hl.addColorStop(0.35, "rgba(255,255,255,0)"); hl.addColorStop(0.7, "rgba(0,0,30,0)"); hl.addColorStop(1, "rgba(0,0,30,0.36)"); g.fillStyle = hl; g.fillRect(0, 0, W, H); const bt = g.createLinearGradient(0, H * 0.6, 0, H); bt.addColorStop(0, "rgba(0,0,0,0)"); bt.addColorStop(1, "rgba(0,0,20,0.3)"); g.fillStyle = bt; g.fillRect(0, 0, W, H); }
   // folds
-  g.strokeStyle = "rgba(42,26,30,0.28)"; g.lineWidth = 7;
+  if (!look.toon) { g.strokeStyle = "rgba(42,26,30,0.28)"; g.lineWidth = 7;
   for (const [x, y, l] of [[cx - 70, 300, 70], [cx + 40, 330, 90], [cx - 20, 420, 60]] as const) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 10, y + l / 2, x - 10, y + l); g.stroke(); }
   // pocket
-  g.fillStyle = look.shirtShade; g.globalAlpha = 0.6; g.beginPath(); g.roundRect(cx + 70, 300, 80, 70, 8); g.fill(); g.globalAlpha = 1; g.lineWidth = 6; g.strokeStyle = INKD; g.stroke();
+  g.fillStyle = look.shirtShade; g.globalAlpha = 0.6; g.beginPath(); g.roundRect(cx + 70, 300, 80, 70, 8); g.fill(); g.globalAlpha = 1; g.lineWidth = 6; g.strokeStyle = INKD; g.stroke(); }
   grain(g, W, H, 4, 700, 0.045);
   g.restore();
   if (look.apron) {
@@ -577,3 +591,23 @@ for (const k of ["haru", "ren", "conductor", "master", "obaa", "noufu", "salary"
 
 const HC: Record<string, [string, string]> = { haru: ["#3a2418", "#7a5238"], ren: ["#32201a", "#765238"], yui: ["#7a4e2a", "#b88a56"], aoi: ["#3a2230", "#8a6a86"], mio: ["#7a4e2a", "#b88a56"], kaito: ["#7a4e2a", "#b08050"], riku: ["#2a2a36", "#6a6a86"], sora: ["#2a1c18", "#6a4a3a"], tomo: ["#6e4628", "#a87a4c"], kid: ["#7a4e2a", "#b08050"], salary: ["#2a2430", "#6a5a78"], noufu: ["#3a2a20", "#7a5a44"], conductor: ["#2a2430", "#6a5a78"], master: ["#b8b8c4", "#f2f2fa"], obaa: ["#d8d8e2", "#ffffff"] };
 for (const k of Object.keys(HC)) { LOOKS[k].hair = HC[k][0]; LOOKS[k].hairHi = HC[k][1]; }
+
+// every character: different head shape, face proportions and outfit
+const V: Record<string, Partial<Look>> = {
+  haru: { hw: 1.0, hh: 1.0, eyeSc: 1.05 },
+  ren: { hw: 0.95, hh: 1.06, eyeSc: 0.95, eyeGap: 1.05 },
+  yui: { hw: 1.05, hh: 0.97, eyeSc: 1.12, shirt: "#e8a838", shirtShade: "#b97a1c", shirtHi: "#ffd27a", pattern: "stripes" },
+  aoi: { hw: 0.97, hh: 1.05, eyeSc: 1.1, eyeGap: 0.95, shirt: "#2fa89a", shirtShade: "#1a6e66", shirtHi: "#7ae0d2", pattern: "dots" },
+  mio: { hw: 1.07, hh: 0.96, eyeSc: 0.98, mouthSc: 1.2, shirt: "#d8404a", shirtShade: "#901f2e", shirtHi: "#ff8a8a", pattern: "check" },
+  kaito: { hw: 1.0, hh: 1.07, eyeGap: 1.1, shirt: "#4a9a4e", shirtShade: "#2a6a30", shirtHi: "#9ae09a", pattern: "hoodie" },
+  riku: { hw: 0.93, hh: 1.04, eyeSc: 0.9, shirt: "#7a8aa8", shirtShade: "#4a5a78", shirtHi: "#c0d0ea", pattern: "stripes" },
+  sora: { hw: 1.06, hh: 0.99, eyeSc: 1.0, shirt: "#e8782a", shirtShade: "#a84a10", shirtHi: "#ffb070", pattern: "hoodie" },
+  tomo: { hw: 1.02, hh: 1.0, eyeSc: 0.92, shirt: "#8a6ad0", shirtShade: "#5a3aa0", shirtHi: "#c8b0ff", pattern: "check" },
+  kid: { hw: 1.12, hh: 0.92, eyeSc: 1.2, eyeGap: 0.92, mouthSc: 1.1 },
+  obaa: { hw: 1.0, hh: 0.98, eyeSc: 0.9, shirt: "#a85a8a", shirtShade: "#6e2a58", shirtHi: "#e0a0c8", pattern: "dots" },
+  master: { hw: 1.0, hh: 1.0, eyeSc: 0.95 },
+  conductor: { hw: 1.03, hh: 1.0, eyeSc: 1.0 },
+  salary: { hw: 0.97, hh: 1.02, eyeSc: 0.95, shirt: "#5a6270", shirtShade: "#323844", shirtHi: "#9aa4b8", pattern: "stripes" },
+  noufu: { hw: 1.05, hh: 1.0, eyeSc: 0.92, shirt: "#2a68b8", shirtShade: "#16427e", shirtHi: "#74a8f0", pattern: "check" },
+};
+for (const k of Object.keys(V)) Object.assign(LOOKS[k], V[k]);

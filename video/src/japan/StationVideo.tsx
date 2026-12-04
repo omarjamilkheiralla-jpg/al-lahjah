@@ -16,7 +16,7 @@ type V3 = [number, number, number];
 type Cam = { p: V3; l: V3; fov: number; roll?: number };
 const lv = (a: number[], b: number[], k: number) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k] as V3;
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const ez = (u: number) => { const k = clamp(u); return 0.5 * k + 0.5 * sm(k); };
+const ez = (u: number) => { const k = clamp(u); const fast = 1 - Math.pow(1 - k, 2.4); return 0.35 * k + 0.65 * fast; };
 const at = (i: number, f: number) => ss(i) + f * (se(i) - ss(i));
 type Shot = { id: string; at: number; cam: (t: number, u: number) => Cam };
 const A_ = ss(4) + 1.3, B_ = T_SPR + 0.3;
@@ -35,7 +35,7 @@ const SHOTS: Shot[] = [
   { id: "notice", at: ss(5), cam: (t, u) => ({ p: lv([4.6, 1.9, 3.4], [3.6, 2.0, 4.3], ez(u)), l: [2.2, 2.1, 6.0], fov: mix(40, 27, u) }) },
   { id: "haruSad", at: ss(5) + 1.5, cam: (t, u) => ({ p: lv([1.9, 1.6, 0.3], [1.7, 1.6, 0.9], ez(u)), l: [1.3, 1.68, 3.9], fov: mix(32, 26, u) }) },
   { id: "winter", at: ss(5) + 2.9, cam: (t, u) => ({ p: lv([-38, 26, -36], [-26, 24, -32], ez(u)), l: lv([-6, 1, 3], [4, 1, 3], ez(u)), fov: mix(36, 32, u) }) },
-  { id: "doorway", at: ss(6), cam: (t, u) => ({ p: lv([5.0, 2.6, 0.2], [5.25, 2.45, 0.55], ez(u)), l: [5.55, 1.55, 3.4], fov: mix(60, 50, u) }) },
+  { id: "doorway", at: ss(6), cam: (t, u) => ({ p: lv([3.6, 2.5, -0.5], [4.2, 2.4, -0.2], ez(u)), l: [5.6, 1.3, 3.4], fov: mix(60, 54, u) }) },
   { id: "school", at: ss(6) + 2.2, cam: (t, u) => ({ p: lv([35, 12.5, 4.0], [38.5, 11.0, 14.0], ez(u)), l: lv([41, 1.2, 25], [41, 2.6, 30], ez(u)), fov: mix(52, 46, u) }) },
   { id: "dusk", at: ss(6) + 4.4, cam: (t, u) => ({ p: lv([-14, 1.5, 2.8], [-4.5, 1.4, 3.0], ez(u)), l: lv([8, 1.6, 3.0], [7, 1.8, 3.0], ez(u)), fov: mix(42, 36, u) }) },
   { id: "number", at: ss(7), cam: (t, u) => ({ p: lv([-7.0, 1.9, -3.0], [-5.2, 2.0, -1.2], ez(u)), l: lv([-1.4, 2.0, 3.2], [-1.8, 2.1, 3.2], ez(u)), fov: mix(48, 40, u) }) },
@@ -101,7 +101,7 @@ export const StationVideo: React.FC = () => {
         <ThreeCanvas width={width} height={height} flat shadows camera={{ fov, position: p }} gl={{ antialias: true }}>
           <Rig p={p} l={l} fov={fov} roll={roll} />
           <ShotAge.Provider value={sAge}><StationWorld t={t} cam={p} /></ShotAge.Provider>
-          <PostFX focus={Math.min(focus, 60)} range={Math.max(2.4, focus * 0.55)} bokeh={2.8} frame={f} grain={0.18} />
+          <PostFX focus={Math.min(focus, 60)} range={Math.max(2.4, focus * 0.55)} bokeh={2.8} frame={f} grain={0.18} sat={0.3} />
         </ThreeCanvas>
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 52%, rgba(8,6,10,.4) 100%)" }} />

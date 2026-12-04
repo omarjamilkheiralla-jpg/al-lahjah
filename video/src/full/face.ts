@@ -80,7 +80,7 @@ export const newFaceSurface = makeCanvas;
 export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
   const S = 512; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, S, S);
   const HK = look.hat ? 0.66 : 0.78; g.save(); g.translate(S / 2, S * 0.9); g.scale(HK, HK); g.translate(-S / 2, -S * 0.905);
-  const cx = S / 2, cy = S * 0.5, rx = S * 0.41, ry = S * 0.405, ex = rx * 0.36, ey = cy + ry * 0.02;
+  const cx = S / 2, cy = S * 0.5, rx = S * 0.41, ry = S * 0.405, ex = rx * 0.36 * (look.eyeGap ?? 1), ey = cy + ry * 0.02;
   const skin = look.skin; const INK = INKD; g.lineCap = "round"; g.lineJoin = "round";
   // depth: soft forehead shadow under the fringe, cheek light, ears, nose, lashes
   if (look.hairStyle !== "bald") { g.save(); g.filter = "blur(14px)"; const fg = g.createLinearGradient(0, cy - ry * 0.62, 0, cy - ry * 0.2); fg.addColorStop(0, "rgba(60,40,40,.34)"); fg.addColorStop(1, "rgba(60,40,40,0)"); g.fillStyle = fg; g.beginPath(); g.ellipse(cx, cy - ry * 0.4, rx * 0.85, ry * 0.22, 0, 0, 7); g.fill(); g.restore(); }
@@ -94,11 +94,11 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
     if (look.toon) {
       // reference eye: flat thick lid bar over a dark-brown D-shaped eye with a small white highlight
       g.save(); g.lineCap = "round"; const EB = "#4a3426", LB = "#33231a";
-      const top = ey - 8 - (tilt * side) * 0.12; const px = x + P.lookX * 5; const hgt = 54 * Math.min(1.15, Math.max(0, wide));
+      const top = ey - 8 - (tilt * side) * 0.12; const px = x + P.lookX * 5; const hgt = 54 * (look.eyeSc ?? 1) * Math.min(1.15, Math.max(0, wide));
       if (P.arc > 0.5) { g.strokeStyle = LB; g.lineWidth = 15; g.beginPath(); g.moveTo(x - 30, top + 22); g.quadraticCurveTo(x, top - 14, x + 30, top + 22); g.stroke(); }
       else if (hgt < 9) { g.strokeStyle = LB; g.lineWidth = 15; g.beginPath(); g.moveTo(x - 30, top + 6); g.quadraticCurveTo(x, top + 16, x + 30, top + 6); g.stroke(); }
       else {
-        const rw = 27; g.fillStyle = EB; g.beginPath(); g.moveTo(px - rw, top); g.lineTo(px + rw, top); g.bezierCurveTo(px + rw, top + hgt * 0.55, px + rw * 0.55, top + hgt, px, top + hgt); g.bezierCurveTo(px - rw * 0.55, top + hgt, px - rw, top + hgt * 0.55, px - rw, top); g.closePath(); g.fill();
+        const es = look.eyeSc ?? 1; const rw = 27 * es; g.fillStyle = EB; g.beginPath(); g.moveTo(px - rw, top); g.lineTo(px + rw, top); g.bezierCurveTo(px + rw, top + hgt * 0.55, px + rw * 0.55, top + hgt, px, top + hgt); g.bezierCurveTo(px - rw * 0.55, top + hgt, px - rw, top + hgt * 0.55, px - rw, top); g.closePath(); g.fill();
         g.fillStyle = "#ffffff"; g.beginPath(); g.arc(px - rw * 0.3 + P.lookX * 2, top + hgt * 0.3 + P.lookY * 3, 6.5, 0, 7); g.fill();
         g.strokeStyle = LB; g.lineWidth = 14; g.beginPath(); g.moveTo(x - 36, top - 1 + tilt * side * 0.15); g.lineTo(x + 36, top - 1 - tilt * side * 0.15); g.stroke();
       }
@@ -145,7 +145,7 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
   const my = cy + ry * 0.52 + (look.mustache ? 30 : 0); g.save(); g.translate(cx, my); g.scale(1.18, 1.18); g.translate(-cx, -my); const w = 56 * P.mouthW; const lift = P.smile * 30; const open = P.mouthOpen * 52;
   g.lineWidth = 11; g.strokeStyle = INK;
   if (look.toon) {
-    const tw = w * 0.62; const ly = my - 4;
+    const tw = w * 0.62 * (look.mouthSc ?? 1); const ly = my - 4;
     if (open < 6) { const sm0 = Math.max(0.25, P.smile + 0.35); const N = 14; const pts: [number, number][] = []; for (let k = 0; k <= N; k++) { const u = k / N * 2 - 1; pts.push([cx + u * tw * 1.15, ly + 10 - sm0 * 22 * Math.pow(Math.max(0, u + 0.25), 1.6) + sm0 * 6 * (1 - u * u) * 0 + (P.smile < -0.05 ? -P.smile * -16 * (1 - u * u) : 0)]); }
       g.strokeStyle = INK; g.lineCap = "round"; for (let k = 0; k < N; k++) { const u = k / N; g.lineWidth = 4 + 12 * Math.pow(Math.sin(Math.PI * (0.12 + 0.8 * u)), 0.7); g.beginPath(); g.moveTo(pts[k][0], pts[k][1]); g.lineTo(pts[k + 1][0], pts[k + 1][1]); g.stroke(); }
       if (P.smile > 0.3) { const e = pts[N]; inkStroke(g, [[e[0] + 2, e[1] - 4], [e[0] + 10, e[1] - 12], [e[0] + 8, e[1] - 22]], 6, 57); } }

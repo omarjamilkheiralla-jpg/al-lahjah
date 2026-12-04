@@ -8,6 +8,15 @@ import { rbox } from "../price/garment";
 import { tj } from "./tex";
 import { SENT, ss, se, clamp, sm } from "./timeline";
 
+const SWAY = new Set<THREE.Material>();
+/** wind: bends geometry more the higher it is above its base (works for plain and instanced meshes) */
+const addSway = <M2 extends THREE.Material>(m: M2, amp = 0.05, inst = false): M2 => { if ((m.userData as any).swayed) return m; (m.userData as any).swayed = true; SWAY.add(m); m.onBeforeCompile = (sh) => { sh.uniforms.uT = { value: 0 }; (m.userData as any).sh = sh; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT;").replace("#include <begin_vertex>", `#include <begin_vertex>
+  ${inst ? "vec3 org = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;" : "vec3 org = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;"}
+  float hy = max(0.0, position.y);
+  float ph = org.x * 0.31 + org.z * 0.23;
+  transformed.x += sin(uT * 1.35 + ph + position.y * 0.5) * ${amp.toFixed(3)} * hy + sin(uT * 3.1 + ph * 2.0 + position.x * 2.0) * ${(amp * 0.25).toFixed(3)} * hy;
+  transformed.z += cos(uT * 1.1 + ph * 1.3) * ${(amp * 0.7).toFixed(3)} * hy;`); }; return m; };
+const feedSway = (t: number) => SWAY.forEach((m) => { const sh = (m.userData as any).sh; if (sh) sh.uniforms.uT.value = t; });
 const rbg = (w: number, h: number, d: number) => memo(`rbg${w},${h},${d}`, () => new RoundedBoxGeometry(w, h, d, 2, Math.min(0.1, Math.min(w, h, d) * 0.42)));
 /** soft box: every box in this world has rounded, cartoon edges */
 const Bx: React.FC<{ g: V3; p: V3; m: THREE.Material; r?: V3; cast?: boolean; recv?: boolean }> = ({ g, p, m, r, cast = true, recv = true }) => <mesh geometry={rbg(...g)} material={m} position={p} rotation={r} castShadow={cast} receiveShadow={recv} />;
@@ -57,8 +66,8 @@ const Forest: React.FC<{ s: Seas }> = ({ s }) => {
     birch: placeTrees(7, 150, [-40, -5], [-60, 90], (x, z) => noGo(x, z) || (z > -9)),
     near: placeTrees(21, 14, [-12, -6], [-45, 45], (x) => Math.abs(x) < 16),
   }), []);
-  const cm = memo("cedarM", () => new THREE.MeshStandardMaterial({ color: "#2f7a52", roughness: 0.9 }));
-  const lm = memo("larchM", () => new THREE.MeshStandardMaterial({ color: "#f2a82a", roughness: 0.9 }));
+  const cm = memo("cedarM", () => addSway(new THREE.MeshStandardMaterial({ color: "#2f7a52", roughness: 0.9 }), 0.012, true));
+  const lm = memo("larchM", () => addSway(new THREE.MeshStandardMaterial({ color: "#f2a82a", roughness: 0.9 }), 0.014, true));
   const bm = memo("birchLM", () => new THREE.MeshStandardMaterial({ color: "#e0c040", roughness: 1, flatShading: true }));
   const tm = memo("trunkM", () => new THREE.MeshStandardMaterial({ map: tj("bark"), color: "#6a5040", roughness: 1 }));
   const wm = memo("birchTM", () => new THREE.MeshStandardMaterial({ color: "#efece4", roughness: 0.9 }));
@@ -334,10 +343,10 @@ const treeShape = (seed: number) => memo(`tshape${seed}`, () => {
 });
 const Sakura: React.FC<{ p: V3; s: Seas; sc?: number; k?: number }> = ({ p, s, sc = 1, k = 0 }) => {
   const sh = treeShape(k % 6); const ref = React.useRef<THREE.InstancedMesh>(null);
-  const fm = memo(`fm${k}`, () => new THREE.MeshStandardMaterial({ color: "#f8b8cc", roughness: 0.8 }));
+  const fm = memo(`fm${k}`, () => addSway(new THREE.MeshStandardMaterial({ color: "#f8b8cc", roughness: 0.8 }), 0.045, true));
   const col = mixC(mixC("#d8501e", "#d8dce4", s.win), "#f8b4c8", s.spr); fm.color.set(col); fm.emissive.set(mixC("#000000", "#8a3a52", s.spr)); fm.emissiveIntensity = 0.16;
   React.useLayoutEffect(() => { const m = ref.current; if (!m) return; const o = new THREE.Object3D(); const c = new THREE.Color(); sh.fl.forEach((f, i) => { o.position.copy(f.p); o.scale.setScalar(f.s); o.rotation.set(i, i * 2, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setScalar(f.v)); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }, [sh]);
-  const bm = memo("barkSak", () => new THREE.MeshStandardMaterial({ map: tj("bark"), color: "#6a4e3e", roughness: 1 }));
+  const bm = memo("barkSak", () => addSway(new THREE.MeshStandardMaterial({ map: tj("bark"), color: "#6a4e3e", roughness: 1 }), 0.02));
   const leafy = s.win < 0.7;
   return <group position={p} scale={sc} rotation={[0, k * 1.7, 0]}>
     <mesh geometry={sh.bark} material={bm} castShadow receiveShadow />
@@ -465,7 +474,7 @@ const Students: React.FC<{ id: TrainId; x: number; t: number; cam: V3; cheer?: b
 
 const TBoards: React.FC = () => <group>{[[-6.4, "timeline"], [-0.9, "timeline2"], [3.7, "timeline3"]].map(([x, n]) => <group key={n as string} position={[x as number, 0.5, 2.9]}><Cy r={0.04} h={2.0} p={[-0.95, 1.0, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><Cy r={0.04} h={2.0} p={[0.95, 1.0, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><mesh position={[0, 1.7, 0]} castShadow><boxGeometry args={[2.1, 1.06, 0.08]} /><meshStandardMaterial map={tj(n as string)} emissive="#fff" emissiveMap={tj(n as string)} emissiveIntensity={0.35} /></mesh></group>)}</group>;
 export const StationWorld: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => {
-  const s = season(t); const tr = (id: TrainId) => trainX(id, t);
+  const s = season(t); const tr = (id: TrainId) => trainX(id, t); feedSway(t);
   const xA = tr("A"), xB = tr("B"), xC = tr("C");
   const warm = Math.max(sm(clamp((t - 31.9) / 0.5)) * (1 - sm(clamp((t - 33.8) / 0.5))), sm(clamp((t - (SENT[9].end - 1.0)) / 1.0)));
   const hr = stageAt(HARU, t, tr);

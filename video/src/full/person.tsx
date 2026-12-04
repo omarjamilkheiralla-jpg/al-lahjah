@@ -97,9 +97,9 @@ export const Person2: React.FC<PersonProps> = ({
   const pantsMat = useMemo(() => new THREE.MeshBasicMaterial({ color: L.pants, side: THREE.DoubleSide }), [L.pants]);
 
   const bob = still ? 0 : Math.sin(t * 2.4 + ph) * 0.012;
-  const breathe = 1 + (still ? 0 : Math.sin(t * 2.4 + ph) * 0.012);
+  const breathe = 1 + (still ? 0 : Math.sin(t * 2.4 + ph) * 0.02);
   const nod = still ? 0 : Math.sin(t * 1.3 + ph) * 0.03 + (pose === "sleep" ? 0.12 : 0) + Math.sin(t * 6 + ph) * 0.05 * emph;
-  const ang = angles(pose, t, ph, power);
+  const ang0 = angles(pose, t, ph, power); const ang = still ? ang0 : { as: ang0.as + Math.sin(t * 1.3 + ph) * 0.06, ae: ang0.ae + Math.sin(t * 1.9 + ph + 1) * 0.09, bs: ang0.bs - Math.sin(t * 1.2 + ph + 2) * 0.06, be: ang0.be - Math.sin(t * 1.7 + ph + 3) * 0.09 };
   const walking = pose === "walk";
   const step = Math.sin(t * 7 * gait + ph);
 
@@ -118,7 +118,7 @@ export const Person2: React.FC<PersonProps> = ({
   );
 
   return (
-    <group position={position} rotation={[0, Math.sign(yaw) * Math.min(Math.abs(yaw) > 0.3 ? 0.18 : Math.abs(yaw), 0.3), 0]} scale={[scale * (Math.abs(yaw) > 0.3 ? Math.sign(yaw) : 1), scale, scale]}>
+    <group position={position} rotation={[0, Math.sign(yaw) * Math.min(Math.abs(yaw) > 0.3 ? 0.18 : Math.abs(yaw), 0.3) + (still ? 0 : Math.sin(t * 0.8 + ph) * 0.15 + (walking ? Math.sin(t * 3.5 * gait + ph) * 0.12 : 0)), 0]} scale={[scale * (Math.abs(yaw) > 0.3 ? Math.sign(yaw) : 1), scale, scale]}>
       {/* legs */}
       <group position={[0, bob * 0.3, 0]}>
         {[-1, 1].map((side) => {
@@ -134,7 +134,7 @@ export const Person2: React.FC<PersonProps> = ({
         })}
       </group>
 
-      <group position={[0, bob, 0]} rotation={[0, 0, lean]}>
+      <group position={[0, bob, 0]} rotation={[0, 0, lean + (still ? 0 : Math.sin(t * 1.15 + ph) * 0.028 + (walking ? Math.sin(t * 7 * gait + ph) * 0.03 : 0))]}>
         {/* back arm (screen-left), drawn behind the torso */}
         <Arm s={ang.as} e={ang.ae} x={-0.27} z={-0.01} prop={handL} />
         <group scale={[L.ref ? 1.16 : 1, breathe * (L.ref ? 1.08 : 1), 1]} position={[0, L.ref ? 1.0 : 0.98, 0]}>
@@ -143,7 +143,7 @@ export const Person2: React.FC<PersonProps> = ({
           </mesh>
         </group>
         {/* head */}
-        <group position={[0, 1.52, 0.03]} rotation={[0, 0, nod + (rig && face ? face.tilt : 0)]} scale={[1 + (still ? 0 : Math.sin(t * 2.4 + ph) * 0.006) + (rig && face ? face.pop : 0) * 0.6, 1 - (still ? 0 : Math.sin(t * 2.4 + ph) * 0.006) + (rig && face ? face.pop : 0), 1]}>
+        <group position={[0, 1.52 + (still ? 0 : Math.sin(t * 2.4 + ph - 0.7) * 0.014), 0.03]} rotation={[0, still ? 0 : Math.sin(t * 0.9 + ph + 1) * 0.1, nod + (rig && face ? face.tilt : 0)]} scale={[1 + (still ? 0 : Math.sin(t * 2.4 + ph) * 0.006) + (rig && face ? face.pop : 0) * 0.6, 1 - (still ? 0 : Math.sin(t * 2.4 + ph) * 0.006) + (rig && face ? face.pop : 0), 1]}>
           <mesh material={headMat} position={[0, 0.12, 0]}>
             <planeGeometry args={[1.43, 1.43]} />
           </mesh>
