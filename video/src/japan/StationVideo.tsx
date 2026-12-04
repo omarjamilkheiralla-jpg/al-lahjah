@@ -29,7 +29,7 @@ const SHOTS: Shot[] = [
   { id: "bird", at: ss(1) + 2.3, cam: (t, u) => ({ p: lv([-8, 9.5, 11], [-1.5, 8.2, 9.5], ez(u)), l: [-1.2, 1.6, 3.2], fov: mix(50, 44, u), roll: 0.03 * (1 - u) }) },
   { id: "behind", at: ss(2), cam: (t, u) => ({ p: lv([5.4, 1.5, 4.2], [3.6, 1.55, 3.9], ez(u)), l: lv([-30, 1.2, 0.4], [-34, 1.3, 0.5], ez(u)), fov: mix(48, 42, u) }) },
   { id: "trackLvl", at: ss(2) + 1.9, cam: (t, u) => ({ p: lv([-14, 0.65, 0.0], [-16.5, 0.7, 0.0], ez(u)), l: lv([-60, 1.8, 0], [-70, 2.0, 0], u), fov: mix(30, 24, u) }) },
-  { id: "aisle", at: ss(3), cam: (t, u) => { const x = xA(t); return { p: [x - 4.6 + u * 4.6, 2.6, 0.0], l: [x + 7, 2.3, 0.2], fov: mix(72, 64, u) }; } },
+  { id: "aisle", at: ss(3), cam: (t, u) => { const x = xA(t); return { p: [x - 4.6 + u * 4.6, 2.9, 0.0], l: [x + 7, 2.7, 0.2], fov: mix(72, 64, u) }; } },
   { id: "side", at: ss(3) + 2.1, cam: (t, u) => { const x = xA(t); return { p: [x + 5 - u * 2, 1.9, -9.0], l: [x - 1.0, 2.2, 0], fov: 42 }; } },
   { id: "board", at: ss(4), cam: (t, u) => ({ p: lv([-3.8, 1.55, 3.7], [-0.6, 1.75, 3.2], ez(u)), l: lv([5.0, 1.3, 2.6], [5.4, 1.5, 2.2], ez(u)), fov: mix(46, 40, u) }) },
   { id: "bed", at: ss(4) + 2.2, cam: (t, u) => { const k = ez(u); const p = k < 0.55 ? lv([-39.8, 1.9, 8.5], [-40, 2.0, 15.2], ez(k / 0.55)) : lv([-40, 2.0, 15.2], [-40.6, 2.5, 15.4], ez((k - 0.55) / 0.45)); return { p, l: lv([-40, 2.0, 19], [-41.6, 2.1, 19.2], ez(u)), fov: mix(58, 50, u), roll: 0.03 * (1 - u) }; } },
@@ -45,7 +45,7 @@ const SHOTS: Shot[] = [
   { id: "timeline", at: ss(8) + 2.8, cam: (t, u) => ({ p: [-1.4, 1.9, -7.0], l: [-6.4 + 5.5 * sm(clamp((u - 0.18) / 0.26)) + 4.6 * sm(clamp((u - 0.6) / 0.26)), 2.1, 2.9], fov: 36 }) },
   { id: "calendar", at: ss(8) + 5.6, cam: (t, u) => ({ p: lv([3.5, 1.9, 3.5], [3.2, 2.0, 4.7], ez(u)), l: [3.2, 2.0, 6.0], fov: mix(36, 26, u) }) },
   { id: "aerial", at: ss(8) + 8.5, cam: (t, u) => ({ p: lv([-42, 9, -12], [12, 15, -14], ez(u)), l: lv([-12, 2, 3], [3, 1.5, 3], ez(u)), fov: 46, roll: 0.03 * Math.sin(u * 3) }) },
-  { id: "sleep", at: ss(9), cam: (t, u) => { const x = xC(t); return { p: [x - 5.0, 2.4, -1.1], l: [x - 2.4, 2.1, 1.0], fov: mix(48, 44, u) }; } },
+  { id: "sleep", at: ss(9), cam: (t, u) => { const x = xC(t); return { p: [x - 7.2, 2.6, -1.0], l: [x - 2.4, 2.45, 1.0], fov: mix(46, 42, u) }; } },
   { id: "outro", at: ss(9) + 2.6, cam: (t, u) => { const x = xC(t); return { p: [x + 9 - u * 2, 1.8, -9.5], l: [x, 2.5, 0], fov: 40 }; } },
   { id: "end", at: se(9) - 0.2, cam: (t, u) => ({ p: lv([7.8, 1.6, 2.9], [6.0, 1.6, 2.9], ez(u)), l: lv([-6, 1.7, 2.0], [-4, 1.8, 2.5], ez(u)), fov: mix(40, 34, u) }) },
 ];

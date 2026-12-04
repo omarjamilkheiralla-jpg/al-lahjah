@@ -50,8 +50,8 @@ const Ground: React.FC<{ s: Seas }> = ({ s }) => {
 };
 
 // ---------------------------------------------------------------- forests (instanced)
-const noGo = (x: number, z: number) => (z > -5 && z < 54 && Math.abs(x) < 70) || (z > -22 && z < -14) || (Math.abs(x) < 120 && z > 44 && z < 60 && false);
-const placeTrees = (seed: number, n: number, zr: [number, number], xr: [number, number], skip: (x: number, z: number) => boolean) => { const r = rnd(seed); const out: { x: number; z: number; s: number; v: number }[] = []; let guard = 0; while (out.length < n && guard++ < n * 8) { const x = mix(xr[0], xr[1], r()), z = mix(zr[0], zr[1], r()); if (skip(x, z)) continue; out.push({ x, z, s: 0.7 + r() * 0.9, v: 0.78 + r() * 0.3 }); } return out; };
+const noGo = (x: number, z: number) => (z > -16 && z < 54 && Math.abs(x) < 110) || (z > -26 && z < -14);
+const placeTrees = (seed: number, n: number, zr: [number, number], xr: [number, number], skip: (x: number, z: number) => boolean, minD = 3.6) => { const r = rnd(seed); const out: { x: number; z: number; s: number; v: number }[] = []; let guard = 0; while (out.length < n && guard++ < n * 14) { const x = mix(xr[0], xr[1], r()), z = mix(zr[0], zr[1], r()); if (skip(x, z)) continue; if (out.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < minD * minD)) continue; out.push({ x, z, s: 0.75 + r() * 0.7, v: 0.78 + r() * 0.3 }); } return out; };
 const lump = (r: number, y: number, sy = 1) => { const g = new THREE.SphereGeometry(r, 12, 9); g.scale(1, sy, 1); g.translate(0, y, 0); return g.toNonIndexed(); };
 const cedarG = () => memo("cedarG", () => mergeGeometries([lump(1.9, 2.6, 0.95), lump(1.55, 4.2, 0.95), lump(1.2, 5.7, 0.95), lump(0.85, 7.0, 1.0), lump(0.5, 8.0, 1.2)])!);
 const larchG = () => memo("larchG", () => mergeGeometries([lump(1.6, 3.0, 0.9), lump(1.3, 4.5, 0.95), lump(1.0, 5.9, 1.0), lump(0.65, 7.1, 1.1)])!);
@@ -109,8 +109,8 @@ const RealForest: React.FC<{ s: Seas }> = ({ s }) => {
   const L = useMemo(() => ({
     pine: placeTrees(3, 300, [-110, 3], [-130, 130], noGo).concat(placeTrees(13, 80, [66, 130], [-130, 130], () => false)),
     broad: placeTrees(5, 260, [-100, -3], [-130, 130], noGo).concat(placeTrees(15, 50, [64, 120], [-130, 130], () => false)),
-    birch: placeTrees(7, 110, [-40, -5], [-60, 90], (x, z) => noGo(x, z) || (z > -9)),
-    near: placeTrees(21, 12, [-12, -6], [-45, 45], (x) => Math.abs(x) < 16),
+    birch: placeTrees(7, 90, [-40, -5], [-60, 90], (x, z) => noGo(x, z) || (z > -9), 4),
+    near: [] as { x: number; z: number; s: number; v: number }[],
   }), []);
   const aut = (a: string, b: string) => mixC(mixC(a, b, s.win), "#8ed860", s.spr); const on = s.win < 0.6;
   const pineC = mixC(mixC("#3e8a5a", "#d2e2ea", s.win * 0.8), "#4aa86a", s.spr);
@@ -497,18 +497,18 @@ const GrassField: React.FC<{ t: number; s: Seas }> = ({ t, s }) => {
 
 // ---------------------------------------------------------------- cast: positions over time + faces
 
-type Stage = { sit?: number; t0: number; t1?: number; a: V3; b?: V3; pose?: string; rel?: TrainId; hide?: boolean };
-const stageAt = (list: Stage[], t: number, tr: (id: TrainId) => number): { p: V3; mv: boolean; pose: string; hide: boolean; sit: number } => {
+type Stage = { sp?: number; sit?: number; t0: number; t1?: number; a: V3; b?: V3; pose?: string; rel?: TrainId; hide?: boolean };
+const stageAt = (list: Stage[], t: number, tr: (id: TrainId) => number): { p: V3; mv: boolean; pose: string; hide: boolean; sit: number; sp: number } => {
   let cur = list[0]; for (const s of list) if (t >= s.t0) cur = s;
   const rel = cur.rel ? tr(cur.rel) : 0; const off = (v: V3): V3 => [v[0] + rel, v[1], v[2]];
-  if (cur.b && cur.t1 !== undefined && t < cur.t1) { const u = sm(clamp((t - cur.t0) / (cur.t1 - cur.t0))); return { p: [mix(cur.a[0], cur.b[0], u) + rel, mix(cur.a[1], cur.b[1], u), mix(cur.a[2], cur.b[2], u)], mv: true, pose: "walk", hide: !!cur.hide, sit: 0 }; }
-  return { p: off(cur.b ?? cur.a), mv: false, pose: cur.pose ?? "idle", hide: !!cur.hide, sit: cur.sit ?? 0 };
+  if (cur.b && cur.t1 !== undefined && t < cur.t1) { const u = sm(clamp((t - cur.t0) / (cur.t1 - cur.t0))); return { p: [mix(cur.a[0], cur.b[0], u) + rel, mix(cur.a[1], cur.b[1], u), mix(cur.a[2], cur.b[2], u)], mv: true, pose: "walk", hide: !!cur.hide, sit: 0, sp: 0 }; }
+  return { p: off(cur.b ?? cur.a), mv: false, pose: cur.pose ?? "idle", hide: !!cur.hide, sit: cur.sit ?? 0, sp: cur.sp ?? 0 };
 };
 const A_ = ss(4) + 1.3, B_ = T_SPR + 0.3;
 const CONDA: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: A_ - 2.4, t1: A_ - 0.9, a: [17, 0.5, 2.7], b: [7.7, 0.5, 2.7] }, { t0: A_ + 3.4, t1: A_ + 5.0, a: [7.7, 0.5, 2.7], b: [17, 0.5, 2.7] }, { t0: A_ + 5.1, a: [0, 0, 0], hide: true }];
 const CONDB: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: B_ - 2.2, t1: B_ - 0.7, a: [17, 0.5, 2.7], b: [7.7, 0.5, 2.7] }, { t0: B_ + 3.0, t1: B_ + 4.6, a: [7.7, 0.5, 2.7], b: [17, 0.5, 2.7] }, { t0: B_ + 4.7, a: [0, 0, 0], hide: true }];
 const MASTER: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: T_WIN - 2.0, t1: T_WIN + 0.2, a: [-8, 0.5, 2.5], b: [0.2, 0.5, 3.9] }, { t0: T_WIN + 0.2, a: [0.2, 0.5, 3.9], pose: "point" }, { t0: se(5), a: [0, 0, 0], hide: true }, { t0: ss(7) - 3.4, t1: ss(7) - 0.9, a: [-10, 0.5, 2.5], b: [-0.9, 0.5, 2.5] }, { t0: ss(7) - 0.9, t1: ss(7) - 0.4, a: [-0.9, 0.5, 2.5], b: [-0.6, 0.5, 3.5] }, { t0: ss(7) - 0.5, a: [-0.6, 0.5, 3.5], pose: "point" }, { t0: ss(7) + 3.6, a: [0, 0, 0], hide: true }];
-const MIO: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: ss(8) - 3.2, t1: ss(8) - 0.9, a: [12, 0.5, 3.4], b: [2.9, 0.62, 4.85] }, { t0: ss(8) - 0.9, a: [2.9, 0.62, 4.85], pose: "hold", sit: 0.72 }, { t0: ss(8) + 3.4, a: [0, 0, 0], hide: true }];
+const MIO: Stage[] = [{ t0: 0, a: [0, 0, 0], hide: true }, { t0: ss(8) - 3.2, t1: ss(8) - 0.9, a: [12, 0.5, 3.4], b: [2.9, 0.5, 5.45] }, { t0: ss(8) - 0.9, a: [2.9, 0.5, 5.45], pose: "hold", sit: 0.4, sp: 0.55 }, { t0: ss(8) + 3.4, a: [0, 0, 0], hide: true }];
 const HARU: Stage[] = [
   { t0: 0, a: [-1.2, 0.5, 3.1] },
   { t0: 15.4, t1: 16.9, a: [-1.2, 0.5, 3.1], b: [5.4, 0.5, 3.0] },
@@ -526,13 +526,13 @@ const HARU: Stage[] = [
   { t0: ss(6) + 2.6, a: [39, 0, 26.5], pose: "idle" },
   { t0: ss(6) + 4.4, t1: ss(6) + 5.6, a: [39, 0, 26.5], b: [42.5, 0, 24.6] },
   { t0: se(6) - 0.0, a: [-500, 0, 0], hide: true },
-  { t0: SENT[9].start - 0.2, a: [-2.4, 1.1, 1.0], rel: "C", pose: "sleep", sit: 0.72 },
+  { t0: SENT[9].start - 0.2, a: [-2.4, 1.1, 1.0], rel: "C", pose: "sleep", sit: 0.42, sp: 0.55 },
 ];
 const harFaces = (): FaceKey[] => [{ t: 0, e: "neutral" }, { t: ss(0) + 1.0, e: "deadpan" }, { t: ss(2) + 0.2, e: "hopeful" }, { t: 15.5, e: "neutral" }, { t: A_ - 0.6, e: "sleepy" }, { t: A_ + 0.9, e: "smile" }, { t: A_ + 1.6, e: "sleepy" }, { t: ss(4) + 4.3, e: "shock" }, { t: T_WIN + 0.3, e: "worried" }, { t: ss(5) + 2.0, e: "sad" }, { t: ss(5) + 3.4, e: "sad" }, { t: T_SPR + 0.2, e: "determined" }, { t: B_ + 0.8, e: "smile" }, { t: B_ + 1.8, e: "happy" }, { t: ss(6) + 2.4, e: "laugh" }, { t: ss(6) + 3.6, e: "smile" }, { t: ss(6) + 5.0, e: "sad" }, { t: SENT[9].start - 0.4, e: "sleepy" }, { t: SENT[9].start + 3.4, e: "smile" }];
 const crowdFaces = (i: number, pool: string[]): FaceKey[] => Array.from({ length: 40 }, (_, k) => ({ t: k * (1.7 + (i % 3) * 0.3) + i * 0.41, e: pool[(k + i * 3) % pool.length] }));
 const STU: [string, number, number][] = [["yui", -3.0, 1], ["kaito", -1.2, 1], ["aoi", 0.6, 1], ["riku", 2.4, 1], ["ayu", -2.6, -1], ["sora", -0.6, -1], ["nana", 1.4, -1], ["ren", 3.2, -1]];
 const Students: React.FC<{ id: TrainId; x: number; t: number; cam: V3; cheer?: boolean }> = ({ id, x, t, cam, cheer }) => x < -300 ? null : <>
-  {STU.map(([look, lx, sd], i) => <Char key={look} look={look} t={t} p={[x + lx * 1.05, 1.27, sd * 1.0]} cam={cam} scale={0.94} sit={0.8} pose={cheer && i % 2 ? "cheer" : "idle"} yawOverride={sd > 0 ? Math.PI : 0} tint="#fff0e0" seed={40 + i + (id === "B" ? 9 : 0)} face={facePerf(crowdFaces(i + (id === "B" ? 3 : 0), cheer ? ["laugh", "grin", "happy"] : ["happy", "smile", "laugh", "neutral", "grin"]), t, 40 + i)} />)}
+  {STU.map(([look, lx, sd], i) => <Char key={look} look={look} t={t} p={[x + lx * 1.05, 1.1, sd * 1.0]} cam={cam} scale={0.74} sit={0.2} sitPose={0.73} pose={cheer && i % 2 ? "cheer" : i % 3 === 0 ? "cross" : "idle"} yawOverride={sd > 0 ? Math.PI : 0} tint="#fff0e0" seed={40 + i + (id === "B" ? 9 : 0)} face={facePerf(crowdFaces(i + (id === "B" ? 3 : 0), cheer ? ["laugh", "grin", "happy"] : ["happy", "smile", "laugh", "neutral", "grin"]), t, 40 + i)} />)}
 </>;
 
 const TBoards: React.FC = () => <group>{[[-6.4, "timeline"], [-0.9, "timeline2"], [3.7, "timeline3"]].map(([x, n]) => <group key={n as string} position={[x as number, 0.5, 2.9]}><Cy r={0.04} h={2.0} p={[-0.95, 1.0, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><Cy r={0.04} h={2.0} p={[0.95, 1.0, 0]} m={M("#4a4a52", null, 0.6)} s={5} /><mesh position={[0, 1.7, 0]} castShadow><boxGeometry args={[2.1, 1.06, 0.08]} /><meshStandardMaterial map={tj(n as string)} emissive="#fff" emissiveMap={tj(n as string)} emissiveIntensity={0.35} /></mesh></group>)}</group>;
@@ -569,7 +569,7 @@ export const StationWorld: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => {
       <GrassField t={t} s={s} />
       <Weather t={t} cam={cam} s={s} />
       {/* cast */}
-      {!hr.hide ? <Char look="haru" t={t} p={hr.p} cam={cam} scale={1.0} tint="#fff0e0" seed={7} pose={hr.pose as any} sit={hr.sit} gait={0.95} amp={0.95} face={facePerf(harFaces(), t, 7)} /> : null}
+      {!hr.hide ? <Char look="haru" t={t} p={hr.p} cam={cam} scale={1.0} tint="#fff0e0" seed={7} pose={hr.pose as any} sit={hr.sit} sitPose={hr.sp || undefined} gait={0.95} amp={0.95} face={facePerf(harFaces(), t, 7)} /> : null}
       {(() => { const w = stageAt(CONDA, t, tr); return !w.hide ? <Char look="conductor" t={t} p={w.p} cam={cam} scale={1.0} tint="#fff0e0" seed={21} pose={w.mv ? "walk" : "idle"} face={facePerf([{ t: 0, e: "neutral" }, { t: A_ + 1.0, e: "smile" }], t, 21)} /> : null; })()}
       {(() => { const w = stageAt(CONDB, t, tr); return !w.hide ? <Char look="conductor" t={t} p={w.p} cam={cam} scale={1.0} tint="#fff0e0" seed={22} pose={w.mv ? "walk" : "idle"} face={facePerf([{ t: 0, e: "smile" }], t, 22)} /> : null; })()}
       {(() => { const w = stageAt(MASTER, t, tr); return !w.hide ? <Char look="master" t={t} p={w.p} cam={cam} scale={1.0} tint="#fff0e0" seed={9} pose={w.mv ? "walk" : w.pose as any} face={facePerf([{ t: 0, e: "sad" }, { t: ss(5) + 2.2, e: "worried" }, { t: ss(7) - 0.5, e: "think" }, { t: ss(7) + 1.4, e: "deadpan" }], t, 9)} /> : null; })()}

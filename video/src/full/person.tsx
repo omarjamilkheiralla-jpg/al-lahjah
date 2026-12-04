@@ -29,6 +29,7 @@ const shoeGeo = (() => { const g = new THREE.CircleGeometry(0.1, 20); g.scale(1.
 
 type Angles = { as: number; ae: number; bs: number; be: number };
 
+const gestHead = (t: number, ph: number) => Math.pow(Math.max(0, Math.sin(t * 0.9 + ph * 1.7)), 6) * 0.06 - Math.pow(Math.max(0, Math.sin(t * 0.7 + ph * 2.3 + 2)), 6) * 0.05;
 const angles = (pose: Pose, t: number, ph: number, power = 1): Angles => {
   const sw = Math.sin(t * 2.2 + ph);
   switch (pose) {
@@ -68,12 +69,14 @@ export type PersonProps = {
   gait?: number;
   amp?: number;
   noBlink?: boolean;
+  /** seated: legs bend at the hip (thighs forward) and the shins hang to the floor; the value is the shin length factor */
+  sitPose?: number;
   /** expressive face rig (ref looks only): parameters drawn per frame on an overlay */
   face?: FaceP;
 };
 
 export const Person2: React.FC<PersonProps> = ({
-  look, expr = "deadpan", t, position = [0, 0, 0], yaw = 0, scale = 1, seed = 1, pose = "idle", power = 1, lean = 0, tint = "#ffffff", handR, handL, still, stripes, emph = 0, gait = 1, amp = 1, noBlink, face,
+  look, expr = "deadpan", t, position = [0, 0, 0], yaw = 0, scale = 1, seed = 1, pose = "idle", power = 1, lean = 0, tint = "#ffffff", handR, handL, still, stripes, emph = 0, gait = 1, amp = 1, noBlink, face, sitPose,
 }) => {
   const r = useMemo(() => rng(seed), [seed]);
   const ph = useMemo(() => r() * 6, [r]);
@@ -98,8 +101,9 @@ export const Person2: React.FC<PersonProps> = ({
 
   const bob = still ? 0 : Math.sin(t * 2.4 + ph) * 0.012;
   const breathe = 1 + (still ? 0 : Math.sin(t * 2.4 + ph) * 0.02);
-  const nod = still ? 0 : Math.sin(t * 1.3 + ph) * 0.03 + (pose === "sleep" ? 0.12 : 0) + Math.sin(t * 6 + ph) * 0.05 * emph;
-  const ang0 = angles(pose, t, ph, power); const ang = still ? ang0 : { as: ang0.as + Math.sin(t * 1.3 + ph) * 0.06, ae: ang0.ae + Math.sin(t * 1.9 + ph + 1) * 0.09, bs: ang0.bs - Math.sin(t * 1.2 + ph + 2) * 0.06, be: ang0.be - Math.sin(t * 1.7 + ph + 3) * 0.09 };
+  const nod = still ? 0 : Math.sin(t * 1.3 + ph) * 0.06 + gestHead(t, ph) + (pose === "sleep" ? 0.12 : 0) + Math.sin(t * 6 + ph) * 0.05 * emph;
+  const ang0 = angles(pose, t, ph, power); const gest = pose === "idle" ? Math.pow(Math.max(0, Math.sin(t * 0.9 + ph * 1.7)), 6) : 0; const gest2 = pose === "idle" ? Math.pow(Math.max(0, Math.sin(t * 0.7 + ph * 2.3 + 2)), 6) : 0;
+  const ang = still ? ang0 : { as: ang0.as + Math.sin(t * 1.3 + ph) * 0.13 - gest * 0.5, ae: ang0.ae + Math.sin(t * 1.9 + ph + 1) * 0.2 + gest * 1.1, bs: ang0.bs - Math.sin(t * 1.2 + ph + 2) * 0.13 + gest2 * 0.6, be: ang0.be - Math.sin(t * 1.7 + ph + 3) * 0.2 - gest2 * 1.2 };
   const walking = pose === "walk";
   const step = Math.sin(t * 7 * gait + ph);
 
@@ -118,14 +122,14 @@ export const Person2: React.FC<PersonProps> = ({
   );
 
   return (
-    <group position={position} rotation={[0, Math.sign(yaw) * Math.min(Math.abs(yaw) > 0.3 ? 0.18 : Math.abs(yaw), 0.3) + (still ? 0 : Math.sin(t * 0.8 + ph) * 0.15 + (walking ? Math.sin(t * 3.5 * gait + ph) * 0.12 : 0)), 0]} scale={[scale * (Math.abs(yaw) > 0.3 ? Math.sign(yaw) : 1), scale, scale]}>
+    <group position={position} rotation={[0, Math.sign(yaw) * Math.min(Math.abs(yaw) > 0.3 ? 0.18 : Math.abs(yaw), 0.3) + (still ? 0 : Math.sin(t * 0.8 + ph) * 0.24 + (walking ? Math.sin(t * 3.5 * gait + ph) * 0.12 : 0)), 0]} scale={[scale * (Math.abs(yaw) > 0.3 ? Math.sign(yaw) : 1), scale, scale]}>
       {/* legs */}
       <group position={[0, bob * 0.3, 0]}>
         {[-1, 1].map((side) => {
           const sw = walking ? side * step * 0.17 * amp : 0;
           const lift = walking ? Math.max(0, side * step) * 0.07 * Math.min(2, amp) : 0;
           return (
-            <group key={side} position={[side * 0.11, 0.62 + lift, -0.03]} rotation={[0, 0, sw]}>
+            <group key={side} position={[side * (sitPose ? 0.13 : 0.11), 0.62 + lift, sitPose ? 0.42 : -0.03]} rotation={[0, 0, sitPose ? 0 : sw]} scale={[1, sitPose ?? 1, 1]}>
               <mesh geometry={legGeo} material={ink} />
               <mesh geometry={shoeGeo} material={ink} position={[side * 0.055, -0.66, 0.002]} />
               <mesh geometry={shoeGeo} material={rim} scale={[0.5, 0.25, 1]} position={[side * 0.06, -0.625, 0.004]} />
@@ -134,7 +138,7 @@ export const Person2: React.FC<PersonProps> = ({
         })}
       </group>
 
-      <group position={[0, bob, 0]} rotation={[0, 0, lean + (still ? 0 : Math.sin(t * 1.15 + ph) * 0.028 + (walking ? Math.sin(t * 7 * gait + ph) * 0.03 : 0))]}>
+      <group position={[0, bob, 0]} rotation={[0, 0, lean + (still ? 0 : Math.sin(t * 1.15 + ph) * 0.05 + (walking ? Math.sin(t * 7 * gait + ph) * 0.03 : 0))]}>
         {/* back arm (screen-left), drawn behind the torso */}
         <Arm s={ang.as} e={ang.ae} x={-0.27} z={-0.01} prop={handL} />
         <group scale={[L.ref ? 1.16 : 1, breathe * (L.ref ? 1.08 : 1), 1]} position={[0, L.ref ? 1.0 : 0.98, 0]}>
