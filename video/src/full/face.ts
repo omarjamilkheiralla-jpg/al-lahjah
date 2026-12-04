@@ -80,7 +80,7 @@ export const newFaceSurface = makeCanvas;
 export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
   const S = 512; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, S, S);
   const HK = look.hat ? 0.66 : 0.78; g.save(); g.translate(S / 2, S * 0.9); g.scale(HK, HK); g.translate(-S / 2, -S * 0.905);
-  const cx = S / 2, cy = S * 0.5, rx = S * 0.41, ry = S * 0.405, ex = rx * 0.36, ey = cy + ry * 0.02;
+  const cx = S / 2, cy = S * 0.5, rx = S * 0.41, ry = S * 0.405, ex = rx * 0.36, ey = cy + ry * (look.toon ? 0.12 : 0.02);
   const skin = look.skin; const INK = INKD; g.lineCap = "round"; g.lineJoin = "round";
   // depth: soft forehead shadow under the fringe, cheek light, ears, nose, lashes
   if (look.hairStyle !== "bald") { g.save(); g.filter = "blur(14px)"; const fg = g.createLinearGradient(0, cy - ry * 0.62, 0, cy - ry * 0.2); fg.addColorStop(0, "rgba(60,40,40,.34)"); fg.addColorStop(1, "rgba(60,40,40,0)"); g.fillStyle = fg; g.beginPath(); g.ellipse(cx, cy - ry * 0.4, rx * 0.85, ry * 0.22, 0, 0, 7); g.fill(); g.restore(); }
@@ -129,7 +129,7 @@ export const drawFace = (g: CanvasRenderingContext2D, look: Look, P: FaceP) => {
     g.restore();
   };
   const browF = (side: number, brow: number, tilt: number) => {
-    const by = ey - 84 - brow; const xin = cx + side * (ex - 36), xout = cx + side * (ex + 46);
+    const by = ey - (look.toon ? 70 + Math.min(brow, 14) : 84 + brow); const xin = cx + side * (ex - 36), xout = cx + side * (ex + 46);
     if (look.toon) {
       const a: [number, number] = [xout, by + 14 + tilt * 0.35], c: [number, number] = [(xin + xout) / 2 + side * 4, by - 16], b: [number, number] = [xin, by + 4 - tilt]; const N = 14; g.strokeStyle = INK; g.lineCap = "round";
       let px0 = a[0], py0 = a[1]; for (let k = 1; k <= N; k++) { const u = k / N; const x = (1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0]; const y = (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1]; g.lineWidth = 7 + 21 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.95 + 0.04)), 0.7); g.beginPath(); g.moveTo(px0, py0); g.lineTo(x, y); g.stroke(); px0 = x; py0 = y; }

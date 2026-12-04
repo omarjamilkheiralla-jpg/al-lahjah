@@ -125,7 +125,7 @@ export const Person2: React.FC<PersonProps> = ({
           const sw = walking ? side * step * 0.17 * amp : 0;
           const lift = walking ? Math.max(0, side * step) * 0.07 * Math.min(2, amp) : 0;
           return (
-            <group key={side} position={[side * 0.11, 0.7 + lift, 0.001]} rotation={[0, 0, sw]}>
+            <group key={side} position={[side * 0.11, 0.6 + lift, -0.03]} rotation={[0, 0, sw]}>
               <mesh geometry={legGeo} material={ink} />
               <mesh geometry={shoeGeo} material={ink} position={[side * 0.055, -0.66, 0.002]} />
               <mesh geometry={shoeGeo} material={rim} scale={[0.5, 0.25, 1]} position={[side * 0.06, -0.625, 0.004]} />
