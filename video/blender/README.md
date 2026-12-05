@@ -7,3 +7,10 @@
 - Real sound effects (Freesound, CC0): `../public/japan/real_sfx/`.
 
 Sources: quaternius.com (CC0), polyhaven.com (CC0), ambientcg.com (CC0), freesound.org (CC0 filter).
+
+## Photoreal library (Poly Haven, CC0) is NOT in git (too big)
+Run on your PC (needs Python 3): 
+    python fetch_hdri_textures.py   # 20 HDRI skies (2k) + 70 textures (1k): about 270 MB
+    python fetch_models.py          # photoreal props and sapling trees (about 400 MB)
+Files land in `library/`. `photoreal_test.py` builds a test scene from them; `photoreal_test.png` is the result (17 s on CPU here).
+The huge hero trees (fir_tree_01 465 MB, jacaranda 205 MB) are skipped; fir_sapling_medium looks good and is lighter.
