@@ -1,0 +1,307 @@
+SUBMIT BY 1.15.2027
+SUBMIT NOW
+WATCH FILMS
+GET STARTED
+FLICK TV
+PRICING
+FLICKPEDIA
+COMMUNITY
+English
+Timeline
+Overview
+At a Glance
+1
+Definitions
+2
+Eligibility
+3
+Categories & Entries
+4
+Film Requirements
+5
+Prohibited Content
+6
+Awards
+7
+Judging & Audience Choice
+8
+Verification & Disqualification
+9
+Rights & Licensing
+10
+Your Responsibilities
+11
+Liability
+12
+Schedule Changes
+13
+General
+FAQ
+← Festival Information
+Film Festival Rules
+
+Effective: September 29, 2026 · Last updated: November 19, 2026
+
+We're so glad you're here. The Flick AI Film Festival celebrates director-led filmmaking: the tools are changing, but story, taste and intent still belong to the filmmaker. We kept these Rules short, clear and fair. Still unsure about something? Reach out (Section 13) before you submit, and we'll help you get it right.
+
+Timeline
+MILESTONE	DATE
+Submissions open	September 29, 2026
+Submission deadline	January 15, 2027, 11:59 PM PT
+Screening & Official Selection	Jan 16 - Feb 4, 2027
+Official Selection notified	February 5, 2027
+Final Jury review & Audience Choice voting	Feb 6 - Feb 19, 2027
+Virtual premiere & winners announced	February 20, 2027
+
+In short: we may finish screening or announce results earlier than the dates above, but we will never move your submission deadline earlier. If dates change, the timeline at flick.art/festival is always the current schedule.
+
+Overview
+
+The Flick AI Film Festival (the "Festival") is a free, global online festival for filmmakers using AI to bring their visions to life. It is organized by Flick ("Flick," "we," "us"). These Official Rules are the single source of truth for eligibility, submissions, judging and awards. If anything on the website or in marketing conflicts with this document, these Rules govern. By submitting, you agree to these Rules and to Flick's Terms of Service and Privacy Policy.
+
+All submitted films are automatically published to FlickTV at flick.art/tv.
+
+Void where prohibited by law.
+
+At a Glance
+ITEM	DETAILS
+Who can enter	Filmmakers worldwide. Under 18s may enter with parent or guardian consent. Solo or teams of up to 4.
+Cost	Free to submit. Free to attend the virtual premiere.
+Categories	AI Short Film, AI Long Form, AI Animation, AI Music Video, AI Vertical Drama, AI Commercial / Branded Spot, AI LGBTQ+ Film
+Entries	Multiple entries welcome. Each must be a separate, standalone film.
+Eligible films	Completed on or after March 1, 2026. Previously published films are eligible.
+Language	Any language, with English subtitles.
+Tools	Flick is encouraged end-to-end. Outside tools are allowed — just list them in your submission notes.
+Required to submit	Your film via flick.art/festival + a public social post of the film with the Flick Festival watermark.
+Judging	Independent jury, judged story first. Audience Choice decided by community votes on FlickTV.
+Your rights	You keep full ownership. Flick never trains AI models on submitted films.
+1. Definitions
+
+In short: a few terms we use throughout, so nothing feels like jargon later.
+
+Entry — a single, standalone film submitted to the Festival.
+Entrant — an individual filmmaker, or each member of a team.
+Team Lead — the person who submits on behalf of a team; the team's main contact.
+FlickTV — Flick's public viewing platform at flick.art/tv, where all Entries are published.
+Complete Submission — the required components in Section 4 that every Entry must include.
+Official Selection — the Entries chosen from the eligible pool to go to the jury and to Audience Choice voting.
+Audience Choice Award — the award given to the Official Selection film with the most valid community votes on FlickTV.
+2. Eligibility
+
+In short: anyone, anywhere can enter. Under 18? You can still submit with a parent or guardian's consent. Teams of up to 4 are welcome.
+
+The Festival is open to filmmakers worldwide, except where prohibited by law.
+You may enter solo or as a team of up to 4 people. One person submits as Team Lead, and team members are locked at submission.
+Entrants under 18 may submit their own films, but must provide the name and contact of a parent or legal guardian who consents to these Rules on their behalf, including the public social post (Section 4) and the rights in Section 9. We may contact them to verify consent.
+Not eligible: Flick employees, jury members, anyone involved in screening or selection, and their immediate family or household members. This keeps judging fair.
+3. Categories & Entries
+
+In short: pick the category that fits your film. Enter as many separate films as you like — each one counts on its own.
+
+CATEGORY	RUNTIME & REQUIREMENTS
+AI Short Film	1–20 minutes. Any genre or approach. We judge story first. Originality, emotional resonance, and craft matter more than your toolset.
+AI Long Form	20+ minutes. Any genre or approach. At this length we're looking for films that hold: consistent characters and worlds, a story that earns its runtime, pacing that carries past twenty minutes.
+AI Animation	Any style or technique, at any length. In animation we also weigh control: characters that hold their design shot to shot, motion that feels authored rather than accidental.
+AI Music Video	Any genre or approach. Here we also weigh how tightly image and track lock together. You must have rights to the track: original, licensed, or used with the artist's permission.
+AI Vertical Drama	Shot for 9:16. Any genre or approach. Submit a single standalone episode or a series pilot. Here we also weigh whether the work is genuinely built for vertical rather than cropped into it.
+AI Commercial / Branded Spot	Under 3 minutes. Spec and client work both welcome, judged no differently. Here we also weigh the idea and whether you'd remember it a day later. Label spec work as spec.
+AI LGBTQ+ Film	Any style or length. Push the boundaries of queer cinema through AI film. Tell stories that capture authentic LGBTQ+ experiences, and let us help amplify them.
+Credits count toward total runtime.
+There is no cap on the number of Entries, but each must be a separate, standalone film. The same film (or substantially the same film) may not be entered more than once or in multiple categories.
+We may move an Entry to a better-fitting category.
+4. Film Requirements
+
+In short: your film must be finished on or after March 1, 2026, have English subtitles, and meet your category's runtime. Use Flick or any other tools — just tell us what you used. Then post your film publicly with the Flick Festival watermark.
+
+REQUIREMENT	DETAILS
+Completion date	Completed on or after March 1, 2026.
+Language	Any language, with English subtitles.
+Runtime	Per category (Section 3). Credits count toward runtime.
+Prior release	Previously published films are eligible.
+Watermark	The official Flick Film Festival watermark MUST be included in the version you post to FlickTV and social media, in the top right corner (see Watermark).
+Tools
+
+We encourage using Flick end-to-end, from scriptwriting through generation, editing and post-production. Films made with outside tools (e.g. DaVinci Resolve, Premiere Pro, other AI tools) remain fully eligible — list which tools you used and why in your submission notes.
+
+Watermark
+
+Download the official Flick Festival watermark from flick.art/festival and add it to your final cut.
+
+HORIZONTAL, 1920 × 1080
+About 400px wide, 20px from the top and right
+VERTICAL, 1080 × 1920
+Put it in the top right corner for the whole film.
+At 1080p, scale the PNG to about 400px wide, 20px from the top and right edges. At 4K, double it: roughly 800px wide, 40px in.
+Complete Submission
+
+Every Entry must include, before the deadline:
+
+Your film, submitted through flick.art/festival.
+A public social post of your film with the Flick Festival watermark on YouTube (@Flickart-ai), Instagram (@flickartai), TikTok (@flick.art) and/or X (@flickartHQ). Paste the link into your submission form, and tag us. We especially encourage posting on YouTube.
+
+The post must come from a public account and be viewable without logging in — not private, close friends or followers-only. Keep your post public through the virtual premiere on February 20, 2027; deleting or hiding it may make your Entry ineligible. Removals outside your control, like a platform suspension, may be excused with notice.
+
+The social post is a submission requirement, not a judging criterion. The jury evaluates the film itself, never its views or engagement. Entries missing the social post are marked incomplete.
+
+5. Prohibited Content
+
+In short: any genre, style or subject is welcome. We only rule out content that could put you, us or someone else at legal or real-world risk.
+
+Entries containing any of the following will be disqualified at any stage, including after an award is announced:
+
+Hate speech or content that promotes discrimination or harassment
+Pornographic or explicitly sexual content
+Gratuitous violence, or violence against real individuals
+Third-party intellectual property (characters, brands, logos, music, footage) used without permission
+The likeness or voice of a real, identifiable person without their consent, including deepfakes presented as real
+Any sexualized, exploitative or abusive depiction of minors, including AI-generated characters who appear to be minors
+Illegal, defamatory or rights-violating content, or misinformation presented as fact
+6. Awards
+
+In short: All selected films will receive official selection laurels and will be featured in our live virtual premiere in February. All participants will receive a certificate and Flick platform credits.
+
+AWARD	WINNERS	PRIZE
+Best Film	1	$10,000 cash, one year of Flick Pro, and an invitation to the Flick Filmmaker Residency Program.
+Best Animation	1	$5,000 cash, bonus Flick credits, and a mentorship session.
+Best Direction	1	$2,500 cash and a 1:1 mentorship session with one of Flick's founders.
+Best Story	1	$2,000 cash and a story development session with the Flick team.
+Best Visual	1	$2,000 cash, bonus Flick credits, and a mentorship session.
+Best Technical Innovation	1	$2,000 cash, bonus Flick credits, and a session with Flick's 3D team.
+Best LGBTQ+ Film	1	$2,000 cash. Celebrating the AI film that best uplifts queer identities and experiences, with bonus Flick credits and special recognition across Flick channels.
+Audience Choice	1	$2,000 cash, awarded to the film that receives the most votes on FlickTV during the voting window, with bonus Flick credits and special recognition across Flick channels.
+One award per film. A film that wins another award is not also eligible for Audience Choice; the award moves to the next film by valid votes.
+Too few eligible Entries. If an award doesn't receive enough eligible Entries, we may leave it unawarded or combine it with another.
+Prizes are non-transferable. Team prizes go to the Team Lead, who is responsible for sharing them with the team.
+7. Judging & Audience Choice
+
+In short: we screen every Entry, choose the Official Selection, then two things happen at once: our jury picks the award winners, and the community votes on FlickTV for Audience Choice.
+
+Screening. The Flick team checks every Entry against Sections 2–5: eligibility, runtime, content and a Complete Submission. Entries that don't qualify don't move forward.
+Official Selection. From the eligible Entries, our team selects films for the Official Selection using the judging criteria below.
+Jury and community, in parallel.
+Jury → Award Winners. Our jury reviews the Official Selection and selects a winner in each award. Jurors recuse themselves from any film they have a conflict with.
+Community → Audience Choice. The Official Selection is open for voting on FlickTV during the voting window. Any registered Flick user can vote, limited to 1 vote per film.
+Judging criteria
+Storytelling — narrative clarity, emotional resonance, point of view
+Direction — intent and control behind every creative choice
+Originality — fresh ideas and creative ambition
+Craft — visuals, sound, editing and pacing
+Thoughtful use of AI — how AI serves the filmmaker's vision, not which tools were used
+
+Fair voting. Sharing your film and asking your community to vote is welcome and encouraged. Bots, fake accounts, purchased votes and coordinated fake activity are not allowed. We may remove suspicious votes and remove a film from Audience Choice if we find manipulation tied to it.
+
+Our jury brings together respected voices across filmmaking, technology and academia, including an Emmy Award–winning producer and former Universal Television creative executive, former Disney screenwriters, leading AI builders, researchers from organizations such as OpenAI, and USC professors. All jury and selection decisions are final.
+
+8. Verification & Disqualification
+
+In short: we may ask for proof of how your film was made before announcing winners. Breaking these Rules will get an Entry disqualified.
+
+Verification. Before announcing winners, we may ask for project files, generation history, source materials or proof of rights, and for identity or guardian consent confirmation. Not responding within 7 days may result in forfeiting the award, which then moves to the next eligible film.
+
+Grounds for disqualification include:
+
+Submitting someone else's work as your own
+Content prohibited under Section 5, or material you don't have rights to
+An incomplete submission, including a missing, private or deleted social post
+Vote manipulation
+Refusing to provide requested materials
+Any material violation of these Rules
+
+If a violation is found after an award is announced, we may revoke the award and ask for any prize to be returned.
+
+9. Rights & Licensing
+
+In short: your film stays yours. You let us show it on FlickTV and share short clips to promote the Festival. We never train AI models on your film.
+
+You keep your rights. Filmmakers retain full ownership and copyright of their work.
+
+By submitting, you grant Flick a non-exclusive, worldwide, royalty-free license to:
+
+Host your film on FlickTV. Publish and stream the full film on FlickTV (flick.art/tv) and screen it at the Festival premiere and related Festival events. You may request removal of your film from FlickTV at any time after February 20, 2027 by contacting us. Removal from FlickTV doesn't affect clips already shared under the promotional license.
+Promote the Festival. Use excerpts of up to 1 minute, stills and film credits across Flick's owned channels, including short-form social posts, and make technical edits needed for each platform (cropping, resizing, captioning and format changes).
+
+We will credit you wherever the format allows. This license does not permit Flick to train AI models on submitted films.
+
+10. Your Responsibilities
+
+In short: by submitting, you confirm the film is yours and you have the rights to everything in it.
+
+By submitting an Entry, you confirm that:
+
+The film is your (or your team's) original work.
+You own or have secured all rights to everything in it, including music, footage, likenesses and third-party materials, and your use follows the terms of any tools you used.
+Any real, identifiable person depicted has given their consent.
+The film contains no content prohibited under Section 5.
+All information you give us, including guardian consent where required, is accurate.
+
+You are solely responsible for any claims arising from your Entry or unlicensed material in it.
+
+11. Liability
+
+The Festival is not responsible for lost, corrupted or incomplete submissions, or for technical issues affecting submission, judging, voting or the livestream.
+
+12. Schedule Changes
+
+We may extend any date in the Festival. Submission deadlines will never be moved earlier or shortened. We may finish screening, judging or announcements earlier than scheduled. Any change will be posted on the timeline at flick.art/festival.
+
+13. General
+
+Flick may update these Rules, change the event format or schedule, disqualify Entries that violate these Rules, and make final decisions on eligibility, selection and awards. Material updates will be announced on the Festival website. Submitting a film means you accept these Rules.
+
+Questions? Reach us here.
+
+FAQ
+Does it cost anything to enter?
+Do I have to make my film on Flick?
+I'm under 18. Can I enter?
+Can I enter as a team?
+Can I submit more than one film?
+My film is already online. Is it still eligible?
+Do I have to post my film on social media?
+How do I add the watermark?
+Where will my film be shown?
+Will Flick use my film to train AI?
+How are winners chosen?
+When will I hear back?
+
+We Handle AI, You Direct Films
+
+RESOURCES
+PRICING
+BLOG
+DOCS
+TUTORIALS
+COMPARISONS
+AI TOOLS
+COMMUNITY
+FLICK AI FILM FESTIVAL
+FILMMAKER RESIDENCY
+CREATIVE PARTNERS
+MIT AI FILM HACK
+COMPANY
+ABOUT
+ENTERPRISE
+CONTACT US
+BRAND GUIDELINES
+CAREERS
+PRIVACY POLICY
+TERMS OF USE
+SOCIAL
+DISCORD
+X (TWITTER)
+YOUTUBE
+LINKEDIN
+INSTAGRAM
+TIKTOK
+REDDIT
+© 2026 FLICKART, Inc.
+English
+简体中文
+繁體中文
+日本語
+한국어
+Français
+Deutsch
+Español
+Italiano
+Português (Brasil)
