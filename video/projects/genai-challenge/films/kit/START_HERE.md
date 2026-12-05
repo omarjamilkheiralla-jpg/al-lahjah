@@ -1,0 +1,5 @@
+# Submission kit (tonight, entries close Saturday 5 Dec 23:59 UAE time)
+Each folder = one film: start_frames/ (8 AI pictures, 9:16), PROMPTS.txt (video prompt per shot), captions.srt, voiceover.wav (AI voice, you can replace with your own).
+Rules (globalgenaichallenge.com): film up to 60 s, MP4 1080p+, 16:9 or 9:16, max 100 MB; AI tools create the footage; your own idea and edit; list tools and main prompts; rights to music and voice; no offensive/misleading content; under 18 needs a parent or guardian; only enter if you live in the UAE and are a student aged 16-25.
+Plan: 1) pick ONE film (best starting point: 1_jebel_jais or 5_liwa_dunes). 2) For each shot, upload start_frames/shotN.png to an image-to-video tool and paste the video prompt. 3) Download each 5 s clip. 4) Edit in CapCut or DaVinci Resolve: voiceover first, clips on top, captions from captions.srt, music from Suno. 5) Export MP4 1080p vertical, under 100 MB. 6) Upload at globalgenaichallenge.com/upload.html with the tools used and the main prompts.
+Make the idea your own: change the story, the place or the lines so it is your idea, not only ours.
