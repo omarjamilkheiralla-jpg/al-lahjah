@@ -1,0 +1,192 @@
+{
+ "train_arrive_brake": [
+  {
+   "id": "509148",
+   "title": "Arrival of the train at Santiago de Compostela train station",
+   "author": "Mixigodo",
+   "license": "CC0",
+   "seconds": "123.192000",
+   "file": "lib/train_arrive_brake_509148.mp3"
+  },
+  {
+   "id": "416998",
+   "title": "416998",
+   "author": "?",
+   "license": "?",
+   "seconds": "31.033469",
+   "file": "lib/train_arrive_brake_416998.mp3"
+  }
+ ],
+ "railway_crossing_bell": [
+  {
+   "id": "650317",
+   "title": "Japanese Railway Level Crossing Electronic Beeping Loop.",
+   "author": "JotrainG",
+   "license": "CC0",
+   "seconds": "2.063673",
+   "file": "lib/railway_crossing_bell_650317.mp3"
+  }
+ ],
+ "diesel_train_interior": [
+  {
+   "id": "860228",
+   "title": "860228",
+   "author": "?",
+   "license": "?",
+   "seconds": "112.032000",
+   "file": "lib/diesel_train_interior_860228.mp3"
+  },
+  {
+   "id": "576962",
+   "title": "Train, riding, interior, horn, rumble, VIA rail, Ontario, 10.mp3",
+   "author": "TRP",
+   "license": "CC0",
+   "seconds": "72.336000",
+   "file": "lib/diesel_train_interior_576962.mp3"
+  }
+ ],
+ "train_door_open": [
+  {
+   "id": "349144",
+   "title": "Tilt Train Door Open/Close 1A",
+   "author": "Yoyodaman234",
+   "license": "CC0",
+   "seconds": "10.176000",
+   "file": "lib/train_door_open_349144.mp3"
+  },
+  {
+   "id": "168446",
+   "title": "168446",
+   "author": "?",
+   "license": "?",
+   "seconds": "180.960000",
+   "file": "lib/train_door_open_168446.mp3"
+  }
+ ],
+ "footsteps_gravel": [
+  {
+   "id": "384890",
+   "title": "Knight Right Footstep on Gravel 5 (With Chainmail)",
+   "author": "Ali_6868",
+   "license": "CC0",
+   "seconds": "0.548571",
+   "file": "lib/footsteps_gravel_384890.mp3"
+  },
+  {
+   "id": "384880",
+   "title": "Right Gravel Footstep 5",
+   "author": "Ali_6868",
+   "license": "CC0",
+   "seconds": "0.600816",
+   "file": "lib/footsteps_gravel_384880.mp3"
+  }
+ ],
+ "footsteps_snow": [
+  {
+   "id": "384423",
+   "title": "Footstep in the snow_01 [RAW]",
+   "author": "cabled_mess",
+   "license": "CC0",
+   "seconds": "1.200000",
+   "file": "lib/footsteps_snow_384423.mp3"
+  },
+  {
+   "id": "432285",
+   "title": "snow footsteps (outside recording)",
+   "author": "Nimlos",
+   "license": "CC0",
+   "seconds": "40.986122",
+   "file": "lib/footsteps_snow_432285.mp3"
+  }
+ ],
+ "wind_forest": [
+  {
+   "id": "854010",
+   "title": "Forest ambience near a farm",
+   "author": "LukaCafuka",
+   "license": "CC0",
+   "seconds": "259.608000",
+   "file": "lib/wind_forest_854010.mp3"
+  },
+  {
+   "id": "459981",
+   "title": "Strong Wind",
+   "author": "florianreichelt",
+   "license": "CC0",
+   "seconds": "43.572245",
+   "file": "lib/wind_forest_459981.mp3"
+  }
+ ],
+ "crickets_evening": [
+  {
+   "id": "746366",
+   "title": "Southern Summer Evening Ambience with Crickets 5",
+   "author": "RyanKingArt",
+   "license": "CC0",
+   "seconds": "45.087347",
+   "file": "lib/crickets_evening_746366.mp3"
+  },
+  {
+   "id": "848305",
+   "title": "Evening Crickets Night Ambience Car Interior Cane Ridge TN T7",
+   "author": "tickle_feet_frida",
+   "license": "CC0",
+   "seconds": "21.096000",
+   "file": "lib/crickets_evening_848305.mp3"
+  }
+ ],
+ "birds_morning": [
+  {
+   "id": "874864",
+   "title": "Morning Birds Chirping in Bangladesh",
+   "author": "Kabirbd02",
+   "license": "CC0",
+   "seconds": "180.793469",
+   "file": "lib/birds_morning_874864.mp3"
+  },
+  {
+   "id": "860231",
+   "title": "260623_055825_Taiwan Chiayi Alishan Ogasawara Lookout - June Early Morning - Forest Birds & Dawn Ambience_\u53f0\u7063\u5609\u7fa9\u963f\u91cc\u5c71\u5c0f\u7b20\u539f\u89c0\u666f\u53f06\u6708_\u6e05\u6668",
+   "author": "BayTsai",
+   "license": "CC0",
+   "seconds": "40.032000",
+   "file": "lib/birds_morning_860231.mp3"
+  }
+ ],
+ "alarm_clock": [
+  {
+   "id": "369880",
+   "title": "Alarm clock beep close perspective.wav",
+   "author": "SpliceSound",
+   "license": "CC0",
+   "seconds": "24.408000",
+   "file": "lib/alarm_clock_369880.mp3"
+  },
+  {
+   "id": "171043",
+   "title": "Mechanical alarm clock is ticking (SLAVA).wav",
+   "author": "ST303",
+   "license": "CC0",
+   "seconds": "121.560000",
+   "file": "lib/alarm_clock_171043.mp3"
+  }
+ ],
+ "crowd_cheer_small": [
+  {
+   "id": "858309",
+   "title": "Small Crowd Applause",
+   "author": "miuziqa",
+   "license": "CC0",
+   "seconds": "5.760000",
+   "file": "lib/crowd_cheer_small_858309.mp3"
+  },
+  {
+   "id": "462362",
+   "title": "Small applause",
+   "author": "Breviceps",
+   "license": "CC0",
+   "seconds": "4.519184",
+   "file": "lib/crowd_cheer_small_462362.mp3"
+  }
+ ]
+}
