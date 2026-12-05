@@ -1,0 +1,107 @@
+{
+ "style": "cinematic, golden hour, warm light, soft haze, 35mm film, natural colors, shallow depth of field, realistic, no text, no logos, no watermark",
+ "films": {
+  "1_jebel_jais": {
+   "title": "The Mountain Above the Desert",
+   "lines": [
+    "Everyone knows the UAE for sand and skyscrapers.",
+    "So why does this country have a mountain you can fly down?",
+    "Jebel Jais is the highest peak in the UAE, nearly two kilometres up.",
+    "At sunrise, the desert is still dark, but the summit is already gold.",
+    "Then comes the zipline, almost three kilometres long, billed as the longest in the world.",
+    "Down below, the heat is waiting. Up here, it's cool, quiet, and nobody told you it existed.",
+    "The UAE's best surprise isn't in the city. It's above it."
+   ],
+   "shots": [
+    "Wide shot of a dark desert at pre-dawn, dunes in blue shadow, a faint orange line on the horizon, distant city glow",
+    "A mountain road snaking up a rocky mountain in the UAE at dawn, a single car with headlights, aerial view",
+    "Summit of a rugged desert mountain at sunrise, the peak lit gold while the valley below is still in shadow, thin mist",
+    "Gloved hands clipping a carabiner onto a zipline harness, mountain sunrise behind, close-up",
+    "First-person view launching down a very long zipline over a deep rocky valley, speed, the mountain below",
+    "A rider flying along a steel zipline cable above a vast rocky canyon, golden light, tiny against the mountains",
+    "Misty mountain peaks above the clouds, far below a hot hazy desert plain, aerial view",
+    "Wide view of a whole mountain range at sunrise with the desert beyond, quiet and awe-filled"
+   ]
+  },
+  "2_mangroves": {
+   "title": "The Forest That Grows in Salt Water",
+   "lines": [
+    "Less than fifteen minutes from downtown Abu Dhabi, there's a forest that grows in salt water.",
+    "It covers nineteen square kilometres, and you explore it by kayak.",
+    "Slide between the roots and the city disappears.",
+    "Herons stand still. Flamingos wade past. A turtle surfaces beside your paddle.",
+    "These trees clean the air, shelter young fish, and protect the coast.",
+    "Hidden gems aren't always far away. Sometimes they're just quiet."
+   ],
+   "shots": [
+    "Abu Dhabi skyline seen across calm water at dawn, green mangrove trees in the foreground",
+    "A single kayak entering a channel between green mangroves, morning light, aerial view",
+    "Looking down at dark green mangrove roots and clear shallow water, soft light",
+    "A grey heron standing perfectly still in shallow water among mangrove roots, golden light",
+    "Pink flamingos wading in calm water at sunrise with mangroves behind",
+    "A sea turtle surfacing near a kayak paddle in clear green water",
+    "Silhouette of a person in a kayak among mangroves at sunset, mirror reflections",
+    "Aerial view of a green mangrove forest meeting a calm sea with a city skyline far in the haze"
+   ]
+  },
+  "3_hatta_pool": {
+   "title": "The Pool You Have to Earn",
+   "lines": [
+    "There's a pool in the UAE you can't drive to. You have to walk.",
+    "Past the rocks, over the stones, until the path opens up and the water appears, cool, clear, and hidden between the mountains.",
+    "Nobody here is rushing.",
+    "Down the road in Hatta, you can kayak across the dam, with the mountains watching.",
+    "Some places hide on purpose. The reward for finding them is that you feel like you did it yourself."
+   ],
+   "shots": [
+    "A dusty trail winding between rocky desert mountains, a lone hiker seen from behind, morning light",
+    "Close-up of hiking boots stepping over smooth stones on a mountain path",
+    "Reveal of a hidden turquoise rock pool between tall rocky mountains, clear water, sunlight",
+    "A person swimming in a clear turquoise mountain pool seen from behind, small in the frame, rocks around, peaceful",
+    "A kayak crossing a calm blue mountain reservoir in Hatta, mountains reflecting in the water",
+    "Barren brown rocky desert mountains at dusk above a calm reservoir, no snow, no trees, dry arid Hajar mountains, a few stars appearing"
+   ]
+  },
+  "4_al_ain_oasis": {
+   "title": "The Oasis That Plays Water Like Music",
+   "lines": [
+    "In a desert country, shade is the greatest luxury.",
+    "In Al Ain, date palms grow under a roof of their own leaves.",
+    "Water arrives through the falaj, ancient channels that carry it to every garden.",
+    "People have farmed here for a very long time, and in 2011 UNESCO recognised it as a World Heritage Site.",
+    "Walk the narrow paths and the temperature drops, the noise fades, and the desert waits outside.",
+    "The most advanced idea in the UAE might be the oldest one."
+   ],
+   "shots": [
+    "Shimmering desert heat haze over pale sand and a far line of green palm trees",
+    "Entering a shady date palm grove along a narrow mud-walled path, sunlight through palm leaves",
+    "Sunbeams filtering down through tall date palm fronds onto the ground, dappled light",
+    "A narrow stone water channel (falaj) with clear water flowing between palm trees",
+    "An adult Emirati farmer in a white kandura picking ripe golden dates from a date palm, seen from behind, warm light",
+    "A narrow shaded path through an oasis with old mud walls and palms, peaceful",
+    "Aerial view of a dense green date palm oasis surrounded by pale desert sand, golden hour, realistic, drone photo",
+    "Slow wide shot of the oasis at sunset, warm light, palms silhouetted"
+   ]
+  },
+  "5_liwa_dunes": {
+   "title": "Where the Sand Never Ends",
+   "lines": [
+    "Drive far enough into the Empty Quarter and the road runs out.",
+    "What's left is silence, giant dunes, and a sky so full of stars it hurts.",
+    "Liwa feels untouched, because it almost is.",
+    "A single tent, a single fire, and a thousand stories.",
+    "The UAE is famous for being new. But here, it is ancient, and it is waiting for you to be quiet enough to hear it."
+   ],
+   "shots": [
+    "An empty desert highway disappearing into huge orange dunes at sunset",
+    "Giant sand dune crest with sharp wind-carved edge at golden hour, a long shadow",
+    "Footprints leading up a smooth sand dune at sunset",
+    "A lone traditional tent glowing warm at night in a vast dark desert under many stars",
+    "A small campfire with a traditional Arabic coffee pot dallah beside it on the sand at night",
+    "The Milky Way over silhouetted desert dunes, a dark blue night sky full of stars",
+    "Soft wind blowing sand across a dune ridge at dawn, pink and gold light",
+    "First light over endless desert dunes, quiet, vast, ancient"
+   ]
+  }
+ }
+}
