@@ -39,12 +39,12 @@ def make_mole(name="Mole", loc=(0, 0, 0), size=1.0, fur=(0.09, 0.09, 0.11), skin
         o.rotation_euler = (math.radians(90) + math.sin(a) * 0.5, math.cos(a) * 0.5 * 0, math.cos(a) * 0.5); nose.append(o)
     _sphere(name + "_nosecore", 0.07, (0, -1.7, 1.52), (1, 1, 1), 16, sk)
     for s in (-1, 1):
-        parts.append(_sphere(f"{name}_eye{s}", 0.095, (s * 0.34, -1.08, 1.82), (1, 0.8, 1), 24, eye))
-        _sphere(f"{name}_eh{s}", 0.03, (s * 0.31, -1.15, 1.87), (1, 1, 1), 12, _mat(name + "_hl", (1, 1, 1), 0.1))
+        parts.append(_sphere(f"{name}_eye{s}", 0.125, (s * 0.36, -1.14, 1.8), (1, 0.85, 1), 32, eye))
+        _sphere(f"{name}_eh{s}", 0.035, (s * 0.33, -1.25, 1.86), (1, 1, 1), 12, _mat(name + "_hl", (1, 1, 1), 0.1)); _sphere(f"{name}_lid{s}", 0.15, (s * 0.36, -1.12, 1.84), (1, 0.7, 0.9), 24, body_skin)
         # big spade paws with claws
         paw = _sphere(f"{name}_paw{s}", 0.34, (s * 0.92, -0.62, 0.95), (1.0, 0.45, 1.25), 32, sk)
         paw.rotation_euler = (0, math.radians(s * -20), math.radians(s * 12))
-        for k in range(4): _cone(f"{name}_claw{s}{k}", 0.045, 0.01, 0.22, (s * (0.92 + (k - 1.5) * 0.17), -0.78, 0.5), (math.radians(180), 0, math.radians((k - 1.5) * 8)), _mat(name + "_claw", (0.9, 0.85, 0.8), 0.4))
+        for k in range(4): _cone(f"{name}_claw{s}{k}", 0.045, 0.01, 0.22, (s * (0.92 + (k - 1.5) * 0.15), -0.7, 0.5), (math.radians(165), 0, math.radians((k - 1.5) * 10)), _mat(name + "_claw", (0.9, 0.85, 0.8), 0.4))
         _sphere(f"{name}_foot{s}", 0.28, (s * 0.5, -0.1, 0.12), (1, 1.4, 0.5), 24, sk)
     _cone(name + "_tail", 0.1, 0.03, 0.4, (0, 1.1, 0.7), (math.radians(-60), 0, 0), body_skin)
     # fur on a merged emitter
