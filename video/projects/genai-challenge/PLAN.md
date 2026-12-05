@@ -31,6 +31,6 @@ Script:
 ## What we have
 - Blender 5.3 (cloud + your PC), CC0 buildings/trains/transport/furniture, animated men/women (low-poly), real train/crossing/footstep/ambience sounds (Freesound CC0), photoreal skies, textures, props and sapling trees (Poly Haven CC0).
 ## What is missing
-- A cat (look for a CC0 cat model/animation), realistic people, a Japanese-style station. Voice + music (we can use Kokoro and our synthesized score, or real CC0 music).
+- A cat: NOT found. Checked Poly Haven (only a cat statue) and the Quaternius animal packs (Alpaca, Bull, Cow, Deer, Donkey, Fox, Horse, Husky, ShibaInu, Stag, Wolf, Llama, Pig, Pug, Sheep, Zebra: no cat). Options: you download a free cat from Sketchfab (CC0/CC-BY, needs your login) or Mixamo-style site; or I build a simple stylized cat in Blender; or switch the story to a Shiba Inu (a Japanese dog we do have), realistic people, a Japanese-style station. Voice + music (we can use Kokoro and our synthesized score, or real CC0 music).
 ## Render
 - Needs the AMD driver fix (Blender found no GPU), then HIP render on the RX 6800M.
