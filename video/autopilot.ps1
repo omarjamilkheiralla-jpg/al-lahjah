@@ -10,7 +10,7 @@ Set-Location (Split-Path -Parent $MyInvocation.MyCommand.Path)   # the video fol
 $repo = (git config --get remote.origin.url) -replace '\.git$','' -replace '^.*github.com[:/]',''
 while ($true) {
   Write-Host ("[{0}] checking..." -f (Get-Date -Format "HH:mm:ss"))
-  git pull --no-edit origin $branch 2>&1 | Out-Null
+  git pull --no-rebase --no-edit origin $branch 2>&1 | Write-Host
   $q = Get-Content "engine\queue.json" -Raw | ConvertFrom-Json
   foreach ($v in $q.videos) {
     $dir = ($v.project -replace '/', '\')
