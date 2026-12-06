@@ -1,0 +1,12 @@
+{
+  "videos": [
+    {
+      "id": "tama-station",
+      "project": "projects/tama-station",
+      "date": "2026-12-07",
+      "status": "queued",
+      "approved": {},
+      "youtube_id": null
+    }
+  ]
+}
