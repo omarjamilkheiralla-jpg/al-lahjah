@@ -1,10 +1,11 @@
 # Unlikely True autopilot (runs on your PC). Leave this window open.
-# Every 10 minutes it: pulls new work from GitHub, renders every queued video whose script AND stills you approved,
+# Every 10 minutes it: pulls new work from GitHub, renders every queued video (approval wait is OFF by the user's decision; see $requireApproval),
 # puts final.mp4 + cover.png on a public GitHub Release (so Claude can schedule it in Buffer),
 # and pushes your approvals (engine\queue.json) so Claude can see them. It never approves anything and never posts.
 # One-time setup:  gh auth login   (GitHub CLI, free: winget install GitHub.cli)
 $ErrorActionPreference = "Continue"
 $branch = "claude/magical-cannon-9igec5"
+$requireApproval = $false   # user decision 2026-12-06: "u dont need approval". Set to $true to wait for engine approvals again.
 Set-Location (Split-Path -Parent $MyInvocation.MyCommand.Path)   # the video folder
 $repo = (git config --get remote.origin.url) -replace '\.git$','' -replace '^.*github.com[:/]',''
 while ($true) {
@@ -13,7 +14,7 @@ while ($true) {
   $q = Get-Content "engine\queue.json" -Raw | ConvertFrom-Json
   foreach ($v in $q.videos) {
     $dir = ($v.project -replace '/', '\')
-    $ok = $v.approved.script -and $v.approved.stills
+    $ok = (-not $requireApproval) -or ($v.approved.script -and $v.approved.stills)
     $final = Join-Path $dir "final.mp4"
     if ($ok -and -not (Test-Path $final) -and (Test-Path (Join-Path $dir "render.bat"))) {
       Write-Host "RENDERING $($v.id) ..."
