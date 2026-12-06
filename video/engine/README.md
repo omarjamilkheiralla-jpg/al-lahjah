@@ -22,6 +22,13 @@
 5. Edit `engine/config.json` for publish time and time zone (default 17:00, +04:00).
 6. The API cannot pin comments: the engine prints the pinned comment for you to paste.
 
+## Connecting YouTube so Claude can schedule from its side
+Best way: add a scheduler connector in claude.ai (Settings > Connectors): Buffer, Metricool or Windsor.ai (all list YouTube). Sign in to your YouTube channel inside it once. Those apps are already approved by Google, so their uploads avoid the "forced private" limit of a home-made API key. Claude then schedules approved videos through the connector, one per day. The engine's approvals and gates still come first.
+Fallback: the Google API key route above (engine upload --go on your PC).
+
+## Posting time
+Default 16:00 US Eastern (-05:00). Sources: Buffer 1.8M-video study (Fri 4/6/7 pm), SocialPilot (Fri 4-7 pm). Replace with your own channel's best hour after 2-3 weeks of data.
+
 ## Limits (honest)
 - Cloud cannot render the final video (no GPU); your PC does it.
 - Each video type is built by hand so far; a reusable template (one world, new script in, video out) is the next big step to raise the number of videos per week.
