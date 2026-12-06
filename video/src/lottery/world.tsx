@@ -17,6 +17,50 @@ const lamp = (x: number, y: number, z: number, k: number) => (
   </group>
 );
 
+
+const PAL = ["#e0302a", "#f2a62a", "#2f9f93", "#3a6fc0", "#f2d64a", "#8a4aa8", "#4a9a4e", "#f2f0e6", "#d85a8a", "#e8782a"];
+const rr = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const mat = (c: string, r = 0.55) => M(c, null, r);
+/** real 3D stock on the shelves, counter clutter, wall decor, trim: the shop must never look empty */
+const ShopDetails: React.FC = () => (
+  <group>
+    {/* shelves: 4 units x 4 boards, each board filled with cans / boxes / bottles of varied size */}
+    {[-5.5, -1.8, 1.8, 5.5].map((x, u) => <group key={u} position={[x, 0, -4.3]}>
+      {[0.55, 1.25, 1.95, 2.65].map((y, b) => <group key={b}>
+        <Bx g={[2.9, 0.07, 0.62]} p={[0, y - 0.04, 0]} m={mat("#cdbfa6", 0.7)} />
+        {Array.from({ length: 9 }, (_, i) => { const k = u * 40 + b * 10 + i; const kind = Math.floor(rr(k) * 3); const c = PAL[Math.floor(rr(k + 5) * PAL.length)]; const hgt = 0.26 + rr(k + 9) * 0.22; const xx = -1.25 + i * 0.31 + (rr(k + 2) - 0.5) * 0.05;
+          return kind === 0 ? <Cy key={i} r={0.1} h={hgt} p={[xx, y + hgt / 2, 0]} m={mat(c, 0.35)} s={12} />
+            : kind === 1 ? <Bx key={i} g={[0.24, hgt + 0.06, 0.2]} p={[xx, y + (hgt + 0.06) / 2, 0]} m={mat(c, 0.6)} />
+            : <group key={i} position={[xx, y, 0]}><Cy r={0.075} h={hgt * 0.7} p={[0, hgt * 0.35, 0]} m={mat(c, 0.25)} s={12} /><Cy r={0.03} h={hgt * 0.35} p={[0, hgt * 0.85, 0]} m={mat("#f2f0e6", 0.4)} s={8} /></group>; })}
+      </group>)}
+      <Bx g={[0.08, 3.0, 0.7]} p={[-1.5, 1.5, 0]} m={mat("#cdbfa6", 0.7)} /><Bx g={[0.08, 3.0, 0.7]} p={[1.5, 1.5, 0]} m={mat("#cdbfa6", 0.7)} />
+    </group>)}
+    {/* counter clutter */}
+    <group position={[-1.2, 0.9, 0.05]}>
+      <Cy r={0.2} h={0.34} p={[0, 0.17, 0]} m={M("#dff0f0", null, 0.15, undefined, 1, { transparent: true, opacity: 0.55 })} s={18} />
+      {Array.from({ length: 14 }, (_, i) => <Sp key={i} r={0.05} p={[Math.cos(i * 2.4) * 0.12 * rr(i), 0.06 + (i % 5) * 0.055, Math.sin(i * 2.4) * 0.12 * rr(i + 3)]} m={mat(PAL[i % PAL.length], 0.3)} />)}
+      <Cy r={0.21} h={0.05} p={[0, 0.36, 0]} m={mat("#e0302a", 0.4)} s={18} />
+    </group>
+    <group position={[0.6, 0.9, 0.1]}>{[0, 1, 2, 3].map((i) => <Bx key={i} g={[0.34, 0.06, 0.2]} p={[0, 0.04 + i * 0.07, 0]} m={mat(PAL[(i * 3) % PAL.length], 0.5)} r={[0, i * 0.18, 0]} />)}</group>
+    <group position={[-3.0, 0.9, 0.0]}><Cy r={0.08} h={0.16} p={[0, 0.08, 0]} m={mat("#2a2c34")} s={10} />{[0, 1, 2].map((i) => <Cy key={i} r={0.012} h={0.26} p={[(i - 1) * 0.03, 0.22, 0]} m={mat(PAL[i])} s={5} rot={[0, 0, (i - 1) * 0.25]} />)}</group>
+    <group position={[3.0, 0.9, -0.1]}><Cy r={0.11} h={0.16} p={[0, 0.08, 0]} m={mat("#b8552a", 0.8)} s={12} /><Sp r={0.16} p={[0, 0.3, 0]} m={mat("#3f8a3a", 0.8)} sc={[1, 1.2, 1]} /><Sp r={0.12} p={[0.1, 0.26, 0.05]} m={mat("#4fa04a", 0.8)} /></group>
+    <group position={[2.8, 0.9, 0.35]}><Cy r={0.14} h={0.05} p={[0, 0.025, 0]} m={M("#d8b040", null, 0.25, undefined, 1, { metalness: 0.6 })} s={16} /><Sp r={0.06} p={[0, 0.1, 0]} m={M("#d8b040", null, 0.25, undefined, 1, { metalness: 0.6 })} /></group>
+    {/* scratch-ticket rack on the counter */}
+    <group position={[-2.0, 0.9, 0.35]}><Bx g={[0.7, 0.45, 0.06]} p={[0, 0.25, 0]} m={mat("#2a2c34")} r={[-0.2, 0, 0]} />{[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => <Bx key={`${r}${c}`} g={[0.18, 0.08, 0.02]} p={[(c - 1) * 0.21, 0.1 + r * 0.1, 0.05 + r * 0.01]} m={mat(PAL[(r * 3 + c) % PAL.length], 0.5)} r={[-0.2, 0, 0]} />))}</group>
+    {/* posters + wall clock + wall trim */}
+    {[[-8.82, 3.2, -1.5, 0], [-8.82, 3.2, 1.0, 1]].map(([x, y, z, k], i) => <mesh key={i} position={[x as number, y as number, z as number]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[1.0, 1.4]} /><meshStandardMaterial color={PAL[(Number(k) * 4 + 1) % PAL.length]} roughness={0.6} /></mesh>)}
+    <group position={[-3.6, 4.0, -5.0]}><Cy r={0.4} h={0.08} p={[0, 0, 0]} m={mat("#fdfaf0", 0.4)} rot={[Math.PI / 2, 0, 0]} s={28} /><Bx g={[0.025, 0.28, 0.02]} p={[0, 0.13, 0.06]} m={mat("#2a2c34")} /><Bx g={[0.022, 0.2, 0.02]} p={[0.08, 0.0, 0.06]} m={mat("#2a2c34")} r={[0, 0, -1.2]} /></group>
+    <Bx g={[18, 0.28, 0.12]} p={[0, 0.14, -5.0]} m={mat("#efe6d4", 0.7)} />
+    <Bx g={[0.12, 0.28, 18]} p={[-8.85, 0.14, 0]} m={mat("#efe6d4", 0.7)} />
+    {/* door mat, magazine rack, cooler along the right of the counter */}
+    <Bx g={[1.7, 0.03, 0.9]} p={[-7.2, 0.015, 3.2]} m={mat("#3a2a24", 0.95)} />
+    <group position={[-7.6, 0, -1.0]}><Bx g={[1.3, 1.5, 0.3]} p={[0, 0.75, 0]} m={mat("#c98a3a", 0.7)} />{[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => <Bx key={`${r}${c}`} g={[0.26, 0.34, 0.03]} p={[-0.45 + c * 0.3, 0.45 + r * 0.42, 0.17]} m={mat(PAL[(r * 4 + c + 2) % PAL.length], 0.4)} r={[-0.15, 0, 0]} />))}</group>
+    <group position={[7.0, 0, -3.6]}><Bx g={[2.4, 2.2, 1.0]} p={[0, 1.1, 0]} m={mat("#e8eef0", 0.35)} /><Bx g={[2.0, 1.8, 0.04]} p={[0, 1.1, 0.52]} m={M("#a8d0e0", null, 0.1, "#a8d0e0", 0.35, { transparent: true, opacity: 0.55 })} />{[0, 1, 2].map((r) => Array.from({ length: 6 }, (_, c) => <Cy key={`${r}${c}`} r={0.085} h={0.3} p={[-0.8 + c * 0.32, 0.45 + r * 0.52, 0.2]} m={mat(PAL[(r * 6 + c) % PAL.length], 0.3)} s={10} />))}</group>
+    {/* ceiling light panels */}
+    {[-4, 0, 4].map((x) => [-3, 1.5].map((z) => <Bx key={`${x}${z}`} g={[1.6, 0.05, 0.7]} p={[x, 5.36, z]} m={M("#fffbe8", null, 0.3, "#fffbe8", 1.1)} cast={false} />))}
+  </group>
+);
+
 /** convenience store: checkered floor, green/orange walls, shelves, counter with register, window, door */
 export const Shop: React.FC<{ daylight?: boolean }> = ({ daylight = true }) => (
   <group>
@@ -47,6 +91,7 @@ export const Shop: React.FC<{ daylight?: boolean }> = ({ daylight = true }) => (
     {/* door on the left wall */}
     <Bx g={[0.2, 3.1, 1.8]} p={[-8.82, 1.55, 3.2]} m={M("#b0562b", null, 0.6)} /><mesh position={[-8.7, 1.8, 3.2]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[1.2, 1.4]} /><meshBasicMaterial map={ltx("outside")} /></mesh>
 <mesh position={[0, 5.4, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[18, 18]} /><meshStandardMaterial map={ltx("ceil")} roughness={0.9} side={THREE.DoubleSide} /></mesh>
+    <ShopDetails />
     {lamp(-3, 4.6, 0.5, 1)}{lamp(3, 4.6, 0.5, 2)}{lamp(0, 4.6, 4.5, 3)}
     <hemisphereLight args={[daylight ? "#fff4e0" : "#8a9ac8", "#b8aa94", daylight ? 1.1 : 0.5]} />
     <directionalLight color="#fff0d0" intensity={1.3} position={[6, 12, 8]} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-10} shadow-camera-right={10} shadow-camera-top={10} shadow-camera-bottom={-10} shadow-camera-near={1} shadow-camera-far={40} shadow-bias={-0.0006} />

@@ -36,6 +36,12 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 - Instagram/YouTube links: `pip install yt-dlp`, download to the scratchpad, make a frame sheet with ffmpeg (`fps=1/2,scale=270:-1,tile=6x4`), read it. Audio transcription with faster-whisper failed (av version error). The user sends reference videos to LEARN CRAFT from (hooks, pacing, lighting, character acting), NOT to copy their topics or format. They also want the Blender-style finishing steps (lighting, fog, wet ground, glow, grain) applied to OUR videos keeping our format.
 - Spiral (mentioned in a reference ad) is only a writing tool, not a 3D/video tool; the "5,000+ tools" claim has no source.
 
+## CHARACTER AND WORLD KIT (user complaint: other sessions made poor characters and empty worlds; ALWAYS use this)
+- Characters: every character MUST be a toon look (`look.toon = true`, cream skin #f6e8d0, nose/ears/lash false, brush-stroke hair via `hairStyle`, pattern shirt, optional cap/bow/skirt/glasses) defined in `video/src/full/paint.ts` (see the V/G tables and the `LOT` block at the end). Rendered by `Char` in `video/src/eiffel/kit.tsx` with `facePerf` faces. NEVER use a plain `ref` look without `toon` (grey, flat, poor). Each person: different hair, colour, pattern.
+- Worlds: never an empty box. Fill every set with real 3D stock and clutter (see `ShopDetails` in `video/src/lottery/world.tsx`: shelf goods, jars, racks, clock, posters, trim, cooler, light panels), real textures (Poly Haven `video/blender/fetch_hdri_textures.py`), real Quaternius models (`video/public/models`, `video/blender/assets`: buildings, furniture, trains, vehicles), real CC0 sounds (`video/public/japan/real_sfx`). Add lighting finish: fog, bloom, grain, vignette.
+- Reference for the lottery-town style the user loves: `video/reference/style_lottery/` (cream round heads, thick outline, sweat drops, checkered floor, colourful shelves, bold captions with the current word in yellow).
+- Check every new video's stills against this kit BEFORE showing the user.
+
 ## Where things are
 - `video/src/japan/*` station video (Hokkaido valley, 25 shots, real tree models, trains, characters). `video/render_station.bat` renders it and the cover.
 - `video/src/full/*`, `video/src/eiffel/kit.tsx`: toon character system (paint, face, person).
