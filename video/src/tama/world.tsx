@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import React, { useMemo } from "react";
-import { Bx, Cy, Sp, Glow, M, memo, rnd, Sky, type V3 } from "../eiffel/kit";
+import { Bx, Cy, Sp, Glow, M, memo, rnd, type V3 } from "../eiffel/kit";
 import { bake, texOf } from "../japan/models";
 import { ttx } from "./tex";
 import { sm, clamp } from "./timeline";
@@ -11,7 +11,7 @@ export const PY = 0.55; // platform surface height (people stand here)
 
 /* ---------------------------------------------------------------- real trees (Quaternius) */
 const SPT: Record<string, { bark: string; leaf: string }> = { MapleTree: { bark: "MapleTree_Bark.jpg", leaf: "MapleTree_Leaves_BW.png" }, BirchTree: { bark: "BirchTree_Bark.jpg", leaf: "Leaves_BW.png" }, NormalTree: { bark: "MapleTree_Bark.jpg", leaf: "Leaves_BW.png" }, PineTree: { bark: "PineTree_Bark.jpg", leaf: "PineTree_Leaves.png" }, Bush: { bark: "Bush_Leaves.png", leaf: "Bush_Leaves.png" } };
-const treeMat = (sp: string, leaf: boolean, tint: string) => memo(`tm${sp}${leaf}${tint}`, () => { const t = SPT[sp] ?? SPT.MapleTree; const m = new THREE.MeshStandardMaterial({ map: texOf(leaf ? t.leaf : t.bark) ?? null, roughness: 0.9, side: leaf ? THREE.DoubleSide : THREE.FrontSide, alphaTest: leaf ? 0.5 : 0, color: leaf ? tint : "#a08468" }); if (leaf) { m.emissive.set(tint); m.emissiveIntensity = 0.3; } return m; });
+const treeMat = (sp: string, leaf: boolean, tint: string) => memo(`tm${sp}${leaf}${tint}`, () => { const t = SPT[sp] ?? SPT.MapleTree; const m = new THREE.MeshStandardMaterial({ map: texOf(leaf ? t.leaf : t.bark) ?? null, roughness: 0.9, side: leaf ? THREE.DoubleSide : THREE.FrontSide, alphaTest: leaf ? 0.5 : 0, color: leaf ? tint : "#a08468" }); if (leaf) { m.emissive.set(tint); m.emissiveIntensity = 0.55; } return m; });
 const Tree: React.FC<{ name: string; h: number; p: V3; ry: number; tint: string }> = ({ name, h, p, ry, tint }) => {
   const sp = name.split("_")[0];
   return <group position={p} rotation={[0, ry, 0]}>{bake(name, h).map((part, i) => <mesh key={i} geometry={part.geo} material={part.kinds.map((k) => treeMat(sp, k === "leaf" || k === "flower" || k === "grass", tint))[0]} castShadow />)}</group>;
@@ -37,8 +37,9 @@ export const Station: React.FC<{ staffed?: boolean; sunset?: number }> = ({ staf
   const sun = sunset;
   return (
     <group>
-      <Sky p={[0, 0, 0]} />
-      <mesh position={[0, 60, -170]}><planeGeometry args={[520, 160]} /><meshBasicMaterial map={ttx("sky")} fog={false} /></mesh>
+      <mesh position={[0, 50, -175]}><planeGeometry args={[560, 190]} /><meshBasicMaterial map={ttx(sun > 0.5 ? "skyDusk" : "sky")} fog={false} /></mesh>
+      <mesh position={[-175, 50, 20]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[560, 190]} /><meshBasicMaterial map={ttx(sun > 0.5 ? "skyDusk" : "sky")} fog={false} /></mesh>
+      <mesh position={[175, 50, 20]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[560, 190]} /><meshBasicMaterial map={ttx(sun > 0.5 ? "skyDusk" : "sky")} fog={false} /></mesh>
       {/* far hills */}
       {[[-90, 24], [-20, 34], [60, 28], [130, 22]].map(([x, h], i) => <mesh key={i} position={[x, 0, -120]} scale={[1.8, h / 30, 1]}><sphereGeometry args={[34, 20, 12]} /><meshStandardMaterial color={["#6a9a7a", "#5a8a74", "#7aa88a", "#628e78"][i]} roughness={1} /></mesh>)}
       {/* ground, gravel bed, platform */}

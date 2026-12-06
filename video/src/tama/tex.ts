@@ -19,7 +19,7 @@ const cal = (year: string, month: string, day: number) => () => cv(512, 640, (g,
 }, false);
 const calicoTex = (seed: number) => () => cv(256, 256, (g, w, h) => {
   g.fillStyle = "#f7f1e4"; g.fillRect(0, 0, w, h); const r = rnd(seed);
-  for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? "#e8892f" : "#2a2024"; g.beginPath(); g.ellipse(r() * w, r() * h, 22 + r() * 40, 18 + r() * 34, r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 12; i++) { g.fillStyle = i % 3 ? "#e8892f" : "#2a2024"; g.beginPath(); g.ellipse(r() * w, r() * h, 10 + r() * 22, 9 + r() * 18, r() * 3, 0, 7); g.fill(); }
   speck(g, w, h, seed, 400, 0.05);
 }, false);
 const catFace = (mode: "open" | "happy" | "blink") => () => cv(256, 256, (g, w, h) => {
@@ -54,6 +54,7 @@ export const TT: Record<string, () => THREE.CanvasTexture> = {
   coin: () => cv(64, 64, (g) => { g.fillStyle = "#f2c53d"; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.strokeStyle = "#a87a14"; g.lineWidth = 4; g.stroke(); g.fillStyle = "#a87a14"; g.font = `34px ${LIL}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("¥", 32, 34); }, false),
   tag: () => cv(256, 128, (g, w, h) => { g.fillStyle = "#f2c53d"; g.fillRect(0, 0, w, h); g.strokeStyle = "#a87a14"; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = "#6a4a0a"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, "たま", w / 2, 70, w - 60, 70); }, false),
   cal2006: cal("2006", "APR", 1), cal2007: cal("2007", "JAN", 5),
+  skyDusk: () => cv(32, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#7a86c0"); gr.addColorStop(0.65, "#f2c898"); gr.addColorStop(1, "#ffd8a0"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false),
   sky: () => cv(32, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#7fc4ee"); gr.addColorStop(0.7, "#f6f0d8"); gr.addColorStop(1, "#ffe6b8"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false),
   face_open: catFace("open"), face_happy: catFace("happy"), face_blink: catFace("blink"),
   fur0: calicoTex(11), fur1: calicoTex(23), fur2: calicoTex(37), fur3: calicoTex(51), fur4: calicoTex(67), fur5: calicoTex(83),

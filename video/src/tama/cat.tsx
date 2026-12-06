@@ -38,7 +38,7 @@ export const Cat: React.FC<{ t: number; p?: V3; ry?: number; scale?: number; see
         {tag ? <mesh position={[0, 0.36, 0.265]} rotation={[-0.15, 0, 0]}><planeGeometry args={[0.13, 0.065]} /><meshBasicMaterial map={ttx("tag")} /></mesh> : null}
       </group>
       {/* tail: a chain of small balls that sways */}
-      {[0, 1, 2, 3, 4, 5].map((i) => { const a = tail * (i / 5); return <Ball key={i} r={0.052 - i * 0.002} p={[Math.sin(a) * i * 0.075 + 0.2 * (i > 0 ? 1 : 0.4), 0.1 + i * 0.045, -0.2 - i * 0.03]} map={fur} line={1.12} />; })}
+      {[0, 1, 2, 3, 4, 5].map((i) => { const a = tail * (i / 5); return <Ball key={i} r={0.052 - i * 0.002} p={[0.04 + Math.sin(a) * i * 0.07, 0.12 + i * 0.058, -0.22 - Math.cos(a) * i * 0.012]} map={fur} line={1.12} />; })}
       {/* head */}
       <group position={[0, 0.7, 0.05]} rotation={[0, head, 0]}>
         <Ball r={0.21} p={[0, 0, 0]} sc={[1.12, 0.95, 1]} map={fur} />

@@ -24,7 +24,7 @@ const ez = (u: number) => { const k = clamp(u); return 0.55 * k + 0.45 * sm(k); 
 const K = (l: [number, string][]): FaceKey[] => l.map(([t, e]) => ({ t, e }));
 const TINT = "#fff6e6";
 const OFF = 100; // the company office lives at its own x offset
-const CS = 1.3; // cat scale
+const CS = 1.0; // cat scale
 const T0: V3 = [0, PY + 0.5, 3.4]; // Tama on her stool
 const ch = (id: string, look: string, t: number, p: V3, c: V3, seed: number, keys: FaceKey[], extra: Partial<React.ComponentProps<typeof Char>> = {}) =>
   <Char key={id} look={look} t={t} p={p} cam={c} scale={1.12} tint={TINT} seed={seed} face={facePerf(keys, t, seed)} {...extra} />;
@@ -43,15 +43,15 @@ const stool = <Bx g={[0.95, 0.5, 0.75]} p={[0, PY + 0.25, 3.4]} m={M("#ffffff", 
 const SHOTS: Shot[] = [
   { id: "estab", at: 0, cam: (u) => ({ p: lv([-34, 20, 34], [-12, 7, 16], ez(u)), l: [0, PY + 0.6, 3.5], fov: mix(48, 44, u) }),
     render: (t, c) => <><Station />{stool}{tama(t, 0, "open", "master", true)}{walker("a", "yui", t, 0, 6, [-9, PY, 2.4], [-3, PY, 2.4], c, 5, K([[0, "happy"]]))}{walker("b", "kaito", t, 0, 6, [9, PY, 2.6], [3, PY, 2.6], c, 6, K([[0, "happy"]]))}</> },
-  { id: "tamaCU", at: 2.4, cam: (u) => ({ p: lv([0.9, PY + 0.75, 5.3], [0.5, PY + 0.75, 4.5], ez(u)), l: [0, PY + 0.85, 3.4], fov: mix(36, 32, u), roll: 0.04 * (1 - u) }),
+  { id: "tamaCU", at: 2.4, cam: (u) => ({ p: lv([0.9, PY + 1.2, 5.0], [0.5, PY + 1.25, 4.3], ez(u)), l: [0, PY + 1.15, 3.4], fov: mix(34, 30, u), roll: 0.04 * (1 - u) }),
     render: (t) => <><Station />{stool}{tama(t, 0, "happy", "master", true)}</> },
-  { id: "name", at: ss(1), cam: (u) => ({ p: lv([-3.5, PY + 1.1, 5.2], [-1.5, PY + 1.0, 5.0], ez(u)), l: [0, PY + 0.9, 3.4], fov: 36 }),
+  { id: "name", at: ss(1), cam: (u) => ({ p: lv([-2.8, PY + 1.3, 5.0], [-1.4, PY + 1.25, 4.6], ez(u)), l: [0, PY + 1.15, 3.4], fov: 34 }),
     render: (t) => <><Station />{stool}{tama(t, 0.5, "open", "master", true)}</> },
-  { id: "sign", at: ss(1) + 2.2, cam: (u) => ({ p: lv([3, PY + 1.2, 2.0], [1, PY + 1.9, 2.4], ez(u)), l: [0, PY + 2.7, 6.0], fov: 52 }),
+  { id: "sign", at: ss(1) + 2.2, cam: (u) => ({ p: lv([3, PY + 1.6, 1.8], [1.5, PY + 1.9, 2.2], ez(u)), l: [0, PY + 2.6, 6.0], fov: 54 }),
     render: (t) => <><Station />{stool}{tama(t, 0, "open", "master", true)}</> },
   { id: "window", at: ss(2), cam: (u) => ({ p: lv([-6, PY + 1.5, 2.9], [-3.8, PY + 1.5, 3.6], ez(u)), l: [-2.6, PY + 1.4, 6.0], fov: 48 }),
     render: (t, c) => <><Station staffed={false} />{ch("s1", "conductor", t, walk(t, ss(2) + 0.6, ss(2) + 3.6, [-3.1, PY, 5.0], [-15, PY, 3.2]).p, c, 21, K([[0, "sad"]]), { pose: "walk", handR: <mesh position={[0, -0.1, 0.08]}><boxGeometry args={[0.3, 0.24, 0.24]} /><meshStandardMaterial color="#b8884a" /></mesh> })}{ch("s2", "master", t, walk(t, ss(2) + 0.9, ss(2) + 3.9, [-2.2, PY, 5.0], [-15.8, PY, 3.6]).p, c, 22, K([[0, "worried"]]), { pose: "walk" })}</> },
-  { id: "leave", at: ss(2) + 3.4, cam: (u) => ({ p: lv([-9, PY + 0.9, 1.8], [-11, PY + 1.0, 2.0], ez(u)), l: [-12, PY + 1.2, 3.2], fov: 40 }),
+  { id: "leave", at: ss(2) + 3.4, cam: (u) => ({ p: lv([-3.5, PY + 1.2, 1.9], [-6, PY + 1.2, 2.2], ez(u)), l: [-14, PY + 1.3, 3.4], fov: 44 }),
     render: (t, c) => <><Station staffed={false} />{ch("s1", "conductor", t, walk(t, ss(2) + 0.6, ss(2) + 6.6, [-3.1, PY, 5.0], [-26, PY, 3.2]).p, c, 21, K([[0, "sad"]]), { pose: "walk" })}{ch("s2", "master", t, walk(t, ss(2) + 0.9, ss(2) + 6.9, [-2.2, PY, 5.0], [-27, PY, 3.6]).p, c, 22, K([[0, "worried"]]), { pose: "walk" })}</> },
   { id: "beg", at: ss(3), off: OFF, cam: (u) => ({ p: lv([-3.2, 1.5, 2.6], [-1.6, 1.45, 1.6], ez(u)), l: [0, 1.1, -1.2], fov: 50 }),
     render: (t, c) => <><Office />{ch("w", "obaa", t, [-0.6, 0, -0.2], c, 31, K([[0, "worried"], [ss(3) + 2.0, "sad"]]), { lean: 0.22, pose: "hold", emph: 0.6 })}{ch("p", "pres", t, [0.4, 0, -2.9], c, 32, K([[0, "deadpan"], [ss(3) + 2.8, "think"]]))}{[[-1.3, 0.5, 1], [-0.7, 1.0, 2], [0.15, 0.7, 3]].map(([x, z, s], i) => <Cat key={i} t={t} p={[x, 0, z]} ry={0.3 * i} scale={0.9} seed={s} face={i === 1 ? "happy" : "open"} />)}</> },
@@ -60,21 +60,21 @@ const SHOTS: Shot[] = [
   { id: "ceremony", at: ss(4), cam: (u) => ({ p: lv([-6, PY + 1.9, -1.5], [-3, PY + 1.6, -0.2], ez(u)), l: [0, PY + 1.0, 3.6], fov: 50 }),
     render: (t, c) => <><Station /><mesh position={[0, PY + 2.7, 5.0]}><planeGeometry args={[5.4, 1.35]} /><meshBasicMaterial map={ttx("banner")} /></mesh>{[-2.8, 2.8].map((x) => <Cy key={x} r={0.06} h={3.2} p={[x, PY + 1.6, 5.0]} m={M("#6a4a30", null, 0.8)} s={8} />)}{stool}{tama(t, 0, "open", "none", false)}{ch("pr", "pres", t, [1.4, PY, 3.0], c, 41, K([[0, "proud"], [ss(4) + 2.0, "smile"]]), { pose: "hold" })}{fanRing(t, c, 7, [[0, "happy"], [ss(4) + 2.4, "grin"]], { pose: "cheer", power: 0.5 })}<mesh position={[-4.2, PY + 1.3, 2.4]}><planeGeometry args={[1.0, 1.25]} /><meshBasicMaterial map={ttx("cal2007")} /></mesh><Cy r={0.04} h={1.3} p={[-4.2, PY + 0.65, 2.35]} m={M("#6a4a30", null, 0.8)} s={6} /></> },
   { id: "cap", at: ss(4) + 2.3, cam: (u) => ({ p: lv([0.6, PY + 1.4, 5.2], [0.3, PY + 1.2, 4.6], ez(u)), l: [0.4, PY + 1.2, 3.4], fov: 36 }),
-    render: (t, c) => { const u = ez((t - tc) / 0.6); const from: V3 = [1.0, PY + 1.15, 3.1], to: V3 = [0, PY + 0.5 + 1.17 * CS / 1.3, 3.45]; const pos = lv(from, to, u); pos[1] += Math.sin(Math.PI * clamp((t - tc) / 0.6)) * 0.35;
+    render: (t, c) => { const u = ez((t - tc) / 0.6); const from: V3 = [1.0, PY + 1.15, 3.1], to: V3 = [0, PY + 1.45, 3.45]; const pos = lv(from, to, u); pos[1] += Math.sin(Math.PI * clamp((t - tc) / 0.6)) * 0.35;
       return <><Station />{stool}{tama(t, 0, "open", "none", false)}{ch("pr", "pres", t, [1.5, PY, 3.0], c, 41, K([[0, "proud"]]), { pose: "hold" })}{t < tc + 0.6 ? <group position={pos}><Cy r={0.19} h={0.12} p={[0, 0.06, 0]} m={M("#22305a", null, 0.6)} s={20} /><Cy r={0.2} h={0.04} p={[0, 0, 0]} m={M("#f2c53d", null, 0.4)} s={20} /></group> : null}{t > tc + 0.5 ? <Glow p={[0, PY + 1.9, 3.5]} s={1.8} c="#fff0b0" o={0.5 * (1 - clamp((t - tc - 0.5) / 0.8))} /> : null}</>; } },
-  { id: "greet", at: ss(5), cam: (u) => ({ p: lv([3.0, PY + 0.9, 5.0], [2.0, PY + 1.0, 4.6], ez(u)), l: [0, PY + 1.0, 3.4], fov: 42 }),
+  { id: "greet", at: ss(5), cam: (u) => ({ p: lv([2.4, PY + 1.3, 5.0], [1.6, PY + 1.3, 4.5], ez(u)), l: [0, PY + 1.2, 3.4], fov: 42 }),
     render: (t, c) => <><Station />{stool}{tama(t, 0.3, "happy", "master", true)}{["yui", "salary", "kid"].map((lk, i) => walker(`g${i}`, lk, t, ss(5) + i * 0.9, ss(5) + 3.5 + i * 0.9, [9 - i * 1.2, PY, 2.3], [-9, PY, 2.3], c, 51 + i, K([[0, "happy"], [ss(5) + 1.5 + i, "smile"]])))}</> },
-  { id: "pay", at: ss(5) + 2.6, cam: (u) => ({ p: lv([0.2, PY + 2.6, 4.2], [0.2, PY + 1.7, 3.9], ez(u)), l: [0.1, PY + 0.5, 3.4], fov: 40, roll: -0.04 }),
+  { id: "pay", at: ss(5) + 2.6, cam: (u) => ({ p: lv([0.3, PY + 2.8, 4.6], [0.3, PY + 2.0, 4.3], ez(u)), l: [0.5, PY + 0.8, 3.5], fov: 44, roll: -0.04 }),
     render: (t) => <><Station />{stool}{tama(t, 0, "happy", "master", true)}<Bx g={[0.8, 0.3, 0.55]} p={[1.15, PY + 0.15, 3.6]} m={M("#b8884a", null, 0.8)} /><Cans p={[1.15, PY + 0.3, 3.6]} n={12} /></> },
   { id: "crowd", at: ss(6), cam: (u) => ({ p: lv([-9, PY + 3.2, -2.5], [-5, PY + 2.4, -1.0], ez(u)), l: [0, PY + 1.0, 3.6], fov: 52 }),
     render: (t, c) => <><Station />{stool}{tama(t, 0, "happy", "master", true)}{Array.from({ length: 8 }, (_, i) => { const side = i % 2 ? 1 : -1; return walker(`c${i}`, FANS[(i * 3) % FANS.length], t, ss(6) + i * 0.35, ss(6) + 2.8 + i * 0.35, [side * 26, PY, 2.4 + (i % 3) * 0.6], [side * (1.4 + (i >> 1) * 0.9), PY, 4.2 + (i % 2) * 0.5], c, 60 + i, K([[0, "happy"], [ss(6) + 3 + i * 0.1, "grin"]]), { handR: i % 3 === 0 ? phone : undefined }); })}</> },
-  { id: "graph", at: ss(6) + 2.0, cam: (u) => ({ p: lv([-3.8, PY + 1.4, 5.4], [-3.9, PY + 1.5, 4.6], ez(u)), l: [-4, PY + 1.3, 2.4], fov: 46 }),
+  { id: "graph", at: ss(6) + 2.0, cam: (u) => ({ p: lv([-3.6, PY + 1.5, 5.5], [-3.9, PY + 1.6, 5.0], ez(u)), l: [-4, PY + 1.3, 2.4], fov: 56 }),
     render: (t) => <><Station /><Graph p={[-4, PY, 2.4]} t={t} t0={ss(6) + 2.3} /><mesh position={[-4, PY + 2.45, 2.4]}><planeGeometry args={[1.8, 0.9]} /><meshBasicMaterial map={ttx("plus17")} /></mesh>{stool}{tama(t, -0.4, "happy", "master", true, [-1.6, PY, 3.4])}</> },
-  { id: "promoA", at: ss(7), cam: (u) => ({ p: lv([-1.2, PY + 1.3, 5.0], [-0.6, PY + 1.2, 4.6], ez(u)), l: [0, PY + 1.1, 3.4], fov: 40 }),
+  { id: "promoA", at: ss(7), cam: (u) => ({ p: lv([-1.2, PY + 1.4, 5.3], [-0.6, PY + 1.4, 4.8], ez(u)), l: [0, PY + 1.3, 3.4], fov: 40 }),
     render: (t) => <><Station /><mesh position={[0, PY + 2.4, 5.98]}><planeGeometry args={[3.0, 1.0]} /><meshBasicMaterial map={ttx("sup")} /></mesh>{stool}{tama(t, 0, "happy", "super", true)}</> },
-  { id: "promoB", at: ss(7) + 2.1, cam: (u) => ({ p: lv([1.4, PY + 1.2, 4.9], [0.6, PY + 1.3, 4.5], ez(u)), l: [0, PY + 1.15, 3.4], fov: 38 }),
+  { id: "promoB", at: ss(7) + 2.1, cam: (u) => ({ p: lv([1.4, PY + 1.4, 5.2], [0.7, PY + 1.4, 4.7], ez(u)), l: [0, PY + 1.35, 3.4], fov: 40 }),
     render: (t, c) => <><Station /><mesh position={[0, PY + 2.4, 5.98]}><planeGeometry args={[3.0, 1.0]} /><meshBasicMaterial map={ttx("exe")} /></mesh>{stool}{tama(t, 0, "open", "exec", true)}{ch("e1", "salary", t, [-1.4, PY, 4.3], c, 71, K([[0, "proud"]]), { pose: "salute" })}</> },
-  { id: "promoC", at: ss(7) + 4.2, cam: (u) => ({ p: lv([0, PY + 1.0, 5.4], [0, PY + 1.6, 4.6], ez(u)), l: [0, PY + 1.3, 3.4], fov: mix(46, 38, u) }),
+  { id: "promoC", at: ss(7) + 4.2, cam: (u) => ({ p: lv([0, PY + 1.2, 5.8], [0, PY + 1.6, 5.0], ez(u)), l: [0, PY + 1.4, 3.4], fov: mix(48, 40, u) }),
     render: (t, c) => <><Station /><mesh position={[0, PY + 2.4, 5.98]}><planeGeometry args={[3.0, 1.0]} /><meshBasicMaterial map={ttx("hon")} /></mesh>{stool}{tama(t, 0, "happy", "exec", true)}{fanRing(t, c, 6, [[0, "grin"]], { pose: "cheer", power: 0.6 })}{[-2, -0.8, 0.8, 2].map((x, i) => <Glow key={i} p={[x, PY + 3, 4.6]} s={1.2 + 0.4 * Math.sin(t * 6 + i)} c={["#ffd84a", "#ff7aa8", "#7ae0ff", "#9aff9a"][i]} o={0.5} />)}</> },
   { id: "funeral", at: ss(8), cam: (u) => ({ p: lv([-6, PY + 5.5, -3.0], [-3.5, PY + 2.2, 0.3], ez(u)), l: [0.2, PY + 1.0, 3.6], fov: 50 }),
     render: (t, c) => <><Station />
@@ -83,13 +83,13 @@ const SHOTS: Shot[] = [
       {[-0.7, 0.7].map((x) => <group key={x} position={[x, PY + 0.7, 3.2]}><Cy r={0.05} h={0.22} p={[0, 0.11, 0]} m={M("#f6f1e4", null, 0.6)} s={8} /><Sp r={0.04} p={[0, 0.26, 0]} m={M("#ffd070", null, 0.3, "#ffd070", 2)} /><Glow p={[0, 0.26, 0]} s={0.8} c="#ffd070" o={0.6} /></group>)}
       {Array.from({ length: 14 }, (_, i) => <Sp key={i} r={0.1} p={[-1.2 + (i % 7) * 0.4, PY + 0.1 + (i > 6 ? 0.1 : 0), 2.5 + (i > 6 ? 0.25 : 0)]} m={M(i % 3 ? "#ffffff" : "#ffe070", null, 0.7)} />)}
       {["blackA", "blackB", "blackC", "blackA", "blackB", "blackC", "blackB", "blackA", "blackC", "blackB"].map((lk, i) => { const a = Math.PI * (0.1 + 0.8 * (i / 9)); return ch(`m${i}`, lk, t, [Math.cos(a) * 3.4, PY, Math.min(3.6 + Math.sin(a) * 1.7, 5.1)], c, 80 + i, K([[0, "sad"], [ss(8) + 2 + i * 0.15, i % 2 ? "worried" : "sad"]]), { lean: 0.12 }); })}</> },
-  { id: "shrine", at: ss(8) + 3.0, cam: (u) => ({ p: lv([14, PY + 1.4, 2.0], [14, PY + 1.5, 4.0], ez(u)), l: [14, 1.8, 8.5], fov: 50 }),
+  { id: "shrine", at: ss(8) + 3.0, cam: (u) => ({ p: lv([14, PY + 1.4, 0.0], [14, PY + 1.5, 2.2], ez(u)), l: [14, 1.6, 8.5], fov: 56 }),
     render: (t, c) => <><Station sunset={1} /><Torii p={[14, 0, 6.0]} s={1.2} /><Shrine p={[14, 0, 9.0]} />{[0, 1, 2, 3].map((i) => ch(`b${i}`, ["haru", "kid", "obaa", "kaito"][i], t, [12.4 + i * 1.0, 0, 7.2 + (i % 2) * 0.4], c, 90 + i, K([[0, "relieved"], [ss(8) + 4, "smile"]]), { lean: 0.1 }))}<Cat t={t} p={[14, 0.3, 7.4]} scale={0.8} seed={1} cap="master" face="happy" tag shadow /><Glow p={[14, 2.2, 8.0]} s={7} c="#ffd890" o={0.35} /></> },
   { id: "train", at: ss(9), cam: (u) => ({ p: lv([-26, 0.7, -1.6], [-16, 0.9, -1.4], ez(u)), l: [-4, 1.8, 0.2], fov: mix(36, 40, u) }),
     render: (t) => { const x = -70 + 70 * sm(clamp((t - (ss(9) - 1.0)) / 4.8)); return <><Station sunset={1} /><Train x={x} />{stool}{tama(t, 0, "happy", "master", true)}</>; } },
   { id: "doors", at: ss(9) + 3.2, cam: (u) => ({ p: lv([6.5, PY + 1.5, 5.2], [4.8, PY + 1.5, 5.0], ez(u)), l: [2, PY + 1.2, 2.2], fov: 50 }),
     render: (t, c) => <><Station sunset={1} /><Train x={0} />{stool}{tama(t, 0, "happy", "master", true)}{[3.4, 9, -3.4, -9, 3.4, -3.4].map((dx, i) => walker(`p${i}`, FANS[(i * 4 + 1) % FANS.length], t, ss(9) + 3.4 + i * 0.5, ss(9) + 6.0 + i * 0.5, [dx, PY, 0.9], [dx * 0.35 + (i % 2 ? 0.8 : -0.8), PY, 4.4], c, 110 + i, K([[0, "grin"], [ss(9) + 5, "happy"]]), { handR: phone }))}</> },
-  { id: "yen", at: ss(10), cam: (u) => ({ p: lv([2.2, PY + 0.5, 5.4], [1.5, PY + 1.1, 4.8], ez(u)), l: [0.2, PY + 0.5, 3.6], fov: 38 }),
+  { id: "yen", at: ss(10), cam: (u) => ({ p: lv([2.6, PY + 1.0, 5.6], [1.8, PY + 1.3, 5.0], ez(u)), l: [0.2, PY + 0.7, 3.8], fov: 42 }),
     render: (t) => <><Station sunset={1} />{stool}{tama(t, 0, "happy", "master", true)}<Coins p={[-0.6, PY, 4.4]} n={70} t={t} t0={ss(10) + 0.2} /><Coins p={[0.9, PY, 4.5]} n={42} t={t} t0={ss(10) + 1.4} /></> },
   { id: "office", at: ss(11), off: OFF, cam: (u) => ({ p: [mix(-3.4, 3, ez(u)), 1.7, 3.6], l: [0, 1.4, -2.8], fov: 48 }),
     render: (t, c) => <><Office /><PosterWall p={[-2.0, 0, -4.8]} t={t} />{ch("p", "pres", t, [0.4, 0, -2.9], c, 32, K([[0, "proud"], [ss(11) + 4, "smug"]]), { pose: "point", emph: 0.2 })}<Cat t={t} p={[1.4, 0.88, -1.9]} scale={0.8} seed={1} cap="master" face="happy" tag /></> },
@@ -97,9 +97,9 @@ const SHOTS: Shot[] = [
     render: (t, c) => <><Station /><group position={[-9, PY, 5.8]} rotation={[0, Math.PI, 0]}><PosterWall p={[0, 0, 0]} t={t} /></group>{fanRing(t, c, 8, [[0, "grin"]], { handR: phone, pose: "idle" }, -8, 2.6, 2.0)}</> },
   { id: "fame2", at: ss(11) + 6.0, cam: (u) => ({ p: lv([8, PY + 2.0, -1.0], [3, PY + 1.6, -0.4], ez(u)), l: [-1, PY + 1.2, 3.8], fov: 54 }),
     render: (t, c) => <><Station sunset={1} />{stool}{tama(t, 0, "happy", "master", true)}{fanRing(t, c, 11, [[0, "grin"]], { pose: "cheer", power: 0.5 }, 0, 3.4, 2.6)}{[0, 1, 2, 3, 4].map((i) => (Math.sin(t * 8 + i * 2.1) > 0.9 ? <Glow key={i} p={[-3 + i * 1.5, PY + 2.2, 3.6]} s={1.6} c="#ffffff" o={0.8} /> : null))}</> },
-  { id: "five", at: ss(12), cam: (u) => ({ p: lv([-5, PY + 1.3, -0.2], [-2.5, PY + 1.2, 0.8], ez(u)), l: [0, PY + 0.8, 3.4], fov: 46 }),
+  { id: "five", at: ss(12), cam: (u) => ({ p: lv([-5, PY + 1.2, -0.2], [-2.5, PY + 1.1, 0.8], ez(u)), l: [0, PY + 0.9, 3.4], fov: 46 }),
     render: (t) => <><Station sunset={1} />{[-2.6, -1.3, 0, 1.3, 2.6].map((x, i) => <Cat key={i} t={t} p={[x, PY, 3.4 + (i % 2) * 0.25]} scale={1.05} seed={i + 1} ry={(i - 2) * -0.15} cap={i === 2 ? "master" : "none"} face={i % 2 ? "happy" : "open"} tag={i === 2} />)}</> },
-  { id: "end", at: ss(12) + 2.9, cam: (u) => ({ p: lv([0.5, PY + 0.8, 5.2], [0.2, PY + 0.75, 4.4], ez(u)), l: [0, PY + 0.8, 3.4], fov: mix(34, 30, u) }),
+  { id: "end", at: ss(12) + 2.9, cam: (u) => ({ p: lv([0.5, PY + 1.25, 5.2], [0.2, PY + 1.2, 4.4], ez(u)), l: [0, PY + 1.15, 3.4], fov: mix(34, 30, u) }),
     render: (t) => <><Station sunset={1} />{stool}{tama(t, 0, "happy", "master", true)}</> },
 ];
 const shotIdx = (t: number) => { let k = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i].at) k = i; return k; };
@@ -164,13 +164,13 @@ export const TamaThumb: React.FC = () => {
   const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
   React.useEffect(() => { const h = delayRender("fonts+models"); Promise.all([loadJapanFonts(), loadModels()]).then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
   if (!ok) return <AbsoluteFill style={{ background: "#120c0a" }} />;
-  const p: V3 = [0.9, PY + 0.8, 5.2]; const l: V3 = [0, PY + 0.85, 3.4];
+  const p: V3 = [0.9, PY + 1.25, 5.0]; const l: V3 = [0, PY + 1.15, 3.4];
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 36, position: p }} gl={{ antialias: true }}>
         <Rig p={p} l={l} fov={36} roll={0.03} />
         <Station sunset={1} />{stool}{tama(t, 0, "happy", "master", true)}<Glow p={[0, PY + 1.4, 3.8]} s={3} c="#ffe2a0" o={0.35} />
-        <PostFX focus={1.9} range={2.4} bokeh={2.4} frame={0} grain={0.16} sat={0.3} />
+        <PostFX focus={1.9} range={2.6} bokeh={2.4} frame={0} grain={0.16} sat={0.3} />
       </ThreeCanvas>
     </AbsoluteFill>
   );
