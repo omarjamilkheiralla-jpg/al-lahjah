@@ -635,3 +635,18 @@ const G: Record<string, Partial<Look>> = {
   obaa: {},
 };
 for (const k of Object.keys(G)) { Object.assign(LOOKS[k], G[k]); LOOKS[k].toon = true; LOOKS[k].skin = "#f6e8d0"; LOOKS[k].skinShade = "#e2c6a2"; LOOKS[k].nose = false; LOOKS[k].ears = false; LOOKS[k].lash = false; }
+
+// ---- lottery-clerk video: the NEW toon characters (cream heads, thick outline, brush-stroke hair, patterned outfits)
+const LOT: Record<string, Partial<Look>> = {
+  clerkA: { hair: "#7a4a2a", hairHi: "#c08a54", hairStyle: "fringe", shirt: "#e0302a", shirtShade: "#a81e1c", shirtHi: "#ff7a6a", pattern: "stripes", curl: true },
+  clerkB: { hair: "#2a1c18", hairHi: "#6a4a3a", hairStyle: "bob", bow: "#ffd23a", shirt: "#2f9f93", shirtShade: "#1b6c66", shirtHi: "#7ae0d2", pattern: "dots" },
+  honestC: { hair: "#5a3a26", hairHi: "#a87850", hairStyle: "side", shirt: "#7a8a2a", shirtShade: "#54601a", shirtHi: "#c4d46a", pattern: "check" },
+  jo: { hair: "#6a4a32", hairHi: "#a87850", hairStyle: "side", hat: "cap", hatColor: "#2a6a4a", shirt: "#4a9a4e", shirtShade: "#2a6a30", shirtHi: "#9ae09a", pattern: "hoodie" },
+  mia: { hair: "#3a2220", hairHi: "#7a5048", hairStyle: "twin", bow: "#ff7aa8", shirt: "#d8586a", shirtShade: "#901f2e", shirtHi: "#ffaab8", pattern: "stripes", skirt: "#3a2a5a" },
+  teen: { hair: "#d85a2a", hairHi: "#ffa070", hairStyle: "fringe", hat: "cap", hatColor: "#3a3a8a", shirt: "#8a6ad0", shirtShade: "#5a3aa0", shirtHi: "#c8b0ff", pattern: "check" },
+  granny: { hair: "#e6e6ee", hairHi: "#ffffff", hairStyle: "bun", glasses: true, shirt: "#a85a8a", shirtShade: "#6e2a58", shirtHi: "#e0a0c8", pattern: "dots", skirt: "#4a3a56" },
+  sam: { hair: "#2f2a3a", hairHi: "#6a6482", hairStyle: "fringe", shirt: "#2f6fb8", shirtShade: "#1c4a86", shirtHi: "#74a8f0", pattern: "stripes" },
+  coupon: { hair: "#9a9aa2", hairHi: "#eaeaf2", hairStyle: "side", glasses: true, mustache: true, shirt: "#b8903a", shirtShade: "#7a5a1c", shirtHi: "#f0cc70", pattern: "check" },
+  ombud: { hair: "#8a8a92", hairHi: "#eaeaf2", hairStyle: "side", glasses: true, shirt: "#2f3a5a", shirtShade: "#1c2440", shirtHi: "#6a7ab0", pattern: "stripes" },
+};
+for (const k of Object.keys(LOT)) { const L = LOOKS[k]; if (!L) continue; Object.assign(L, LOT[k]); L.toon = true; L.skin = "#f6e8d0"; L.skinShade = "#e2c6a2"; L.nose = false; L.ears = false; L.lash = false; }

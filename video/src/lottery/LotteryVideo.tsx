@@ -5,7 +5,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { PostFX } from "../hotel/PostFX";
 import { loadFonts } from "../full/fonts";
-import { Char, ShotAge, Bx, M, Glow, type V3 } from "../eiffel/kit";
+import { Char, ShotAge, Bx, Cy, Sp, M, Glow, type V3 } from "../eiffel/kit";
 import { facePerf, type FaceKey } from "../full/face";
 import { SENT, TOTAL, ss, se, clamp, sm } from "./timeline";
 import { Shop, Office, TicketMesh, HeldTicket, Stack } from "./world";
@@ -48,16 +48,16 @@ const SHOTS: Shot[] = [
   { id: "refuse", at: ss(5), off: OFF, cam: (u) => ({ p: lv([1.7, 1.8, 0.9], [0.7, 1.55, -0.1], ez(u)), l: lv([0, 1.3, -1.9], [-0.1, 1.1, -1.8], u), fov: 50 }),
     render: (t, c) => { const st = ss(5) + 1.6; const d = clamp((t - st) / 0.12); const y = mix(1.7, 0.93, 1 - (1 - d) * (1 - d)) + (t > st + 0.12 ? Math.max(0, 0.18 * (1 - (t - st - 0.12) * 4)) * 0 : 0); const gv = ss(5) + 3.2; const gd = t > gv ? Math.abs(Math.sin((t - gv) * 9)) * Math.max(0, 1 - (t - gv) * 1.2) : 0;
       return <><Office />{ch("off", "sam", t, [0.2, 0, -2.9], c, 51, K([[0, "annoyed"], [ss(5) + 1.5, "smug"]]))}{ch("bob", "coupon", t, [-1.3, 0, -0.2], c, 41, K([[0, "worried"], [ss(5) + 1.7, "shock"]]), { pose: "idle" })}
-        <Bx g={[0.14, 0.34, 0.14]} p={[-0.5, y + 0.16, -1.6]} m={M("#7a2a14", null, 0.6)} cast={false} />{t > st + 0.1 ? <mesh position={[-0.5, 1.2, -1.55]} rotation={[-Math.PI / 2, 0, 0.1]}><planeGeometry args={[0.62, 0.31]} /><meshBasicMaterial map={ltx("denied")} /></mesh> : null}
+        <group position={[-0.5, y, -1.6]}><Bx g={[0.34, 0.07, 0.2]} p={[0, 0.035, 0]} m={M("#c7312a", null, 0.6)} cast={false} /><Bx g={[0.12, 0.05, 0.12]} p={[0, 0.095, 0]} m={M("#4a2a14", null, 0.6)} cast={false} /><Cy r={0.045} h={0.2} p={[0, 0.2, 0]} m={M("#7a4a2a", null, 0.6)} cast={false} /><Sp r={0.085} p={[0, 0.33, 0]} m={M("#7a4a2a", null, 0.5)} /></group>{t > st + 0.1 ? <><mesh position={[-0.5, 0.925, -1.55]} rotation={[-Math.PI / 2, 0, 0.1]}><planeGeometry args={[0.75, 0.375]} /><meshBasicMaterial map={ltx("denied")} /></mesh></> : null}
         <Bx g={[0.28, 0.16, 0.16]} p={[0.9, 1.0 + gd * 0.25, -1.6]} m={wood2} cast={false} /></>; } },
   { id: "calendar", at: ss(6), off: OFF, cam: (u) => ({ p: lv([0, 2.9, 6], [0, 3.1, 3.4], ez(u)), l: [0, 3.2, -4.9], fov: 46 }),
-    render: (t) => { const k = Math.min(3, Math.floor((t - ss(6)) / 0.5)); const f = ((t - ss(6)) % 0.5) / 0.5; const names = ["cal2001", "cal2002", "cal2003", "cal2004"]; return <><Office /><mesh position={[0, 3.2, -4.93]}><planeGeometry args={[1.7, 2.18]} /><meshBasicMaterial map={ltx(names[k])} /></mesh>{f < 0.35 && k < 3 ? <mesh position={[0, 3.2 + (1 - f / 0.35) * 0.0, -4.9]} scale={[1, Math.max(0.02, 1 - f / 0.35), 1]}><planeGeometry args={[1.7, 2.18]} /><meshBasicMaterial map={ltx(names[Math.max(0, k - 0)])} /></mesh> : null}</>; } },
+    render: (t) => { const k = Math.min(3, Math.floor((t - ss(6)) / 0.5)); const f = ((t - ss(6)) % 0.5) / 0.5; const names = ["cal2001", "cal2002", "cal2003", "cal2004"]; return <><Office /><mesh position={[0, 3.2, -4.93]}><planeGeometry args={[1.7, 2.18]} /><meshBasicMaterial map={ltx(names[k])} /></mesh>{f < 0.35 && k > 0 ? <mesh position={[0, 3.2 + (1.09 * (f / 0.35)) * 0.5, -4.9]} scale={[1, Math.max(0.02, 1 - f / 0.35), 1]}><planeGeometry args={[1.7, 2.18]} /><meshBasicMaterial map={ltx(names[k - 1])} /></mesh> : null}</>; } },
   { id: "ombud", at: ss(7), off: OFF, cam: (u) => ({ p: [mix(-3.4, 2.8, ez(u)), 1.7, 3.9], l: [0, 1.5, -2.6], fov: 48 }),
     render: (t, c) => <><Office />{ch("om", "ombud", t, [0.2, 0, -2.9], c, 61, K([[0, "think"], [ss(7) + 1.6, "determined"]]), { handR: <mesh position={[0.02, -0.08, 0.1]}><torusGeometry args={[0.1, 0.02, 8, 20]} /><meshBasicMaterial color="#3a2a22" /></mesh> })}<Bx g={[0.7, 0.05, 0.9]} p={[-1.0, 0.93, -1.8]} m={M("#e8d8a0", null, 0.7)} cast={false} /></> },
   { id: "alone", at: ss(8), cam: (u) => ({ p: lv([-0.4, 1.3, 5.8], [3.2, 4.8, 13.8], ez(u)), l: lv([0, 1.5, 1.2], [0, 1.3, 2.0], u), fov: 54 }),
     render: (t, c) => { const looks = ["coupon", "granny", "teen", "sam", "honestC", "clerkB", "clerkA", "mia", "jo"]; return <><Shop />{looks.map((lk, i) => ch(`q${i}`, lk, t, [mix(0.6, 1.0, i % 2) - (i === 0 ? 0 : 0.4), 0, 2.2 + i * 1.5], c, 71 + i, K([[0, i % 3 ? "worried" : "sad"]]), { handR: HeldTicket }))}</>; } },
-  { id: "report", at: ss(9), off: OFF, cam: (u) => ({ p: lv([0, 4.4, -0.2], [0, 2.7, -1.2], ez(u)), l: [0, 0.9, -1.9], fov: 42, roll: -0.04 }),
-    render: () => <><Office /><mesh position={[0, 0.93, -1.9]} rotation={[-Math.PI / 2, 0, 0.08]}><planeGeometry args={[1.3, 1.78]} /><meshBasicMaterial map={ltx("report")} /></mesh></> },
+  { id: "report", at: ss(9), off: OFF, cam: (u) => ({ p: lv([-0.5, 4.4, 0.8], [-0.5, 2.7, -0.1], ez(u)), l: [-0.5, 0.9, -0.9], fov: 42, roll: -0.04 }),
+    render: () => <><Office /><mesh position={[-0.5, 0.93, -0.9]} rotation={[-Math.PI / 2, 0, 0.08]}><planeGeometry args={[1.3, 1.78]} /><meshBasicMaterial map={ltx("report")} /></mesh></> },
   { id: "wall", at: ss(9) + 3.0, off: OFF, cam: (u) => ({ p: [mix(-4, 4, ez(u)), 2.6, 3.2], l: [mix(-3.4, 4.6, ez(u)), 2.7, -4.9], fov: 48 }),
     render: () => <><Office /><mesh position={[0, 2.5, -4.9]}><planeGeometry args={[11, 5.5]} /><meshBasicMaterial map={ltx("insiders")} /></mesh></> },
   { id: "money", at: ss(10), off: OFF, cam: (u) => ({ p: lv([-2, 0.9, 5], [1.5, 4.2, 6.4], ez(u)), l: [0, 1.1, 0.5], fov: 54 }),
