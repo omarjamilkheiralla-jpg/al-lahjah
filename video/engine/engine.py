@@ -2,12 +2,13 @@
 """Unlikely True publishing engine: a queue where every video has ONE day, with hard stops.
   python engine/engine.py add projects/<name> [--date YYYY-MM-DD]   put a video in the queue (next free day by default)
   python engine/engine.py status                                  table: day, stage, approvals
+  python engine/engine.py move <id> YYYY-MM-DD                   change a day (refuses a day that already has a video)
   python engine/engine.py approve <id> script|stills|final        YOU record that you looked at it (must be typed by a person)
   python engine/engine.py check                                   queue rules + run every automatic gate
   python engine/engine.py render-bat                              render_queue.bat for your PC
   python engine/engine.py upload <id> [--go]                      schedule on YouTube (dry run unless --go)
 Rules (a violation stops everything, exit code 1):
-  1. one video per calendar day, never two
+  1. one video per calendar day, never two; extra videos spill to the next free day (first one today if its publish time is still ahead)
   2. upload only after script, stills AND final are approved by a person, plus every automatic gate PASS
   3. a video already uploaded can never be uploaded again
   4. publish dates must be in the future"""
@@ -27,6 +28,16 @@ def vid(i):
         if v["id"] == i: return v
     die(f"no video '{i}' in the queue")
 def today(): return dt.date.today()
+def slot(d):
+    """the exact publish moment of a day, in the channel's time zone"""
+    return dt.datetime.fromisoformat(f"{d}T{cfg['publish_time']}:00{cfg['utc_offset']}")
+def in_future(d): return slot(d) > dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=30)
+def next_free(taken):
+    """first day, starting TODAY, whose publish time is still ahead and has no video"""
+    d = today() - dt.timedelta(days=1)
+    while True:
+        d += dt.timedelta(days=1)
+        if str(d) not in taken and in_future(d): return str(d)
 def qa(*a):
     r = subprocess.run([sys.executable, QA, *a], capture_output=True, text=True, cwd=ROOT)
     return r.returncode == 0, r.stdout
@@ -51,7 +62,7 @@ def rules():
         d = v["date"]
         if d in days: print(f"STOP: two videos on {d}: {days[d]} and {v['id']}"); bad = True
         days[d] = v["id"]
-        if v["status"] != "uploaded" and dt.date.fromisoformat(d) <= today(): print(f"STOP: {v['id']} is dated {d}, not in the future"); bad = True
+        if v["status"] != "uploaded" and not in_future(d): print(f"STOP: {v['id']} is dated {d}, its publish time has passed or is too close"); bad = True
     return not bad
 
 def cmd_add(a):
@@ -59,13 +70,18 @@ def cmd_add(a):
     if any(v["id"] == name for v in V): die(f"{name} is already in the queue")
     if not os.path.isdir(os.path.join(ROOT, p)): die(f"{p} is not a folder under video/")
     if "--date" in a: d = a[a.index("--date") + 1]; dt.date.fromisoformat(d)
-    else:
-        last = max([dt.date.fromisoformat(v["date"]) for v in V], default=today())
-        d = str(max(last, today()) + dt.timedelta(days=1))
+    else: d = next_free({v["date"] for v in V})   # fills today first, then tomorrow, then the day after...
     if any(v["date"] == d for v in V): die(f"{d} is already taken by {[v['id'] for v in V if v['date'] == d][0]}")
-    if dt.date.fromisoformat(d) <= today(): die("the date must be in the future")
+    if not in_future(d): die("that day's publish time has already passed")
     V.append({"id": name, "project": p, "date": d, "status": "queued", "approved": {}, "youtube_id": None})
     V.sort(key=lambda v: v["date"]); save(Q, Q_); print(f"queued {name} for {d}")
+
+def cmd_move(a):
+    v = vid(a[0]); d = a[1]; dt.date.fromisoformat(d)
+    if v["status"] == "uploaded": die("already uploaded; change its date in YouTube Studio")
+    if any(x["date"] == d and x is not v for x in V): die(f"{d} is already taken")
+    if not in_future(d): die("that day's publish time has passed")
+    v["date"] = d; V.sort(key=lambda x: x["date"]); save(Q, Q_); print(f"{v['id']} moved to {d}")
 
 def cmd_approve(a):
     v = vid(a[0]); k = a[1] if len(a) > 1 else ""
@@ -161,4 +177,4 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit(2)
     {"add": lambda: cmd_add(a[1:]), "approve": lambda: cmd_approve(a[1:]), "status": cmd_status, "check": cmd_check,
-     "render-bat": cmd_render_bat, "upload": lambda: cmd_upload(a[1:])}.get(a[0], lambda: print(__doc__))()
+     "render-bat": cmd_render_bat, "move": lambda: cmd_move(a[1:]), "upload": lambda: cmd_upload(a[1:])}.get(a[0], lambda: print(__doc__))()
