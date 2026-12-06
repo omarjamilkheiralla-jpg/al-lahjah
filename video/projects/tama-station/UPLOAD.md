@@ -1,9 +1,9 @@
 # Upload text: "The Cat Who Became Station Master"
 
 ## Title (pick one)
-1. A Japanese Train Station Hired a Cat as Its Boss   <- recommended
-2. The Cat Who Ran a Train Station (True Story)
-3. This Cat Was Officially a Station Master
+1. A Cat Became Station Master   <- recommended
+2. A Japanese Train Station Hired a Cat as Its Boss
+3. The Cat Who Ran a Train Station (True Story)
 
 ## Description
 In Japan, a calico cat named Tama was officially made station master of Kishi Station in Wakayama.
