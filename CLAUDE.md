@@ -44,6 +44,8 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 
 - FULL GUIDE with pictures and how-to recipes (characters, worlds, lighting, camera, captions, sound, pipeline, checklist): `video/CHARACTER_AND_WORLD_BIBLE.md` and `.html`. READ IT before building any video.
 
+- MOTION, CAMERA, SHOT ORDER, PACING, SOUND SYNC guide with charts and recipes: `video/MOTION_AND_CAMERA_GUIDE.md` and `.html`. READ IT with the Bible before building any video.
+
 ## Where things are
 - `video/src/japan/*` station video (Hokkaido valley, 25 shots, real tree models, trains, characters). `video/render_station.bat` renders it and the cover.
 - `video/src/full/*`, `video/src/eiffel/kit.tsx`: toon character system (paint, face, person).
