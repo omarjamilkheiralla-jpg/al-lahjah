@@ -20,10 +20,10 @@ const TREES = (() => { const r = rnd(5); const L: { n: string; h: number; p: V3;
   for (let i = 0; i < 46; i++) { const z = 12 + r() * 42, x = -70 + r() * 140; if (Math.abs(x) < 7 && z < 16) continue; const k = Math.floor(r() * names.length); L.push({ n: names[k], h: 6 + r() * 5, p: [x, 0, z], ry: r() * 6, tint: tints[k] }); }
   for (let i = 0; i < 16; i++) { const z = -14 - r() * 26, x = -70 + r() * 140; const k = Math.floor(r() * names.length); L.push({ n: names[k], h: 6 + r() * 5, p: [x, 0, z], ry: r() * 6, tint: tints[k] }); }
   return L; })();
-const Forest: React.FC = () => <group>{TREES.map((t, i) => <Tree key={i} name={t.n} h={t.h} p={t.p} ry={t.ry} tint={t.tint} />)}</group>;
+export const Forest: React.FC = () => <group>{TREES.map((t, i) => <Tree key={i} name={t.n} h={t.h} p={t.p} ry={t.ry} tint={t.tint} />)}</group>;
 
 /* ---------------------------------------------------------------- the station yard */
-const Roof: React.FC<{ p: V3; w: number; d: number }> = ({ p, w, d }) => {
+export const Roof: React.FC<{ p: V3; w: number; d: number }> = ({ p, w, d }) => {
   const m = M("#ffffff", ttx("roof", w / 3, 3), 0.7); const ang = 0.5; const hw = d / 2 / Math.cos(ang) + 0.3;
   return <group position={p}><Bx g={[w + 0.8, 0.12, hw]} p={[0, 0, -(d / 4) * 1.0]} r={[ang, 0, 0]} m={m} /><Bx g={[w + 0.8, 0.12, hw]} p={[0, 0, d / 4]} r={[-ang, 0, 0]} m={m} /><Bx g={[w + 0.9, 0.16, 0.3]} p={[0, d / 4 * Math.tan(ang) + 0.04, 0]} m={M("#2e3a46", null, 0.6)} /></group>;
 };
