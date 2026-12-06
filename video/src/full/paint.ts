@@ -669,3 +669,11 @@ const JAR_LOOKS: Record<string, Partial<Look>> = {
   rider: { hair: "#2a1e20", hairHi: "#5a4448", hairStyle: "fringe", hat: "conical", hatColor: "#d6b062", shirt: "#c8503a", shirtShade: "#8a3220", shirtHi: "#f0a090", pattern: "stripes" },
 };
 for (const k of Object.keys(JAR_LOOKS)) { LOOKS[k] = { ...LOOKS.kaito, ...JAR_LOOKS[k] } as Look; const L = LOOKS[k]; L.toon = true; L.skin = "#f6e8d0"; L.skinShade = "#e2c6a2"; L.nose = false; L.ears = false; L.lash = false; }
+
+const STORM_LOOKS: Record<string, Partial<Look>> = {
+  franklin: { hair: "#c8c8d0", hairHi: "#f4f4fa", hairStyle: "side", glasses: true, shirt: "#6a4a30", shirtShade: "#3e2a18", shirtHi: "#b08a64", pattern: "stripes" },
+  sailor: { hair: "#4a3020", hairHi: "#8a6040", hairStyle: "fringe", hat: "cap", hatColor: "#1e3a6a", shirt: "#f0f0f4", shirtShade: "#b0b0be", shirtHi: "#ffffff", pattern: "stripes" },
+  sailor2: { hair: "#2a2020", hairHi: "#6a5050", hairStyle: "side", mustache: true, hat: "cap", hatColor: "#7a2a2a", shirt: "#2a5a8a", shirtShade: "#163a5e", shirtHi: "#8ab4e0", pattern: "dots" },
+  captain: { hair: "#d8d8d8", hairHi: "#ffffff", hairStyle: "side", mustache: true, hat: "top", hatColor: "#1a2a4a", shirt: "#1e3a6a", shirtShade: "#0e2044", shirtHi: "#7aa0e0", pattern: "check" },
+};
+for (const k of Object.keys(STORM_LOOKS)) { LOOKS[k] = { ...LOOKS.kaito, ...STORM_LOOKS[k] } as Look; const L = LOOKS[k]; L.toon = true; L.skin = "#f6e8d0"; L.skinShade = "#e2c6a2"; L.nose = false; L.ears = false; L.lash = false; }
