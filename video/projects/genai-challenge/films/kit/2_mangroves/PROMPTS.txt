@@ -1,0 +1,28 @@
+The Forest That Grows in Salt Water
+Voice-over lines are in captions.srt. Total voice time about 27s.
+STYLE words (add to every prompt): cinematic, golden hour, warm light, soft haze, 35mm film, natural colors, shallow depth of field, realistic, no text, no logos, no watermark
+
+SHOT 1 (5 s) start frame: start_frames/shot1.png
+  Video prompt: Abu Dhabi skyline seen across calm water at dawn, green mangrove trees in the foreground, slow push-in, cinematic, golden hour, warm light, soft haze, 35mm film, natural colors, shallow depth of field, realistic, no text, no logos, no watermark
+
+SHOT 2 (5 s) start frame: start_frames/shot2.png
+  Video prompt: A single kayak entering a channel between green mangroves, morning light, aerial view, slow aerial pull-back, cinematic, golden hour, warm light, soft haze, 35mm film, natural colors, shallow depth of field, realistic, no text, no logos, no watermark
+
+SHOT 3 (5 s) start frame: start_frames/shot3.png
+  Video prompt: Looking down at dark green mangrove roots and clear shallow water, soft light, slow tilt up, cinematic, golden hour, warm light, soft haze, 35mm film, natural colors, shallow depth of field, realistic, no text, no logos, no watermark
+
+SHOT 4 (5 s) start frame: start_frames/shot4.png
+  Video prompt: A grey heron standing perfectly still in shallow water among mangrove roots, golden light, slow handheld move, cinematic, golden hour, warm light, soft haze, 35mm film, natural colors, shallow depth of field, realistic, no text, no logos, no watermark
+
+SHOT 5 (5 s) start frame: start_frames/shot5.png
+  Video prompt: Pink flamingos wading in calm water at sunrise with mangroves behind, fast forward motion, steady camera, cinematic, golden hour, warm light, soft haze, 35mm film, natural colors, shallow depth of field, realistic, no text, no logos, no watermark
+
+SHOT 6 (5 s) start frame: start_frames/shot6.png
+  Video prompt: A sea turtle surfacing near a kayak paddle in clear green water, tracking shot following the subject, cinematic, golden hour, warm light, soft haze, 35mm film, natural colors, shallow depth of field, realistic, no text, no logos, no watermark
+
+SHOT 7 (5 s) start frame: start_frames/shot7.png
+  Video prompt: Silhouette of a person in a kayak among mangroves at sunset, mirror reflections, slow drone pull-back, cinematic, golden hour, warm light, soft haze, 35mm film, natural colors, shallow depth of field, realistic, no text, no logos, no watermark
+
+SHOT 8 (5 s) start frame: start_frames/shot8.png
+  Video prompt: Aerial view of a green mangrove forest meeting a calm sea with a city skyline far in the haze, slow gentle push-in, cinematic, golden hour, warm light, soft haze, 35mm film, natural colors, shallow depth of field, realistic, no text, no logos, no watermark
+
