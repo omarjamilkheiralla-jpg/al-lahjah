@@ -98,6 +98,30 @@ export const Shop: React.FC<{ daylight?: boolean }> = ({ daylight = true }) => (
   </group>
 );
 
+
+/** office clutter: files, monitor, lamp, plant, certificates, rug, water cooler, blinds */
+const OfficeDetails: React.FC = () => (
+  <group>
+    <Bx g={[5.2, 0.02, 3.4]} p={[0, 0.011, -0.8]} m={mat("#8a2f3a", 0.95)} />
+    {/* desk items */}
+    <Bx g={[0.6, 0.4, 0.05]} p={[-1.75, 1.2, -2.25]} m={mat("#1c1e26", 0.3)} r={[-0.08, 0.35, 0]} /><Bx g={[0.52, 0.32, 0.02]} p={[-1.73, 1.21, -2.22]} m={M("#5a86b8", null, 0.3, "#5a86b8", 0.25)} r={[-0.08, 0.35, 0]} /><Bx g={[0.1, 0.22, 0.1]} p={[-1.75, 0.98, -2.28]} m={mat("#1c1e26", 0.3)} />
+    <Cy r={0.06} h={0.1} p={[1.7, 0.93, -2.3]} m={mat("#e8e0cc", 0.4)} s={12} /><Cy r={0.012} h={0.5} p={[1.7, 1.2, -2.3]} m={mat("#2a2c34")} s={5} /><Cy r={0.14} rb={0.04} h={0.16} p={[1.7, 1.52, -2.25]} m={mat("#2f9f93", 0.4)} s={14} />
+    <Bx g={[0.5, 0.08, 0.14]} p={[0.9, 0.94, -1.3]} m={M("#d8b040", null, 0.3, undefined, 1, { metalness: 0.6 })} />
+    <Cy r={0.09} h={0.16} p={[-1.8, 0.96, -2.2]} m={mat("#fdfaf0", 0.4)} s={12} />
+    {[0, 1, 2, 3, 4].map((i) => <Bx key={i} g={[0.45, 0.03, 0.6]} p={[1.0 - i * 0.02, 0.92 + i * 0.03, -2.2]} m={mat("#f6f1e4", 0.8)} r={[0, i * 0.12, 0]} />)}
+    {/* cabinets: drawers and handles */}
+    {[3.2, 5.2].map((x) => [0, 1, 2].map((d) => <group key={`${x}${d}`}><Bx g={[1.5, 0.9, 0.04]} p={[x, 0.55 + d * 0.95, -4.02]} m={mat("#b4c0cc", 0.5)} /><Bx g={[0.5, 0.06, 0.06]} p={[x, 0.8 + d * 0.95, -3.98]} m={M("#6a7078", null, 0.3, undefined, 1, { metalness: 0.6 })} /></group>))}
+    {/* tall plant + water cooler */}
+    <group position={[-7.5, 0, -4.0]}><Cy r={0.3} rb={0.22} h={0.55} p={[0, 0.27, 0]} m={mat("#b8552a", 0.8)} s={14} />{[0, 1, 2, 3, 4, 5].map((i) => <Sp key={i} r={0.35} p={[Math.cos(i) * 0.25, 1.0 + (i % 3) * 0.35, Math.sin(i) * 0.25]} m={mat(i % 2 ? "#3f8a3a" : "#4fa04a", 0.8)} sc={[1, 1.3, 1]} />)}</group>
+    <group position={[-6.2, 0, -4.4]}><Bx g={[0.7, 1.0, 0.6]} p={[0, 0.5, 0]} m={mat("#e8eef0", 0.4)} /><Cy r={0.26} h={0.55} p={[0, 1.3, 0]} m={M("#9ad0ff", null, 0.1, undefined, 1, { transparent: true, opacity: 0.6 })} s={16} /></group>
+    {/* certificates + blinds */}
+    {[-1.7, 1.7].map((x, i) => <group key={i}><Bx g={[1.0, 1.3, 0.05]} p={[x, 3.2, -5.0]} m={mat("#3a2a24", 0.6)} /><mesh position={[x, 3.2, -4.97]}><planeGeometry args={[0.85, 1.15]} /><meshStandardMaterial color="#f8f2dc" roughness={0.8} /></mesh></group>)}
+    {[0, 1, 2, 3, 4, 5, 6].map((i) => <Bx key={i} g={[3.0, 0.07, 0.04]} p={[-5, 3.85 - i * 0.28, -4.88]} m={mat("#e8e0cc", 0.6)} />)}
+    <Bx g={[18, 0.28, 0.12]} p={[0, 0.14, -5.0]} m={mat("#efe6d4", 0.7)} />
+    {[-4, 0, 4].map((x) => <Bx key={x} g={[1.6, 0.05, 0.7]} p={[x, 5.36, -1]} m={M("#fffbe8", null, 0.3, "#fffbe8", 1.1)} cast={false} />)}
+  </group>
+);
+
 /** lottery / ombudsman office: wood floor, teal wall, big desk, filing cabinets, window, framed pictures */
 export const Office: React.FC = () => (
   <group>
@@ -116,6 +140,7 @@ export const Office: React.FC = () => (
     {/* wall calendar frame */}
     <Bx g={[1.9, 2.4, 0.1]} p={[0, 3.2, -5.05]} m={M("#2a2a32", null, 0.5)} /><mesh position={[0, 3.2, -4.98]}><planeGeometry args={[1.7, 2.18]} /><meshBasicMaterial map={ltx("cal2001")} /></mesh>
 <mesh position={[0, 5.4, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[18, 18]} /><meshStandardMaterial map={ltx("ceil")} roughness={0.9} side={THREE.DoubleSide} /></mesh>
+    <OfficeDetails />
     {lamp(-2.5, 4.7, 0.2, 1)}{lamp(2.5, 4.7, 0.2, 2)}
     <hemisphereLight args={["#fff2dc", "#b8aa94", 1.0]} />
     <directionalLight color="#fff0d0" intensity={1.1} position={[-5, 10, 8]} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-10} shadow-camera-right={10} shadow-camera-top={10} shadow-camera-bottom={-10} shadow-camera-near={1} shadow-camera-far={40} shadow-bias={-0.0006} />
