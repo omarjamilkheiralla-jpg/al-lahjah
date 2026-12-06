@@ -650,3 +650,12 @@ const LOT: Record<string, Partial<Look>> = {
   ombud: { hair: "#8a8a92", hairHi: "#eaeaf2", hairStyle: "side", glasses: true, shirt: "#2f3a5a", shirtShade: "#1c2440", shirtHi: "#6a7ab0", pattern: "stripes" },
 };
 for (const k of Object.keys(LOT)) { const L = LOOKS[k]; if (!L) continue; Object.assign(L, LOT[k]); L.toon = true; L.skin = "#f6e8d0"; L.skinShade = "#e2c6a2"; L.nose = false; L.ears = false; L.lash = false; }
+
+// ---- Tama video: extra toon looks (president, mourners) built from an existing toon look
+const TAMA_LOOKS: Record<string, Partial<Look>> = {
+  pres: { hair: "#8a8a92", hairHi: "#e0e0ea", hairStyle: "side", glasses: true, shirt: "#5a6270", shirtShade: "#363c48", shirtHi: "#9aa6b8", pattern: "stripes", tie: "#c8302a" },
+  blackA: { hair: "#2a1c18", hairHi: "#6a4a3a", hairStyle: "long", bow: "#2a2a34", shirt: "#2a2a34", shirtShade: "#16161e", shirtHi: "#5a5a6a", skirt: "#1a1a22" },
+  blackB: { hair: "#3a2a20", hairHi: "#7a5a44", hairStyle: "side", shirt: "#2e2e3a", shirtShade: "#1a1a24", shirtHi: "#5e5e72", pattern: "stripes" },
+  blackC: { hair: "#e6e6ee", hairHi: "#ffffff", hairStyle: "bun", glasses: true, shirt: "#34343e", shirtShade: "#1c1c26", shirtHi: "#62627a", skirt: "#1a1a22" },
+};
+for (const k of Object.keys(TAMA_LOOKS)) { LOOKS[k] = { ...LOOKS.kaito, ...TAMA_LOOKS[k] } as Look; const L = LOOKS[k]; L.toon = true; L.skin = "#f6e8d0"; L.skinShade = "#e2c6a2"; L.nose = false; L.ears = false; L.lash = false; }
