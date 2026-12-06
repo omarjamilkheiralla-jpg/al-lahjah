@@ -31,6 +31,14 @@
       "status": "queued",
       "approved": {},
       "youtube_id": null
+    },
+    {
+      "id": "storm-oil",
+      "project": "projects/storm-oil",
+      "date": "2026-12-11",
+      "status": "queued",
+      "approved": {},
+      "youtube_id": null
     }
   ]
 }
