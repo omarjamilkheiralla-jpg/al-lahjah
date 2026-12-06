@@ -659,3 +659,13 @@ const TAMA_LOOKS: Record<string, Partial<Look>> = {
   blackC: { hair: "#e6e6ee", hairHi: "#ffffff", hairStyle: "bun", glasses: true, shirt: "#34343e", shirtShade: "#1c1c26", shirtHi: "#62627a", skirt: "#1a1a22" },
 };
 for (const k of Object.keys(TAMA_LOOKS)) { LOOKS[k] = { ...LOOKS.kaito, ...TAMA_LOOKS[k] } as Look; const L = LOOKS[k]; L.toon = true; L.skin = "#f6e8d0"; L.skinShade = "#e2c6a2"; L.nose = false; L.ears = false; L.lash = false; }
+
+// ---- Jar video: Han dynasty cast (built from a toon look)
+const JAR_LOOKS: Record<string, Partial<Look>> = {
+  zhang: { hair: "#1a1418", hairHi: "#4a3a44", hairStyle: "side", hat: "cap", hatColor: "#1a1a22", mustache: true, shirt: "#2f6f5a", shirtShade: "#16443a", shirtHi: "#7ac0a8", pattern: "stripes" },
+  hanA: { hair: "#2a1c18", hairHi: "#6a4a3a", hairStyle: "side", hat: "top", hatColor: "#1a1a22", mustache: true, shirt: "#a82a2a", shirtShade: "#6a1414", shirtHi: "#f08080", pattern: "check" },
+  hanB: { hair: "#8a8a92", hairHi: "#e0e0ea", hairStyle: "side", hat: "cap", hatColor: "#2a2a4a", glasses: true, shirt: "#2a4aa8", shirtShade: "#16286e", shirtHi: "#8aa8f0", pattern: "stripes" },
+  hanC: { hair: "#3a2a20", hairHi: "#7a5a44", hairStyle: "side", hat: "top", hatColor: "#2a1a2a", mustache: true, shirt: "#6a2a8a", shirtShade: "#3e1456", shirtHi: "#c090e0", pattern: "dots" },
+  rider: { hair: "#2a1e20", hairHi: "#5a4448", hairStyle: "fringe", hat: "conical", hatColor: "#d6b062", shirt: "#c8503a", shirtShade: "#8a3220", shirtHi: "#f0a090", pattern: "stripes" },
+};
+for (const k of Object.keys(JAR_LOOKS)) { LOOKS[k] = { ...LOOKS.kaito, ...JAR_LOOKS[k] } as Look; const L = LOOKS[k]; L.toon = true; L.skin = "#f6e8d0"; L.skinShade = "#e2c6a2"; L.nose = false; L.ears = false; L.lash = false; }
