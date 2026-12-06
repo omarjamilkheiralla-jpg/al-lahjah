@@ -43,6 +43,7 @@ import { PriceVideo, PriceThumb, PRICE_TOTAL, FPS as PRICE_FPS } from "./price/P
 import { StoreVideo, StoreThumb, STORE_TOTAL, FPS as STORE_FPS } from "./store/StoreVideo";
 import { Molasses, MolassesThumb, MOLASSES_TOTAL, FPS as MOL_FPS } from "./molasses/Molasses";
 import { LotteryVideo, LotteryThumb, LOTTERY_TOTAL, FPS as LOT_FPS } from "./lottery/LotteryVideo";
+import { TamaVideo, TamaThumb, TAMA_TOTAL, FPS as TAMA_FPS } from "./tama/TamaVideo";
 import { Eiffel, EiffelThumb, EIFFEL_TOTAL, FPS as EIF_FPS } from "./eiffel/Eiffel";
 
 export const FPS = 30;
@@ -85,6 +86,8 @@ export const Root: React.FC = () => {
       <Composition id="StoreVideo" component={StoreVideo} durationInFrames={Math.ceil(STORE_TOTAL * STORE_FPS)} fps={STORE_FPS} width={1080} height={1920} />
       <Composition id="LotteryVideo" component={LotteryVideo} durationInFrames={Math.ceil(LOTTERY_TOTAL * LOT_FPS)} fps={LOT_FPS} width={1080} height={1920} />
       <Composition id="LotteryThumb" component={LotteryThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
+      <Composition id="TamaVideo" component={TamaVideo} durationInFrames={Math.ceil(TAMA_TOTAL * TAMA_FPS)} fps={TAMA_FPS} width={1080} height={1920} />
+      <Composition id="TamaThumb" component={TamaThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="StoreThumb" component={StoreThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="PriceVideo" component={PriceVideo} durationInFrames={Math.ceil(PRICE_TOTAL * PRICE_FPS)} fps={PRICE_FPS} width={1080} height={1920} />
       <Composition id="StationVideo" component={StationVideo} durationInFrames={Math.ceil(STATION_TOTAL * STATION_FPS)} fps={STATION_FPS} width={1080} height={1920} />
