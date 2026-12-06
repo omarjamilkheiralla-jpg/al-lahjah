@@ -4,3 +4,6 @@ assets/keys.txt
 video/assets/keys.txt
 video/assets/
 video/public/bear_base.mp4
+
+video/projects/*/final.mp4
+video/projects/*/voice.wav
