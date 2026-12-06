@@ -42,6 +42,8 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 - Reference for the lottery-town style the user loves: `video/reference/style_lottery/` (cream round heads, thick outline, sweat drops, checkered floor, colourful shelves, bold captions with the current word in yellow).
 - Check every new video's stills against this kit BEFORE showing the user.
 
+- FULL GUIDE with pictures and how-to recipes (characters, worlds, lighting, camera, captions, sound, pipeline, checklist): `video/CHARACTER_AND_WORLD_BIBLE.md` and `.html`. READ IT before building any video.
+
 ## Where things are
 - `video/src/japan/*` station video (Hokkaido valley, 25 shots, real tree models, trains, characters). `video/render_station.bat` renders it and the cover.
 - `video/src/full/*`, `video/src/eiffel/kit.tsx`: toon character system (paint, face, person).
