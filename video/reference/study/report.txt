@@ -1,0 +1,2 @@
+cashier_lottery_ref.mp4: 57.8s, 0 cuts, avg 0.0s per shot, loudness -15.1 LUFS
+style4_ref.mp4: 67.7s, 21 cuts, avg 2.8s per shot, loudness -14.1 LUFS
