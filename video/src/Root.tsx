@@ -44,6 +44,7 @@ import { StoreVideo, StoreThumb, STORE_TOTAL, FPS as STORE_FPS } from "./store/S
 import { Molasses, MolassesThumb, MOLASSES_TOTAL, FPS as MOL_FPS } from "./molasses/Molasses";
 import { LotteryVideo, LotteryThumb, LOTTERY_TOTAL, FPS as LOT_FPS } from "./lottery/LotteryVideo";
 import { TamaVideo, TamaThumb, TAMA_TOTAL, FPS as TAMA_FPS } from "./tama/TamaVideo";
+import { RailVideo, RailThumb, RAIL_TOTAL, FPS as RAIL_FPS } from "./rail/RailVideo";
 import { JarVideo, JarThumb, JAR_TOTAL, FPS as JAR_FPS } from "./jar/JarVideo";
 import { Eiffel, EiffelThumb, EIFFEL_TOTAL, FPS as EIF_FPS } from "./eiffel/Eiffel";
 
@@ -91,6 +92,8 @@ export const Root: React.FC = () => {
       <Composition id="TamaThumb" component={TamaThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="JarVideo" component={JarVideo} durationInFrames={Math.ceil(JAR_TOTAL * JAR_FPS)} fps={JAR_FPS} width={1080} height={1920} />
       <Composition id="JarThumb" component={JarThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
+      <Composition id="RailVideo" component={RailVideo} durationInFrames={Math.ceil(RAIL_TOTAL * RAIL_FPS)} fps={RAIL_FPS} width={1080} height={1920} />
+      <Composition id="RailThumb" component={RailThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="StoreThumb" component={StoreThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="PriceVideo" component={PriceVideo} durationInFrames={Math.ceil(PRICE_TOTAL * PRICE_FPS)} fps={PRICE_FPS} width={1080} height={1920} />
       <Composition id="StationVideo" component={StationVideo} durationInFrames={Math.ceil(STATION_TOTAL * STATION_FPS)} fps={STATION_FPS} width={1080} height={1920} />
