@@ -36,6 +36,7 @@ import { FaceTest } from "./full/FaceTest";
 
 import { StationVideo, StationThumb, STATION_TOTAL, FPS as STATION_FPS } from "./japan/StationVideo";
 import { ToonPreview } from "./japan/Preview";
+import { BibleFaces, BibleHair, BibleOutfits } from "./bible/Sheets";
 import { ChannelPfp } from "./japan/Pfp";
 import { ChannelLogo } from "./japan/Logo";
 import { PriceVideo, PriceThumb, PRICE_TOTAL, FPS as PRICE_FPS } from "./price/PriceVideo";
@@ -88,6 +89,9 @@ export const Root: React.FC = () => {
       <Composition id="PriceVideo" component={PriceVideo} durationInFrames={Math.ceil(PRICE_TOTAL * PRICE_FPS)} fps={PRICE_FPS} width={1080} height={1920} />
       <Composition id="StationVideo" component={StationVideo} durationInFrames={Math.ceil(STATION_TOTAL * STATION_FPS)} fps={STATION_FPS} width={1080} height={1920} />
       <Composition id="StationThumb" component={StationThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
+      <Composition id="BibleFaces" component={BibleFaces} durationInFrames={2} fps={30} width={1800} height={1500} />
+      <Composition id="BibleHair" component={BibleHair} durationInFrames={2} fps={30} width={1600} height={1500} />
+      <Composition id="BibleOutfits" component={BibleOutfits} durationInFrames={2} fps={30} width={1600} height={1500} />
       <Composition id="ToonPreview" component={ToonPreview} durationInFrames={2} fps={30} width={1600} height={1500} />
       <Composition id="ChannelPfp" component={ChannelPfp} durationInFrames={2} fps={30} width={1080} height={1080} />
       <Composition id="ChannelLogo" component={ChannelLogo} durationInFrames={2} fps={30} width={1080} height={1080} />
