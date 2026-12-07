@@ -68,3 +68,22 @@ Rules to copy (apply to every script):
 6. One recurring hero in a bright signature colour.
 7. Text in world: readable banner/sign/label with clean outline.
 Repo note: reference/ricks is 435 MB (12 webm). Do not add more big files to git; keep only frame sheets.
+
+## The last 6 read (Instinct Crash, Grave Bell, Button Town, Mine Salting, Mirror Horse Race, Pirate Cannonballs)
+- INSTINCT CRASH: ONE lone tree in endless fields (leading-line road to the horizon). A "DAYS SINCE LAST CRASH 7 -> 0" sign is the running gag. Recurring hero in a red cap (same as coaster) sits in a camp chair. Real-looking 3D props (cars with crash physics, tow truck, sheriff car). Explanation scene = first-person windshield view with a green "TARGET FIXATION" road sign and rain, car lights in the distance. Shows cause visually, not with words.
+- GRAVE BELL: cross-section "ant farm" cutaway of graves under the ground (soil layers, coffin, string to a bell on a post). Snow night town, warm lit windows, candles, patchwork quilt. Document close-up (death certificate "S. HOLT"). Twist reveal on a sunny garden scene (cabbages) after all night-blue scenes, so colour = mood switch. Strong face emotion (wide eyes, sweat).
+- BUTTON TOWN: town as perfect circles seen top-down (rings of houses around the button), glass dome with guards, huge ladder up the dome wall, glowing ring as sun, stopwatch "0047" close-up, bronze founders statue. Wide curved "fisheye dome" look gives scale.
+- MINE SALTING: warm brown-gold palette, mine tunnel with lanterns, shotgun fires gold into wall; macro close-ups of gold pan swirl, nuggets, $100 bill; vintage white car arriving; newspaper headline "MILLIONAIRE DUE TOMORROW" readable; sign "SURE THING MINE"; top-hat rich man = obvious bright costume.
+- MIRROR HORSE RACE: big hand mirror as a "window" device, shot through a circular lens (vignette) to show the racetrack; telescope view; 1920s town; race crowd of hundreds drawn small; tote-board numbers; sign texts ("FINISH", "PARKING 10c").
+- PIRATE CANNONBALLS: bright tropical sea with stone arches, striped pirate shirts, splinters flying (particle debris), barrel labelled "LANGRAGE", furnace "HOT SHOT" glowing, a gunpowder bag character sweating, ship turned into a glowing lantern at dusk, crates "CARCASS KEEP FROM FLAME".
+Take-aways for our production (add to every script's shot list):
+ 1. Cutaway/cross-section shot (soil layers, inside a pot, inside a gun) for any hidden mechanism.
+ 2. Top-down/circular geometry shot for places and layouts (town, battlefield).
+ 3. A recurring running-gag object with a changing number (counter sign, stopwatch, flip board).
+ 4. A first-person/POV shot of the cause (windshield, through the mirror, through the lens).
+ 5. Anthropomorphised object for a beat (gunpowder bag with a face, button).
+ 6. Particle debris (splinters, dust, sparks, gold flecks), glow on hot/magic things.
+ 7. A palette switch at the twist (night blue -> sunny green; dark -> gold).
+ 8. A bright signature hero (red cap) plus oversized costume for the villain/rich man (top hat, stripes).
+ 9. Readable in-world text for every key noun (SURE THING MINE, TARGET FIXATION, HOT SHOT, CARCASS).
+ 10. Every video has 6-10 distinct locations in 60 s; we typically use 2-3. Aim for 6+ looks.
