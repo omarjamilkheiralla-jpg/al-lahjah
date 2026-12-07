@@ -13,7 +13,7 @@ export const PY = 0.55; // platform surface height (people stand here)
 /* ---------------------------------------------------------------- real trees (Quaternius) */
 const SPT: Record<string, { bark: string; leaf: string }> = { MapleTree: { bark: "MapleTree_Bark.jpg", leaf: "MapleTree_Leaves_BW.png" }, BirchTree: { bark: "BirchTree_Bark.jpg", leaf: "Leaves_BW.png" }, NormalTree: { bark: "MapleTree_Bark.jpg", leaf: "Leaves_BW.png" }, PineTree: { bark: "PineTree_Bark.jpg", leaf: "PineTree_Leaves.png" }, Bush: { bark: "Bush_Leaves.png", leaf: "Bush_Leaves.png" } };
 const treeMat = (sp: string, leaf: boolean, tint: string) => memo(`tm${sp}${leaf}${tint}`, () => { const t = SPT[sp] ?? SPT.MapleTree; const m = new THREE.MeshStandardMaterial({ map: texOf(leaf ? t.leaf : t.bark) ?? null, roughness: 0.9, side: leaf ? THREE.DoubleSide : THREE.FrontSide, alphaTest: leaf ? 0.5 : 0, color: leaf ? tint : "#a08468" }); if (leaf) { m.emissive.set(tint); m.emissiveIntensity = 0.55; } return m; });
-const Tree: React.FC<{ name: string; h: number; p: V3; ry: number; tint: string }> = ({ name, h, p, ry, tint }) => {
+export const Tree: React.FC<{ name: string; h: number; p: V3; ry: number; tint: string }> = ({ name, h, p, ry, tint }) => {
   const sp = name.split("_")[0];
   return <group position={p} rotation={[0, ry, 0]}>{bake(name, h).map((part, i) => <mesh key={i} geometry={part.geo} material={part.kinds.map((k) => treeMat(sp, k === "leaf" || k === "flower" || k === "grass", tint))[0]} castShadow />)}</group>;
 };

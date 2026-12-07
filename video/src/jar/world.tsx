@@ -1,12 +1,13 @@
 import * as THREE from "three";
-import React from "react";
+import React, { useMemo } from "react";
 import { Bx, Cy, Sp, Glow, M, type V3 } from "../eiffel/kit";
 import { tja } from "./tex";
 import { memo } from "../eiffel/tex";
-import { Forest, Roof } from "../tama/world";
+import { Forest, Roof, Tree } from "../tama/world";
 import { bake, texOf } from "../japan/models";
 import { ttx } from "../tama/tex";
 import { sm, clamp } from "./timeline";
+import { Pot, Dragon as DragonNew, Frog, Plinth, Env, bronzeM, goldM, profileR } from "./pot";
 
 const bronze = () => M("#ffffff", tja("bronze", 3, 3), 0.3, "#4a2a0c", 0.18, { metalness: 0.4 });
 const gold = () => M("#f2c53d", null, 0.25, "#a87a14", 0.4, { metalness: 0.7 });
@@ -20,62 +21,78 @@ export const ang = (i: number) => (i / 8) * Math.PI * 2;
 const R = 1.28;
 export type Drops = { k: number; t0: number }[]; // dragon index + time its ball drops
 /** ball height: rests in the dragon's mouth, falls into the toad over 0.45 s after t0 */
-export const ballY = (t: number, t0: number | null) => (t0 === null || t < t0 ? 1.62 : 1.62 - (1.62 - 0.52) * clamp((t - t0) / 0.45) ** 2);
+export const BALL_Z = 2.22; export const BALL_Y0 = 1.95; export const BALL_Y1 = 0.52;
+export const ballY = (t: number, t0: number | null) => (t0 === null || t < t0 ? BALL_Y0 : BALL_Y1 + (BALL_Y0 - BALL_Y1) * (1 - clamp((t - t0) / 0.55) ** 2));
 
-const Dragon: React.FC<{ i: number; drop: number | null; t: number }> = ({ i, drop, t }) => {
-  const a = ang(i); const jaw = drop !== null ? sm(clamp((t - drop + 0.12) / 0.12)) * (1 - sm(clamp((t - drop - 0.7) / 0.5))) : 0;
-  return (
-    <group rotation={[0, -a + Math.PI / 2, 0]}>
-      <group position={[0, 0, R]}>
-        {/* neck + head + horns + eyes (faces outward, +z) */}
-        <Cy r={0.13} h={0.9} p={[0, 1.55, -0.22]} m={bronze()} rot={[0.5, 0, 0]} s={12} />
-        <Sp r={0.24} p={[0, 1.85, 0.15]} m={bronze()} sc={[1, 0.85, 1.5]} />
-        <group position={[0, 1.7, 0.4]} rotation={[jaw * 0.6, 0, 0]}><Bx g={[0.26, 0.07, 0.34]} p={[0, 0, 0.05]} m={bronze()} /></group>
-        <Cy r={0.04} h={0.3} p={[-0.1, 2.05, 0.05]} m={bronze()} rot={[-0.5, 0, 0.3]} s={6} /><Cy r={0.04} h={0.3} p={[0.1, 2.05, 0.05]} m={bronze()} rot={[-0.5, 0, -0.3]} s={6} />
-        <Sp r={0.045} p={[-0.11, 1.92, 0.3]} m={M("#fff4c8", null, 0.3, "#ffd070", 1)} /><Sp r={0.045} p={[0.11, 1.92, 0.3]} m={M("#fff4c8", null, 0.3, "#ffd070", 1)} />
-        {/* the ball */}
-        <Sp r={0.1} p={[0, ballY(t, drop), 0.52]} m={gold()} />
-        {/* the toad below, mouth open, mottled green with a pale belly, eyes and a red mouth */}
-        <group position={[0, 0.32, 0.45]}>
-          <Sp r={0.36} p={[0, 0, 0]} m={toadM()} sc={[1.25, 0.66, 1.05]} />
-          <Sp r={0.3} p={[0, -0.08, 0.1]} m={M("#d8e0a0", null, 0.7)} sc={[1.0, 0.45, 0.9]} />
-          {[-1, 1].map((sx) => <group key={sx}><Sp r={0.13} p={[sx * 0.2, 0.2, 0.06]} m={toadM()} /><Sp r={0.075} p={[sx * 0.2, 0.26, 0.16]} m={M("#f0c838", null, 0.3, "#a07810", 0.4)} /><Sp r={0.035} p={[sx * 0.2, 0.27, 0.22]} m={M("#10100a", null, 0.3)} />
-            <Sp r={0.1} p={[sx * 0.4, -0.12, 0.15]} m={toadM()} sc={[1.3, 0.5, 1]} /></group>)}
-          {[[-0.1, 0.12, 0.24], [0.12, 0.15, 0.2], [0, 0.18, -0.05], [-0.25, 0.1, 0.0], [0.28, 0.1, 0.05]].map(([x, y, z], i) => <Sp key={i} r={0.04} p={[x, y, z]} m={M("#3a5a22", null, 0.8)} />)}
-          <Sp r={0.17} p={[0, 0.0, 0.3]} m={M("#6a1810", null, 0.5)} sc={[1.2, 0.5, 0.6]} />
-          <Sp r={0.09} p={[0, -0.02, 0.36]} m={M("#e0707a", null, 0.5)} sc={[1.1, 0.4, 0.7]} />
-        </group>
-      </group>
-    </group>
-  );
-};
 export const Jar: React.FC<{ t: number; drops?: Drops }> = ({ t, drops = [] }) => (
   <group>
-    <pointLight color="#ffd9a0" intensity={7} distance={9} decay={1.6} position={[2.2, 3.4, 3.0]} />
-    <Bx g={[3.8, 0.3, 3.8]} p={[0, 0.15, 0]} m={M("#ffffff", tja("stone", 3, 3), 0.9)} />
-    <Sp r={1.28} p={[0, 1.05, 0]} m={bronze()} sc={[1, 0.82, 1]} />
-    <Cy r={0.85} rb={1.05} h={0.5} p={[0, 1.95, 0]} m={bronze()} s={32} />
-    <Cy r={0.9} h={0.12} p={[0, 2.25, 0]} m={bronze()} s={32} /><Sp r={0.42} p={[0, 2.38, 0]} m={bronze()} sc={[1, 0.6, 1]} /><Sp r={0.08} p={[0, 2.72, 0]} m={gold()} />
-    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <Dragon key={i} i={i} t={t} drop={drops.find((d) => d.k === i)?.t0 ?? null} />)}
-    <mesh position={[0, 0.32, 2.2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.1, 0.1]} /><meshBasicMaterial color="#000" /></mesh>
+    <Plinth />
+    <group position={[0, 0.39, 0]}>
+      <pointLight color="#ffd9a0" intensity={6} distance={9} decay={1.6} position={[2.2, 3.4, 3.0]} />
+      <Pot />
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const t0 = drops.find((d) => d.k === i)?.t0 ?? null; const catching = t0 !== null && t > t0 + 0.5 ? t - t0 - 0.5 : 0; return (
+        <group key={i} rotation={[0, -ang(i) + Math.PI / 2, 0]}>
+          <DragonNew i={i} t={t} t0={t0} />
+          <group position={[0, 0, 1.68]}><Frog t={t} seed={i} catch={catching} /></group>
+          <mesh position={[0, ballY(t, t0), BALL_Z]} material={goldM()} castShadow><sphereGeometry args={[0.075, 28, 20]} /></mesh>
+        </group>); })}
+    </group>
   </group>
 );
 /** half-cut jar: you see the pendulum swing and the lever push one dragon's jaw */
 export const JarCut: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => {
-  const k = t - t0; const sw = k < 0 ? 0 : Math.sin(k * 9) * 0.35 * Math.exp(-k * 0.9); const hit = k > 0.5 ? sm(clamp((k - 0.5) / 0.2)) : 0;
+  const k = t - t0; const sw = k < 0 ? 0 : Math.sin(k * 8) * 0.3 * Math.exp(-k * 0.7); const hit = k > 0.55 ? sm(clamp((k - 0.55) / 0.2)) : 0;
+  const shell = memo("cutshell", () => { const pts: THREE.Vector2[] = []; for (let y = 0.16; y <= 2.46; y += 0.04) pts.push(new THREE.Vector2(profileR2(y), y)); const g = new THREE.LatheGeometry(pts, 96, Math.PI * 0.12, Math.PI * 1.76); g.computeVertexNormals(); return g; });
   return (
     <group>
-      <Bx g={[3.8, 0.3, 3.8]} p={[0, 0.15, 0]} m={M("#ffffff", tja("stone", 3, 3), 0.9)} />
-      <mesh position={[0, 1.2, 0]}><cylinderGeometry args={[1.25, 1.1, 1.8, 40, 1, true, Math.PI * 0.12, Math.PI * 1.76]} /><meshStandardMaterial map={tja("bronze", 3, 2)} side={THREE.DoubleSide} roughness={0.4} metalness={0.5} /></mesh>
-      <Cy r={1.25} h={0.08} p={[0, 2.12, 0]} m={bronze()} s={32} />
-      <group position={[0, 2.08, 0]} rotation={[0, 0, sw]}>
-        <Cy r={0.035} h={0.8} p={[0, -0.4, 0]} m={M("#c8c4b8", null, 0.3, undefined, 1, { metalness: 0.6 })} s={8} /><Sp r={0.22} p={[0, -0.82, 0]} m={bronze()} />
+      <Plinth />
+      <group position={[0, 0.39, 0]}>
+        <mesh geometry={shell} castShadow><meshStandardMaterial map={tja("bronze", 6, 2)} side={THREE.DoubleSide} roughness={0.35} metalness={0.7} envMapIntensity={1.1} /></mesh>
+        <mesh position={[0, 2.47, 0]}><cylinderGeometry args={[0.9, 0.9, 0.04, 48]} /><meshStandardMaterial map={tja("bronze", 3, 1)} roughness={0.4} metalness={0.7} /></mesh>
+        {/* pendulum: hangs from the lid, ball never touches the shell */}
+        <group position={[0, 2.44, 0]} rotation={[0, 0, sw]}>
+          <Cy r={0.03} h={0.85} p={[0, -0.425, 0]} m={M("#d8d2c0", null, 0.25, undefined, 1, { metalness: 0.8 })} s={12} />
+          <Sp r={0.2} p={[0, -1.02, 0]} m={bronzeM(2)} />
+          <mesh position={[0, -0.82, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.07, 0.014, 10, 24]} /><meshStandardMaterial color="#e8b860" metalness={0.8} roughness={0.3} /></mesh>
+        </group>
+        {/* eight levers: a pad at the centre ring, a rod to the wall, then a gold ball in the dragon's mouth */}
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const push = i === 4 ? hit * 0.16 : 0; return (
+          <group key={i} rotation={[0, -ang(i), 0]}>
+            <Bx g={[0.7, 0.05, 0.05]} p={[0.72 + push, 1.42, 0]} m={M("#c8c4b4", null, 0.25, undefined, 1, { metalness: 0.8 })} />
+            <Bx g={[0.07, 0.16, 0.14]} p={[0.4 + push, 1.42, 0]} m={bronzeM(1)} />
+            <Cy r={0.025} h={0.9} p={[1.12, 1.9, 0]} m={M("#c8c4b4", null, 0.25, undefined, 1, { metalness: 0.8 })} s={8} />
+          </group>); })}
+        <Glow p={[0, 1.4, 0]} s={3} c="#ffd890" o={0.25} />
       </group>
-      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const L = i === 4 ? 0.35 + hit * 0.18 : 0.35; return <group key={i} rotation={[0, -ang(i), 0]}><Bx g={[0.9, 0.06, 0.06]} p={[0.5 + (i === 4 ? hit * 0.18 : 0), 0.78, 0]} m={M("#c8c4b8", null, 0.3, undefined, 1, { metalness: 0.6 })} /><Sp r={0.07} p={[L + 0.9, 0.78, 0]} m={gold()} /></group>; })}
-      <Glow p={[0, 1.2, 0]} s={3} c="#ffd890" o={0.25} />
     </group>
   );
 };
+const profileR2 = (y: number) => profileR(y) - 0.03;
+
+const ridge = (seed: number, w: number, h: number) => { const sh = new THREE.Shape(); sh.moveTo(-w, 0); let x = -w; let k = seed; while (x <= w) { k = (k * 16807) % 2147483647; const n = k / 2147483647; const y = h * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(x * 0.045 + seed)) * (0.7 + 0.3 * n)); sh.lineTo(x, y); x += 5; } sh.lineTo(w, 0); sh.closePath(); return new THREE.ShapeGeometry(sh); };
+const Pagoda: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => <group position={p} scale={s}>
+  <Bx g={[8, 0.8, 8]} p={[0, 0.4, 0]} m={M("#ffffff", tja("stone", 4, 1), 0.9)} />
+  {[0, 1, 2, 3, 4].map((k) => <group key={k} position={[0, 0.8 + k * 2.4, 0]}><Bx g={[5.2 - k * 0.7, 1.7, 5.2 - k * 0.7]} p={[0, 0.85, 0]} m={M("#ffffff", tja("redwood", 2, 1), 0.7)} /><mesh position={[0, 2.0, 0]} rotation={[0, Math.PI / 4, 0]} castShadow><coneGeometry args={[4.6 - k * 0.65, 1.3, 4]} /><meshStandardMaterial color="#35465a" roughness={0.6} /></mesh></group>)}
+  <Cy r={0.12} h={2.2} p={[0, 13.0, 0]} m={M("#e0a840", null, 0.3, undefined, 1, { metalness: 0.8 })} s={10} />
+</group>;
+/** far scenery: layered ink-wash mountains, pagodas, a city wall with gates, houses, hazy pines */
+export const Horizon: React.FC = () => {
+  const ridges = useMemo(() => [[-130, 6, 150, 52, "#7f95a8"], [-105, 3, 150, 40, "#8ea4b4"], [-85, 11, 130, 26, "#9db2bc"]] as [number, number, number, number, string][], []);
+  const trees = useMemo(() => { let k = 5; const r = () => (k = (k * 16807) % 2147483647) / 2147483647; return Array.from({ length: 70 }, () => ({ n: ["PineTree_1", "PineTree_2", "NormalTree_1", "MapleTree_1"][Math.floor(r() * 4)], p: [-90 + r() * 180, 0, -48 - r() * 28] as V3, h: 7 + r() * 8, ry: r() * 6, tint: ["#6a8a5a", "#7a9a62", "#5a7a56", "#a89050"][Math.floor(r() * 4)] })); }, []);
+  return (
+    <group>
+      {ridges.map(([z, sd, w, h, c], i) => <mesh key={i} geometry={ridge(sd as number, w as number, h as number)} position={[0, -0.5, z as number]}><meshStandardMaterial color={c as string} roughness={1} emissive={c as string} emissiveIntensity={0.35} /></mesh>)}
+      <Pagoda p={[-38, 0, -72]} s={1.1} /><Pagoda p={[52, 0, -88]} s={1.4} /><Pagoda p={[8, 0, -100]} s={1.8} />
+      {/* city wall with crenellations and a gate tower */}
+      <Bx g={[170, 7, 2.4]} p={[0, 3.5, -58]} m={M("#ffffff", tja("stone", 40, 2), 0.9)} />
+      {Array.from({ length: 56 }, (_, i) => <Bx key={i} g={[1.6, 1.1, 2.6]} p={[-83 + i * 3, 7.55, -58]} m={M("#c8bca0", null, 0.9)} />)}
+      <group position={[-16, 0, -58]}><Bx g={[9, 10, 5]} p={[0, 5, 0]} m={M("#ffffff", tja("redwood", 3, 1.4), 0.7)} /><Bx g={[5, 5, 0.4]} p={[0, 2.6, 2.6]} m={M("#10080a", null, 0.6)} /><Roof p={[0, 11.2, 0]} w={11} d={6.5} /></group>
+      {Array.from({ length: 16 }, (_, i) => { const x = -80 + i * 10 + ((i * 7) % 5); return <group key={i} position={[x, 0, -64 - (i % 3) * 3]}><Bx g={[4, 2.6, 3.4]} p={[0, 1.3, 0]} m={M("#ffffff", tja("plaster", 2, 1), 0.9)} /><Roof p={[0, 2.7, 0]} w={4.4} d={3.8} /></group>; })}
+      {trees.map((t, i) => <Tree key={i} name={t.n} h={t.h} p={t.p} ry={t.ry} tint={t.tint} />)}
+    </group>
+  );
+};
+export const Stele: React.FC<{ p: V3; name?: string }> = ({ p, name = "plaque" }) => <group position={p} rotation={[0, -0.5, 0]}><Bx g={[1.7, 0.18, 0.9]} p={[0, 0.09, 0]} m={M("#ffffff", tja("stone", 2, 1), 0.7)} /><group position={[0, 0.2, 0.0]} rotation={[-0.62, 0, 0]}><Bx g={[1.5, 0.1, 0.9]} p={[0, 0.45, 0]} m={M("#6a5238", null, 0.6, undefined, 1, { metalness: 0.4 })} /><mesh position={[0, 0.45, 0.056]}><planeGeometry args={[1.38, 0.78]} /><meshBasicMaterial map={tja(name)} /></mesh></group></group>;
 
 /** Han courtyard: stone floor, red pillared hall, tiled roofs, lanterns, gate, real trees around */
 export const Courtyard: React.FC<{ dusk?: number }> = ({ dusk = 0 }) => {
@@ -94,8 +111,9 @@ export const Courtyard: React.FC<{ dusk?: number }> = ({ dusk = 0 }) => {
       {[-1, 1].map((s) => <Bx key={s} g={[0.6, 2.6, 30]} p={[s * 16, 1.3, 2]} m={M("#ffffff", tja("redwood", 8, 1), 0.7)} />)}
       <Bx g={[32.6, 0.3, 0.9]} p={[0, 2.8, -14]} m={M("#4a3a2a", null, 0.8)} cast={false} />
       <group position={[0, 0, 15]}><Cy r={0.4} h={5} p={[-3, 2.5, 0]} m={red()} s={14} /><Cy r={0.4} h={5} p={[3, 2.5, 0]} m={red()} s={14} /><Bx g={[7.6, 0.6, 1.2]} p={[0, 5.1, 0]} m={M("#4a3a2a", null, 0.8)} /><Roof p={[0, 5.9, 0]} w={7.6} d={2.4} /></group>
-<>{[[-3.5,5,2.2,1.3],[4,7,1.6,1.0],[-6,2,1.2,0.8],[6.5,2.5,1.8,1.1],[0.5,9,2.4,1.2]].map(([x,z,a,b],i)=><mesh key={"pd"+i} position={[x,0.012,z]} rotation={[-Math.PI/2,0,i]} scale={[a,b,1]}><circleGeometry args={[1,28]} /><meshStandardMaterial color={sky} roughness={0.04} metalness={0.5} transparent opacity={0.8} /></mesh>)}</>
+<>{[[-3.5,5,2.2,1.3],[4,7,1.6,1.0],[-6,2,1.2,0.8],[6.5,2.5,1.8,1.1],[0.5,9,2.4,1.2]].map(([x,z,a,b],i)=><mesh key={"pd"+i} position={[x,0.014,z]} rotation={[-Math.PI/2,0,i]} scale={[a,b,1]}><circleGeometry args={[1,40]} /><meshStandardMaterial color="#a8c8d8" roughness={0.03} metalness={0.92} envMapIntensity={1.6} transparent opacity={0.92} /></mesh>)}</>
       <Forest />
+      <Env dusk={dusk} /><Horizon />
       <fog attach="fog" args={[sky, 36, 150]} /><color attach="background" args={[sky]} /><mesh><sphereGeometry args={[170, 24, 16]} /><meshBasicMaterial color={sky} side={THREE.BackSide} fog={false} /></mesh>
       <hemisphereLight args={[dusk > 0.5 ? "#ffd2a0" : "#f2f6ff", "#8a7a68", dusk > 0.5 ? 0.9 : 1.05]} />
       <directionalLight color={dusk > 0.5 ? "#ff9a5a" : "#fff0d0"} intensity={dusk > 0.5 ? 2.0 : 1.5} position={[dusk > 0.5 ? -14 : 10, 16, 12]} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-20} shadow-camera-right={20} shadow-camera-top={18} shadow-camera-bottom={-14} shadow-camera-near={1} shadow-camera-far={60} shadow-bias={-0.0008} />
@@ -127,7 +145,7 @@ export const Village: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => {
       {/* fence and haystacks */}
       {Array.from({ length: 12 }, (_, i) => <Bx key={i} g={[0.1, 0.8, 0.1]} p={[-7 + i * 0.7, 0.4, 5.6]} m={M("#ffffff", ttx("wood", 1, 1), 0.85)} />)}<Bx g={[8.2, 0.08, 0.06]} p={[-2.9, 0.6, 5.6]} m={M("#6a4a30", null, 0.8)} /><Bx g={[8.2, 0.08, 0.06]} p={[-2.9, 0.3, 5.6]} m={M("#6a4a30", null, 0.8)} />
       {[[6.5, 4.8], [7.6, 5.4]].map(([x, z], i) => <Sp key={i} r={0.8} p={[x, 0.6, z]} m={M("#d8b858", null, 0.95)} sc={[1, 0.9, 1]} />)}
-      <Forest />
+      <Forest /><Horizon />
       {Array.from({ length: 14 }, (_, i) => <Glow key={i} p={[-6 + (i % 7) * 2, 0.7 + (i % 3) * 0.5, -2 + Math.floor(i / 7) * 5]} s={k > 0 ? 1.8 : 0.01} c="#d8c090" o={Math.max(0, 0.22 * Math.exp(-Math.max(0, k) * 0.25))} />)}
       <fog attach="fog" args={["#e8dcc0", 30, 130]} /><color attach="background" args={["#e8dcc0"]} />
       <hemisphereLight args={["#fff2dc", "#8a7a68", 1.05]} /><directionalLight color="#fff0d0" intensity={1.7} position={[10, 18, 10]} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-20} shadow-camera-right={20} shadow-camera-top={18} shadow-camera-bottom={-14} shadow-camera-near={1} shadow-camera-far={60} shadow-bias={-0.0008} />

@@ -393,7 +393,7 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     else if (kind === "frown") inkStroke(g, [[mx - 42, my + 16], [mx, my - 2], [mx + 42, my + 16]], 10, 57);
     else if (kind === "oh") { g.fillStyle = "#4a3a42"; g.beginPath(); g.ellipse(mx, my + 4, 22, 28, 0, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = INKD; g.stroke(); }
   };
-  const refSweat = () => { g.fillStyle = "#a8d8f2"; g.beginPath(); g.moveTo(cx + rx * 0.74, cy - ry * 0.62); g.quadraticCurveTo(cx + rx * 0.92, cy - ry * 0.3, cx + rx * 0.74, cy - ry * 0.22); g.quadraticCurveTo(cx + rx * 0.54, cy - ry * 0.3, cx + rx * 0.74, cy - ry * 0.62); g.fill(); g.lineWidth = 7; g.strokeStyle = INKD; g.stroke(); };
+  const refSweat = () => { const x0 = cx + rx * 0.74, y0 = cy - ry * 0.62, y1 = cy - ry * 0.22; const gr = g.createLinearGradient(x0 - 14, y0, x0 + 14, y1); gr.addColorStop(0, "#e6f6ff"); gr.addColorStop(0.45, "#8fd0f2"); gr.addColorStop(1, "#3a8ac8"); g.fillStyle = gr; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx + rx * 0.92, cy - ry * 0.3, x0, y1); g.quadraticCurveTo(cx + rx * 0.54, cy - ry * 0.3, x0, y0); g.fill(); g.lineWidth = 7; g.strokeStyle = INKD; g.stroke(); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.moveTo(x0 - 9, y0 + (y1 - y0) * 0.45); g.quadraticCurveTo(x0 - 11, y0 + (y1 - y0) * 0.62, x0 - 5, y0 + (y1 - y0) * 0.78); g.stroke(); g.fillStyle = "rgba(20,70,130,.35)"; g.beginPath(); g.ellipse(x0 + 7, y1 - 8, 6, 3.5, 0, 0, 7); g.fill(); };
   const happyArc = (side: number) => { const x = cx + side * ex; inkStroke(g, [[x - 42, ey + 12], [x - 20, ey - 10], [x, ey - 18], [x + 20, ey - 10], [x + 42, ey + 12]], 11, 60 + side); };
   if (look.ref) {
     switch (expr) {
@@ -433,10 +433,12 @@ export const headTexture = (look: Look, expr: Expr, key: string, v = 0) => {
     g.fillStyle = "rgba(255,255,255,0.18)"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * ex - 14, ey - 16, 18, 8, -0.6, 0, 7); g.fill(); }
   }
   if (look.mustache && expr !== "blank") {
-    g.fillStyle = look.hair;
+    const mg = g.createLinearGradient(cx, cy + ry * 0.26, cx, cy + ry * 0.58); mg.addColorStop(0, look.hairHi || look.hair); mg.addColorStop(0.45, look.hair); mg.addColorStop(1, "#120a0c");
+    g.fillStyle = mg;
     g.beginPath(); g.moveTo(cx, cy + ry * 0.4); g.quadraticCurveTo(cx - 70, cy + ry * 0.28, cx - 96, cy + ry * 0.5); g.quadraticCurveTo(cx - 40, cy + ry * 0.56, cx, cy + ry * 0.46);
     g.quadraticCurveTo(cx + 40, cy + ry * 0.56, cx + 96, cy + ry * 0.5); g.quadraticCurveTo(cx + 70, cy + ry * 0.28, cx, cy + ry * 0.4); g.fill();
     g.lineWidth = 9; g.strokeStyle = INKD; g.stroke();
+    g.save(); g.clip(); g.lineCap = "round"; for (let i = -9; i <= 9; i++) { g.strokeStyle = i % 2 ? "rgba(255,255,255,.22)" : "rgba(0,0,0,.28)"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx + i * 9, cy + ry * 0.36 + Math.abs(i) * 1.6); g.quadraticCurveTo(cx + i * 10, cy + ry * 0.44, cx + i * 11 + Math.sign(i) * 6, cy + ry * 0.52 + Math.abs(i) * 0.6); g.stroke(); } g.restore();
   }
   g.restore();
   const t = tex(c);
