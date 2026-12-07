@@ -53,3 +53,18 @@ Common craft:
 7. Characters: same round white head, thick outline, simple dot eyes with big brows; huge range of expression (sweat, wide eyes, smirk). Thin long limbs, big props held in hands.
 8. Depth of field and haze on far scenery (castles, fields, city), flowers and grass dense in the near field, tracks/roads as leading lines to a vanishing point.
 Take-aways for us: add a "concept visual" shot for the key idea of every script (build the idea as an object/diagram in the world), a flip-counter/label shot, a top-down map shot, and an end object gag. Add to pre-render checklist.
+
+## FRAME STUDY of 9 more clips (all 12 are in `reference/ricks/*.webm`, 1080x1920 vp9; 59-67 s each; sheets `reference/study/sheet_*.jpg`, 1 cell = 0.67 s)
+Looked closely at: Cart/Army, Roller Coaster Shape, Pink Cell. The other 6 sheets are made but NOT yet read.
+- CART/ARMY: ONE continuous world (fort wall, gate, grass field, hills). Same cast keeps their colour (red commander, blue/green soldiers). The mechanism is shown in 4 macro shots (drilled holes, arrows bundled with string, string pulled, arrows planted) = demonstration beats. Day -> dusk -> night (lanterns, rain) -> sunrise follows the story. Finale: wide shot of a huge crowd of identical small characters (instanced) to show scale.
+- ROLLER COASTER: a recurring hero with a red cap. Props explain the idea physically: tall thin loop vs wide loop drawn on a blackboard; test dummy crushed "like a soda can"; the cars in the finale (car at 5 mph vs 60 mph flips) used as the analogy. Night scene = big moon + string lights + glowing track, then bright daytime fair with red carpet, balloons, ferris wheel. Banner text readable ("OPENING TOMORROW", "GRAND OPENING", "FIRST!").
+- PINK CELL: the idea is one colour. Pink paint dominates two scenes; the "P-618" colour swatch next to the face; paint can with exact recipe; stopwatch close-up; aerial map of the country (green fields) when it says "jails across the country", then a pink truck. Prison blue/grey cool palette makes pink pop. Muscular prisoner has red crack lines (anger) for emotion. Light shafts through high windows.
+Rules to copy (apply to every script):
+1. Scale gag: one wide shot of MANY small characters (crowd/army/prisoners), instanced.
+2. Colour as the subject: pick ONE accent colour for the topic and keep everything else in the opposite palette.
+3. Macro beat for each step of the mechanism (hands, tools, close on object), top-down for recipes.
+4. Aerial/map shot for any "all over the country/world" line.
+5. Day/night/weather change as story clock.
+6. One recurring hero in a bright signature colour.
+7. Text in world: readable banner/sign/label with clean outline.
+Repo note: reference/ricks is 435 MB (12 webm). Do not add more big files to git; keep only frame sheets.
