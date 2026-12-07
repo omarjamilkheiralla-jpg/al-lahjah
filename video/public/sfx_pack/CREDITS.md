@@ -1,0 +1,181 @@
+# Sound pack (Freesound, CC0 only)
+
+CC0 = public domain, no credit needed. Listed for the record.
+
+- `whoosh/877983.mp3`: Whoosh Swirl Spinning by Qvantor (CC0) https://freesound.org/s/877983/
+- `whoosh/449996.mp3`: whoosh_short_mid.wav by DJT4NN3R (CC0) https://freesound.org/s/449996/
+- `whoosh/423799.mp3`: Little Whoosh 2 by ch_ase (CC0) https://freesound.org/s/423799/
+- `whoosh/486234.mp3`: Whoosh For Whip Zoom by BennettFilmTeacher (CC0) https://freesound.org/s/486234/
+- `whoosh/391449.mp3`: Ukulele Whoosh 3.wav by saturdaysoundguy (CC0) https://freesound.org/s/391449/
+- `whoosh/733905.mp3`: Punch 02 - Whoosh by velcronator (CC0) https://freesound.org/s/733905/
+- `whoosh/19309.mp3`: beast whoosh.wav by martian (CC0) https://freesound.org/s/19309/
+- `whoosh/866943.mp3`: Whoosh for Object Shows + Cartoons by Henmaster (CC0) https://freesound.org/s/866943/
+- `swish_swipe/877978.mp3`: Whoosh Fast Pass-By by Qvantor (CC0) https://freesound.org/s/877978/
+- `impact_hit/872227.mp3`: Soft Impact - Pillow Hit by KoimeMatsuchiya (CC0) https://freesound.org/s/872227/
+- `impact_hit/406261.mp3`: hit - glass - window 01.wav by Anthousai (CC0) https://freesound.org/s/406261/
+- `impact_hit/424424.mp3`: metal flick-hit by Lavacoal123 (CC0) https://freesound.org/s/424424/
+- `impact_hit/653370.mp3`: DullThud.wav by TriqyStudio (CC0) https://freesound.org/s/653370/
+- `impact_hit/321482.mp3`: Metal Hit 2  by dslrguide (CC0) https://freesound.org/s/321482/
+- `impact_hit/640204.mp3`: Heavy Metal Thud on Ground by 7of9Designs (CC0) https://freesound.org/s/640204/
+- `impact_hit/847272.mp3`: wet clay thud by HighWaistedPants (CC0) https://freesound.org/s/847272/
+- `impact_hit/276600.mp3`: body_hit.wav by insanity54 (CC0) https://freesound.org/s/276600/
+- `boom_hit_cinematic/879282.mp3`: Synthesized Explosion by Qvantor (CC0) https://freesound.org/s/879282/
+- `boom_hit_cinematic/845165.mp3`: Cinematic Boom, Deep Synth Hit Stab by DanJFilms (CC0) https://freesound.org/s/845165/
+- `boom_hit_cinematic/648695.mp3`: Riser Hit sfx 039.wav by AudioPapkin (CC0) https://freesound.org/s/648695/
+- `boom_hit_cinematic/759911.mp3`: Riser Hit sfx 114 by AudioPapkin (CC0) https://freesound.org/s/759911/
+- `boom_hit_cinematic/647430.mp3`: Riser Hit sfx 034.wav by AudioPapkin (CC0) https://freesound.org/s/647430/
+- `pop_click_ui/855481.mp3`: UI Pack — Generative Sound by Glorb by bassimat (CC0) https://freesound.org/s/855481/
+- `pop_click_ui/333430.mp3`: UI Series: A basic click by brandondelehoy (CC0) https://freesound.org/s/333430/
+- `pop_click_ui/653369.mp3`: SharpClick.wav by TriqyStudio (CC0) https://freesound.org/s/653369/
+- `pop_click_ui/883576.mp3`: Hand_Drum_UI_Processed_-04 by SignatureSoundsOrg (CC0) https://freesound.org/s/883576/
+- `pop_click_ui/882367.mp3`: Wood_Block_Percussion_Ui_Click_1_Processed_1 by SignatureSoundsOrg (CC0) https://freesound.org/s/882367/
+- `pop_click_ui/882366.mp3`: Wood_Block_Percussion_Ui_Click_1 by SignatureSoundsOrg (CC0) https://freesound.org/s/882366/
+- `pop_click_ui/882368.mp3`: Wood_Block_Percussion_Ui_Click_1_Processed_2 by SignatureSoundsOrg (CC0) https://freesound.org/s/882368/
+- `notification_ding/878603.mp3`: Correct Answer Ding by Qvantor (CC0) https://freesound.org/s/878603/
+- `notification_ding/879808.mp3`: Service Bell Ding by Qvantor (CC0) https://freesound.org/s/879808/
+- `cartoon_boing/878316.mp3`: 8-Bit Spring Boing by Qvantor (CC0) https://freesound.org/s/878316/
+- `cartoon_boing/540790.mp3`: Boing 2 by magnuswaker (CC0) https://freesound.org/s/540790/
+- `cartoon_boing/543641.mp3`: Funny Boing by se2001 (CC0) https://freesound.org/s/543641/
+- `cartoon_boing/614749.mp3`: Boing.flac by Hajisounds (CC0) https://freesound.org/s/614749/
+- `cartoon_boing/537060.mp3`: boing.wav by suzenako (CC0) https://freesound.org/s/537060/
+- `cartoon_boing/882279.mp3`: Rubber Band Twang by Qvantor (CC0) https://freesound.org/s/882279/
+- `cartoon_slide/870418.mp3`: Rising Slide Whistle Siren Alarm [JWmcopa sample] by qubodup (CC0) https://freesound.org/s/870418/
+- `cartoon_slide/672965.mp3`: Slide Whistle.wav by WalliumVA (CC0) https://freesound.org/s/672965/
+- `cartoon_slide/403002.mp3`: classic dizzy take slide whistle.wav by martian (CC0) https://freesound.org/s/403002/
+- `sparkle_magic/880771.mp3`: Sparkle Burst by Qvantor (CC0) https://freesound.org/s/880771/
+- `sparkle_magic/879797.mp3`: Shine Chime by Qvantor (CC0) https://freesound.org/s/879797/
+- `reveal_riser/487697.mp3`: Vocal Chop Riser .wav by rubenrox (CC0) https://freesound.org/s/487697/
+- `reveal_riser/608217.mp3`: Inhale with glass.wav by guitargeorge-2 (CC0) https://freesound.org/s/608217/
+- `reveal_riser/344886.mp3`: soneproject__rise-crashandreverse.wav by escortmarius (CC0) https://freesound.org/s/344886/
+- `reveal_riser/334525.mp3`: rise5.wav by soneproject (CC0) https://freesound.org/s/334525/
+- `reveal_riser/840719.mp3`: Simple Riser by SoundEffectsForAll (CC0) https://freesound.org/s/840719/
+- `reveal_riser/691006.mp3`: Scifi Riser Tension by DustyWind (CC0) https://freesound.org/s/691006/
+- `stinger_suspense/879275.mp3`: Suspense Sting Cellos by Qvantor (CC0) https://freesound.org/s/879275/
+- `stinger_suspense/649935.mp3`: Uh Oh! by XanTheRock (CC0) https://freesound.org/s/649935/
+- `stinger_suspense/706752.mp3`: Nightmare (short sting) by xkeril (CC0) https://freesound.org/s/706752/
+- `heartbeat/784658.mp3`: heartbeat sub kick - softer by music_is_wiggly_air (CC0) https://freesound.org/s/784658/
+- `heartbeat/688735.mp3`: Heartbeat 97 BPM by Cloud-10 (CC0) https://freesound.org/s/688735/
+- `heartbeat/323714.mp3`: heartbeat.wav by Reitanna (CC0) https://freesound.org/s/323714/
+- `clock_tick/511967.mp3`: Clock Ticks (Loopable!) by se2001 (CC0) https://freesound.org/s/511967/
+- `clock_tick/42139.mp3`: Old Scots Clock - Ticking.wav by fauxpress (CC0) https://freesound.org/s/42139/
+- `clock_tick/412751.mp3`: ticking of the clock 01.wav by blukotek (CC0) https://freesound.org/s/412751/
+- `clock_tick/704582.mp3`: ticking clock.mp3 by Fiepjepiepje (CC0) https://freesound.org/s/704582/
+- `camera_shutter/376205.mp3`: Camera shutter.wav by jdaniel1999 (CC0) https://freesound.org/s/376205/
+- `camera_shutter/271010.mp3`: Camera Shutter Click by Kodack (CC0) https://freesound.org/s/271010/
+- `camera_shutter/520684.mp3`: Contarex camera shutter.wav by Tonik1105 (CC0) https://freesound.org/s/520684/
+- `camera_shutter/538142.mp3`: Camera shutter (Pentax K20D) by tnk (CC0) https://freesound.org/s/538142/
+- `paper_page/856497.mp3`: Turning page (heavy paper) by xkeril (CC0) https://freesound.org/s/856497/
+- `paper_page/414555.mp3`: Turning Magazine Pages (Dergi sayfa çevirme) by KaosMakinesi (CC0) https://freesound.org/s/414555/
+- `paper_page/749880.mp3`: Page turned by Beussa (CC0) https://freesound.org/s/749880/
+- `paper_page/842183.mp3`: Page Turn Free by AardsReal (CC0) https://freesound.org/s/842183/
+- `paper_page/630019.mp3`: Singular Page Turn.wav by Flem0527 (CC0) https://freesound.org/s/630019/
+- `cash_coin/351304.mp3`: Cha Ching.wav by deleted_user_96253 (CC0) https://freesound.org/s/351304/
+- `cash_coin/878619.mp3`: Purchase Ka-Ching by Qvantor (CC0) https://freesound.org/s/878619/
+- `cash_coin/378270.mp3`: 15. Coins.wav by 13GPanska_Jirova_Tereza (CC0) https://freesound.org/s/378270/
+- `cash_coin/233286.mp3`: cash-register-with-funny-waiter.wav by ToniTobe (CC0) https://freesound.org/s/233286/
+- `laugh_giggle_crowd/875593.mp3`: CROWDS-LAUGHTER_ShortLaughterUnisex  _Zoway_DamAct by zoway.sound (CC0) https://freesound.org/s/875593/
+- `laugh_giggle_crowd/109744.mp3`: hit with distant laughter.aiff by SoundCollectah (CC0) https://freesound.org/s/109744/
+- `laugh_giggle_crowd/536747.mp3`: Party.ogg by egomassive (CC0) https://freesound.org/s/536747/
+- `door_creak_slam/449472.mp3`: door slamming_.mp3 by k.adkins (CC0) https://freesound.org/s/449472/
+- `door_creak_slam/62327.mp3`: Door slam.wav by bsumusictech (CC0) https://freesound.org/s/62327/
+- `door_creak_slam/216872.mp3`: Doorslam.wav by CastIronCarousel (CC0) https://freesound.org/s/216872/
+- `door_creak_slam/368094.mp3`: Door Open and Close With a Creak by ahubbar1 (CC0) https://freesound.org/s/368094/
+- `door_creak_slam/850566.mp3`: Puerta de madera abriendo y cerrando by Mariayolanda511 (CC0) https://freesound.org/s/850566/
+- `door_creak_slam/93765.mp3`: Creaky Door 2.wav by rdneubauer (CC0) https://freesound.org/s/93765/
+- `footsteps_wood/119914.mp3`: Footsteps on Wooden Floor.aif by ftpalad (CC0) https://freesound.org/s/119914/
+- `footsteps_wood/119913.mp3`: Footsteps on Wooden Floor and Carpet.aif by ftpalad (CC0) https://freesound.org/s/119913/
+- `footsteps_wood/766213.mp3`: FEETHmn_Int_Running on Wooden Floor_Kgopong_OwSFX by kgopong (CC0) https://freesound.org/s/766213/
+- `footsteps_wood/367050.mp3`: Footsteps with floor creak by TheBuilder15 (CC0) https://freesound.org/s/367050/
+- `footsteps_grass/521587.mp3`: Hiking Boot Footsteps on Grass by Fission9 (CC0) https://freesound.org/s/521587/
+- `footsteps_grass/563529.mp3`: snd_footsteps_grass_JE-01.wav by jevans27 (CC0) https://freesound.org/s/563529/
+- `footsteps_grass/488074.mp3`: Footsteps_Grass_Single_03.wav by BenDrain (CC0) https://freesound.org/s/488074/
+- `glass_break/861044.mp3`: Hard Glass Break 3 by ElevatorFan2020 (CC0) https://freesound.org/s/861044/
+- `glass_break/560768.mp3`: Breaking Glass 3 by Bricklover (CC0) https://freesound.org/s/560768/
+- `glass_break/199906.mp3`: Breaking Glass Stereo by GN2013 (CC0) https://freesound.org/s/199906/
+- `glass_break/465946.mp3`: Glass Breaking by AlterKartoffelsack (CC0) https://freesound.org/s/465946/
+- `explosion/869468.mp3`: Experimental_Explosion_8 by SignatureSoundsOrg (CC0) https://freesound.org/s/869468/
+- `explosion/165911.mp3`: Explosion 1.wav by Deganoth (CC0) https://freesound.org/s/165911/
+- `explosion/482993.mp3`: large explosion 1 by V-ktor (CC0) https://freesound.org/s/482993/
+- `explosion/609588.mp3`: Firecracker Explosion by unfa (CC0) https://freesound.org/s/609588/
+- `explosion/478278.mp3`: 8-Bit Explosion 1_5 by Joao_Janz (CC0) https://freesound.org/s/478278/
+- `rumble_earthquake/51097.mp3`: Sounds For Earthquakes - Radiator Metal Rumbling.wav by RutgerMuller (CC0) https://freesound.org/s/51097/
+- `rumble_earthquake/879263.mp3`: Boom with Rumble by Qvantor (CC0) https://freesound.org/s/879263/
+- `rumble_earthquake/199803.mp3`: Quake Short.wav by TheMinkman (CC0) https://freesound.org/s/199803/
+- `rumble_earthquake/222521.mp3`: Cracking Earthquake (cracking soil, cracking stone) by uagadugu (CC0) https://freesound.org/s/222521/
+- `rain_loop/371710.mp3`: Raining by Jofae (CC0) https://freesound.org/s/371710/
+- `rain_loop/244055.mp3`: Rain002.ogg by lennyboy (CC0) https://freesound.org/s/244055/
+- `rain_loop/35812.mp3`: ambience_rain_porch.wav by ra_gun (CC0) https://freesound.org/s/35812/
+- `thunder/744722.mp3`: Thunder 07 by Emulius (CC0) https://freesound.org/s/744722/
+- `thunder/683420.mp3`: Short_Thunder_Deep.wav by SholeColtis (CC0) https://freesound.org/s/683420/
+- `thunder/38250.mp3`: thunder7.wav by nednednerb (CC0) https://freesound.org/s/38250/
+- `thunder/696550.mp3`: thunder11 by saha213131 (CC0) https://freesound.org/s/696550/
+- `sea_waves/587098.mp3`: Ocean Wave AIF by vroooooooooom (CC0) https://freesound.org/s/587098/
+- `sea_waves/534911.mp3`: Ocean Waves 02.wav by Lucas_Schacht (CC0) https://freesound.org/s/534911/
+- `wind_howl/573671.mp3`: Wind howls tv in bg cassette South Padre Island TX April 99.flac by TRP (CC0) https://freesound.org/s/573671/
+- `wind_howl/673323.mp3`: Wind Howl.wav by Dentrabert (CC0) https://freesound.org/s/673323/
+- `wind_howl/136251.mp3`: Office Air-Con unit (Wind) by JaimeLopes (CC0) https://freesound.org/s/136251/
+- `city_ambience/473723.mp3`: Kitchen Ambience During Daytime .wav by Joao_Janz (CC0) https://freesound.org/s/473723/
+- `city_ambience/553248.mp3`: City Street by NachtmahrTV (CC0) https://freesound.org/s/553248/
+- `city_ambience/534197.mp3`: City Street Station Underground Sci-Fi 200906_0050.wav by szegvari (CC0) https://freesound.org/s/534197/
+- `office_ambience/536792.mp3`: Type Locker Room 200927_0053.wav by szegvari (CC0) https://freesound.org/s/536792/
+- `fire_crackle/444393.mp3`: Fire Crackle.wav by MootMcnoodles (CC0) https://freesound.org/s/444393/
+- `fire_crackle/565304.mp3`: Fire Crackling.wav by chloeg830 (CC0) https://freesound.org/s/565304/
+- `fire_crackle/455770.mp3`: firecracker small fire shoot and explode crackle.flac by kyles (CC0) https://freesound.org/s/455770/
+- `water_drip/444420.mp3`: Dripping Water.wav by MTJohnson (CC0) https://freesound.org/s/444420/
+- `water_drip/464419.mp3`: Water_Drip_Loop.wav by michael_grinnell (CC0) https://freesound.org/s/464419/
+- `water_drip/470173.mp3`: 41_Movimiento_Agua.wav (water Drip) by Atrius1 (CC0) https://freesound.org/s/470173/
+- `bell_temple/94024.mp3`: BurmaBell.aif by LozKaye (CC0) https://freesound.org/s/94024/
+- `chime_bell_small/879808.mp3`: Service Bell Ding by Qvantor (CC0) https://freesound.org/s/879808/
+- `chime_bell_small/611113.mp3`: bell ding 1.wav by 5ro4 (CC0) https://freesound.org/s/611113/
+- `chime_bell_small/333694.mp3`: Thin bell ding 3 by Khrinx (CC0) https://freesound.org/s/333694/
+- `chime_bell_small/830476.mp3`: Bell ding by evgeny134 (CC0) https://freesound.org/s/830476/
+- `cat_meow/110011.mp3`: cat meow by tuberatanka (CC0) https://freesound.org/s/110011/
+- `cat_meow/508686.mp3`: SND_CatHighMeows.wav by megrez7274 (CC0) https://freesound.org/s/508686/
+- `cat_meow/795848.mp3`: Small Cat Meow by PolterKaist (CC0) https://freesound.org/s/795848/
+- `cat_meow/732521.mp3`: Begging Meow by Lukey1028 (CC0) https://freesound.org/s/732521/
+- `frog_croak/716959.mp3`: Frog Croak by willcarpenter3 (CC0) https://freesound.org/s/716959/
+- `frog_croak/391520.mp3`: Frogs croaking.wav by Kamix0 (CC0) https://freesound.org/s/391520/
+- `frog_croak/377109.mp3`: frog croak.wav by benjibeastr (CC0) https://freesound.org/s/377109/
+- `dog_bark/625501.mp3`: Animal Dog Bark And Growl 01.wav by abhisheky948 (CC0) https://freesound.org/s/625501/
+- `dog_bark/277058.mp3`: Single Dog Bark by kwahmah_02 (CC0) https://freesound.org/s/277058/
+- `dog_bark/495658.mp3`: Dog Bark by aunrea (CC0) https://freesound.org/s/495658/
+- `train_horn_pass/608267.mp3`: Commuter train passing.mp3 by PirateScottie (CC0) https://freesound.org/s/608267/
+- `train_horn_pass/846266.mp3`: Distant Train Horn by Autobot8299 (CC0) https://freesound.org/s/846266/
+- `train_horn_pass/160682.mp3`: Train and Train Coming Signal by antique98 (CC0) https://freesound.org/s/160682/
+- `train_horn_pass/684653.mp3`: renfe 321 horn by Fercraft64 (CC0) https://freesound.org/s/684653/
+- `car_horn_engine/461681.mp3`: 09 Car engine.wav by 15HPanska_Ruttner_Jan (CC0) https://freesound.org/s/461681/
+- `car_horn_engine/401558.mp3`: SFX_Car_Engine_Outside_Start.wav by GiocoSound (CC0) https://freesound.org/s/401558/
+- `car_horn_engine/487508.mp3`: Noise: Cartoon Car Engine by NicknameLarry (CC0) https://freesound.org/s/487508/
+- `ship_horn/636075.mp3`: Ship Horn - Fog Horn - Cruise Ship Grand Princess by coalcon (CC0) https://freesound.org/s/636075/
+- `ship_horn/118644.mp3`: horn.wav by chrobi (CC0) https://freesound.org/s/118644/
+- `ship_horn/882934.mp3`: Foghorn by Qvantor (CC0) https://freesound.org/s/882934/
+- `metal_clang_soft/546787.mp3`: Metal coated tree root rattle Deep.wav by DylanSmithSound (CC0) https://freesound.org/s/546787/
+- `metal_clang_soft/266397.mp3`: Gong14.wav by ceich93 (CC0) https://freesound.org/s/266397/
+- `metal_clang_soft/689549.mp3`: Metal falling by xkeril (CC0) https://freesound.org/s/689549/
+- `metal_clang_soft/462818.mp3`: HUTCH HD SFX 2014 0144 by leonelmail (CC0) https://freesound.org/s/462818/
+- `stone_rubble_fall/232137.mp3`: rock falling 010.wav by yottasounds (CC0) https://freesound.org/s/232137/
+- `stone_rubble_fall/336023.mp3`: Rocks.wav by adamgryu (CC0) https://freesound.org/s/336023/
+- `stone_rubble_fall/398698.mp3`: Slow Pebble Tumble.wav by bbrocer (CC0) https://freesound.org/s/398698/
+- `whistle_wind_up/320150.mp3`: Wolf Whistle by OwlStorm (CC0) https://freesound.org/s/320150/
+- `whistle_wind_up/876650.mp3`: death whistle9 by Alpaca_Audio (CC0) https://freesound.org/s/876650/
+- `whistle_wind_up/161662.mp3`: "Coach" Whistle.aiff by connersaw8 (CC0) https://freesound.org/s/161662/
+- `typing_keyboard/685984.mp3`: Keyboard typing sounds: modded Omnikey 101 by zrrion (CC0) https://freesound.org/s/685984/
+- `typing_keyboard/786019.mp3`: keyboard typing by miyuki.y (CC0) https://freesound.org/s/786019/
+- `typing_keyboard/551182.mp3`: keyboard Typing by SubwaySandwitch420 (CC0) https://freesound.org/s/551182/
+- `scribble_pen/692903.mp3`: pen writing by blurplenoise (CC0) https://freesound.org/s/692903/
+- `scribble_pen/751055.mp3`: pen (marker pen) writes on paper by SSkiba88 (CC0) https://freesound.org/s/751055/
+- `scribble_pen/877996.mp3`: pen scribble 2 by StarSoundzzz (CC0) https://freesound.org/s/877996/
+- `cloth_rustle/872226.mp3`: Person Rolling on Floor Clothing Rustle by KoimeMatsuchiya (CC0) https://freesound.org/s/872226/
+- `cloth_rustle/19291.mp3`: foley cloth rustle.wav by martian (CC0) https://freesound.org/s/19291/
+- `cloth_rustle/641382.mp3`: Clothing Ruffle 02.wav by WhiteFire43 (CC0) https://freesound.org/s/641382/
+- `gasp_shock_voice/180005.mp3`: Shocked gasp.wav by GentlemanWalrus (CC0) https://freesound.org/s/180005/
+- `gasp_shock_voice/812418.mp3`: Exaggerated Surprised Gasp! by CuboRodante (CC0) https://freesound.org/s/812418/
+- `gasp_shock_voice/437667.mp3`: Gasp.mp3 by laft2k (CC0) https://freesound.org/s/437667/
+- `gasp_shock_voice/677888.mp3`: Man Gasping by ranman22 (CC0) https://freesound.org/s/677888/
+- `sigh_sad/193317.mp3`: Zombie sigh by KmeleoNVenegasLOL (CC0) https://freesound.org/s/193317/
+- `sigh_sad/411115.mp3`: sigh.mp3 by 1488950 (CC0) https://freesound.org/s/411115/
+- `sigh_sad/408587.mp3`: 6.Girl_sigh.wav by miguelab1998 (CC0) https://freesound.org/s/408587/
+- `magic_whoosh_up/877981.mp3`: Whoosh Magic Sparkle by Qvantor (CC0) https://freesound.org/s/877981/
+- `magic_whoosh_up/879792.mp3`: Message Sent Swoosh by Qvantor (CC0) https://freesound.org/s/879792/
+- `magic_whoosh_up/590617.mp3`: SFX_WHOOSHYKORN_rising_17.wav by MrFossy (CC0) https://freesound.org/s/590617/
+- `magic_whoosh_up/510240.mp3`: Riser Hit sfx 003.wav by AudioPapkin (CC0) https://freesound.org/s/510240/
