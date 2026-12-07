@@ -8,16 +8,28 @@ const ink = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
 /** a sphere with a thick toon outline (inverted hull) */
 const Ball: React.FC<{ r: number; p: V3; sc?: V3; map?: THREE.Texture | null; color?: string; line?: number }> = ({ r, p, sc = [1, 1, 1], map, color = "#ffffff", line = 1.07 }) => (
   <group position={p} scale={sc}>
-    <mesh castShadow receiveShadow><sphereGeometry args={[r, 24, 18]} /><meshStandardMaterial map={map ?? null} color={color} roughness={0.85} /></mesh>
-    <mesh scale={line}><sphereGeometry args={[r, 20, 14]} /><primitive object={ink} attach="material" /></mesh>
+    <mesh castShadow receiveShadow><sphereGeometry args={[r, 56, 40]} /><meshStandardMaterial map={map ?? null} color={color} roughness={0.85} /></mesh>
+    <mesh scale={line}><sphereGeometry args={[r, 40, 28]} /><primitive object={ink} attach="material" /></mesh>
   </group>
 );
 const Cone: React.FC<{ p: V3; r: number; h: number; rot: V3; color: string }> = ({ p, r, h, rot, color }) => (
   <group position={p} rotation={rot}>
-    <mesh castShadow><coneGeometry args={[r, h, 4]} /><meshStandardMaterial color={color} roughness={0.8} /></mesh>
-    <mesh scale={1.12}><coneGeometry args={[r, h, 4]} /><primitive object={ink} attach="material" /></mesh>
+    <group scale={[1, 1, 0.55]}>
+      <mesh castShadow><coneGeometry args={[r, h, 24]} /><meshStandardMaterial color={color} roughness={0.8} /></mesh>
+      <mesh scale={1.13}><coneGeometry args={[r, h, 24]} /><primitive object={ink} attach="material" /></mesh>
+    </group>
+    <mesh position={[0, -h * 0.08, r * 0.3]} scale={[0.62, 0.62, 0.25]}><coneGeometry args={[r, h, 24]} /><meshStandardMaterial color="#f0a8a8" roughness={0.8} /></mesh>
   </group>
 );
+const Tail: React.FC<{ sway: number; fur: THREE.Texture | null }> = ({ sway, fur }) => {
+  const key = Math.round(sway * 60);
+  const { g1, g2 } = React.useMemo(() => {
+    const s = key / 60; const pts = [0, 1, 2, 3, 4, 5, 6].map((i) => { const k = i / 6; const a = s * k; return new THREE.Vector3(0.05 + Math.sin(a) * k * 0.42, 0.1 + Math.pow(k, 0.8) * 0.5, -0.2 - Math.cos(a) * k * 0.1 - k * 0.04); });
+    const c = new THREE.CatmullRomCurve3(pts); const tube = (r: number) => new THREE.TubeGeometry(c, 28, r, 14, false);
+    return { g1: tube(0.05), g2: tube(0.062) };
+  }, [key]);
+  return <group><mesh geometry={g1} castShadow><meshStandardMaterial map={fur} roughness={0.85} /></mesh><mesh geometry={g2}><primitive object={ink} attach="material" /></mesh></group>;
+};
 
 export type CapKind = "none" | "master" | "super" | "exec";
 /** A calico cat (sitting, faces +z). seed picks the patches; cap picks the hat; t drives breathing, tail, blinks. */
@@ -37,8 +49,8 @@ export const Cat: React.FC<{ t: number; p?: V3; ry?: number; scale?: number; see
         {[-0.1, 0.1].map((x) => <group key={x}><Cy r={0.052} h={0.22} p={[x, 0.11, 0.2]} m={M("#fffaf0", null, 0.8)} /><Ball r={0.062} p={[x, 0.04, 0.24]} sc={[1, 0.65, 1.2]} color="#fffaf0" line={1.12} /></group>)}
         {tag ? <mesh position={[0, 0.36, 0.265]} rotation={[-0.15, 0, 0]}><planeGeometry args={[0.13, 0.065]} /><meshBasicMaterial map={ttx("tag")} /></mesh> : null}
       </group>
-      {/* tail: a chain of small balls that sways */}
-      {[0, 1, 2, 3, 4, 5].map((i) => { const a = tail * (i / 5); return <Ball key={i} r={0.052 - i * 0.002} p={[0.04 + Math.sin(a) * i * 0.07, 0.12 + i * 0.058, -0.22 - Math.cos(a) * i * 0.012]} map={fur} line={1.12} />; })}
+      {/* tail: one smooth tube that sways */}
+      <Tail sway={tail} fur={fur} />
       {/* head */}
       <group position={[0, 0.7, 0.05]} rotation={[0, head, 0]}>
         <Ball r={0.21} p={[0, 0, 0]} sc={[1.12, 0.95, 1]} map={fur} />

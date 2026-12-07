@@ -17,12 +17,12 @@ const cal = (year: string, month: string, day: number) => () => cv(512, 640, (g,
   for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) { const n = r * 7 + c + 1; g.strokeRect(24 + c * 66, 200 + r * 80, 62, 74); if (n <= 31) { g.fillStyle = n === day ? "#c7312a" : "#3a3438"; g.font = `30px ${LIL}`; g.textAlign = "left"; g.fillText(String(n), 32 + c * 66, 232 + r * 80); } }
   g.strokeStyle = "#c7312a"; g.lineWidth = 8; const dr = Math.floor((day - 1) / 7), dc = (day - 1) % 7; g.beginPath(); g.ellipse(24 + dc * 66 + 31, 200 + dr * 80 + 37, 34, 38, 0, 0, 7); g.stroke();
 }, false);
-const calicoTex = (seed: number) => () => cv(256, 256, (g, w, h) => {
+const calicoTex = (seed: number) => () => cv(1024, 1024, (g, W, H) => { g.scale(4, 4); const w = 256, h = 256;
   g.fillStyle = "#f7f1e4"; g.fillRect(0, 0, w, h); const r = rnd(seed);
   for (let i = 0; i < 12; i++) { g.fillStyle = i % 3 ? "#e8892f" : "#2a2024"; g.beginPath(); g.ellipse(r() * w, r() * h, 10 + r() * 22, 9 + r() * 18, r() * 3, 0, 7); g.fill(); }
   speck(g, w, h, seed, 400, 0.05);
 }, false);
-const catFace = (mode: "open" | "happy" | "blink") => () => cv(256, 256, (g, w, h) => {
+const catFace = (mode: "open" | "happy" | "blink") => () => cv(1024, 1024, (g, W, H) => { g.scale(4, 4); const w = 256, h = 256;
   g.clearRect(0, 0, w, h); g.strokeStyle = "#2a1a1e"; g.fillStyle = "#2a1a1e"; g.lineWidth = 9; g.lineCap = "round";
   const eye = (x: number) => {
     if (mode === "open") { g.fillStyle = "#e8d060"; g.beginPath(); g.ellipse(x, 120, 24, 30, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#2a1a1e"; g.beginPath(); g.ellipse(x, 124, 8, 22, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x - 7, 108, 6, 0, 7); g.fill(); }
