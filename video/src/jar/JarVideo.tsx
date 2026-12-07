@@ -9,7 +9,7 @@ import { loadModels } from "../japan/models";
 import { Char, ShotAge, Bx, Cy, Sp, M, Glow, type V3 } from "../eiffel/kit";
 import { facePerf, type FaceKey } from "../full/face";
 import { SENT, TOTAL, ss, clamp, sm } from "./timeline";
-import { Courtyard, Jar, JarCut, Village, MapBoard, ang, type Drops } from "./world";
+import { Courtyard, Jar, JarCut, Village, Ruins, MapBoard, ang, type Drops } from "./world";
 import { tja } from "./tex";
 import timing from "./timing.json";
 
@@ -48,10 +48,10 @@ const SHOTS: Shot[] = [
   { id: "doubt", at: ss(7), cam: (u) => ({ p: lv([0.8, 1.9, 4.5], [1.2, 1.9, 4.0], ez(u)), l: [2.2, 1.9, 1.4], fov: 34 }), render: (t, c) => <><Courtyard /><Jar t={t} />{ch("a", "hanA", t, [1.6, 0, 2.0], c, 11, K([[0, "annoyed"], [ss(7) + 0.8, "smug"]]), { pose: "cross" })}{ch("b", "hanB", t, [3.0, 0, 1.2], c, 12, K([[0, "smug"], [ss(7) + 0.7, "laugh"]]))}</> },
   { id: "map", at: ss(8), cam: (u) => ({ p: lv([-3, 2.4, 11.5], [-3, 2.5, 9.8], ez(u)), l: [-3, 2.4, 3], fov: 40 }), render: (t) => <><Courtyard /><MapBoard p={[-3, 0, 3]} /></> },
   { id: "rider", at: ss(8) + 2.1, cam: (u) => ({ p: lv([3, 1.3, 9], [2.5, 1.5, 7.5], ez(u)), l: lv([0.5, 1.6, 5], [1.2, 1.6, 3], ez(u)), fov: 46 }), render: (t, c) => { const w = walk(t, ss(8) + 2.1, ss(8) + 4.0, [0, 0, 14.5], [1.0, 0, 3.4]); return <><Courtyard dusk={0} /><Jar t={t} />{ch("r", "rider", t, w.p, c, 21, K([[0, "panic"], [ss(8) + 4, "shock"]]), { pose: w.moving ? "walk" : "point", gait: 2, amp: 1.5 })}{officials(t, c, [[0, "neutral"], [ss(8) + 3.6, "shock"]])}</>; } },
-  { id: "village", at: ss(8) + 4.1, off: VOFF, cam: (u, t) => ({ p: lv([0 + shake(t, ss(8) + 4.3), 2.5, 9], [0, 2.2, 7], ez(u)), l: [0, 1.4, -1], fov: 50 }), render: (t, c) => <><Village t={t} t0={ss(8) + 4.3} />{["obaa", "kid", "kaito"].map((lk, i) => { const w = walk(t, ss(8) + 4.6, ss(8) + 6.0, [-2 + i * 2.2, 0, 1 - i * 0.5], [-5 + i * 5, 0, 5]); return ch(`v${i}`, lk, t, w.p, c, 30 + i, K([[0, "neutral"], [ss(8) + 4.5, "panic"]]), { pose: w.moving ? "walk" : "idle", gait: 1.8, amp: 1.4 }); })}</> },
+  { id: "village", at: ss(8) + 4.1, off: VOFF, cam: (u, t) => ({ p: lv([0 + shake(t, ss(8) + 4.3), 5.0, 14], [0, 3.8, 11], ez(u)), l: [0, 1.0, -1], fov: 52 }), render: (t, c) => <><Village t={t} t0={ss(8) + 4.3} />{["obaa", "kid", "kaito"].map((lk, i) => { const w = walk(t, ss(8) + 4.6, ss(8) + 6.0, [-2 + i * 2.2, 0, 1 - i * 0.5], [-5 + i * 5, 0, 5]); return ch(`v${i}`, lk, t, w.p, c, 30 + i, K([[0, "neutral"], [ss(8) + 4.5, "panic"]]), { pose: w.moving ? "walk" : "idle", gait: 1.8, amp: 1.4 }); })}</> },
   { id: "first", at: ss(9), cam: (u) => ({ p: lv([-5, 1.0, 5], [-7, 5.5, 9], ez(u)), l: [0, 1.6, 0], fov: 48 }), render: (t, c) => <><Courtyard dusk={1} /><Jar t={t} />{zhang(t, c, [2.4, 0, 2.2], [[0, "proud"], [ss(9) + 1, "grin"]], { pose: "cheer", power: 0.5 })}<Glow p={[0, 1.6, 0]} s={7} c="#ffd890" o={0.3} /></> },
-  { id: "army", at: ss(10), cam: (u) => ({ p: lv([-6, 2.2, 4], [-3, 2.0, 3], ez(u)), l: [0, 1.5, 8], fov: 46 }), render: (t, c) => <><Courtyard dusk={1} /><Jar t={t} />{["riku", "sora", "tomo", "kaito", "kid"].map((lk, i) => { const w = walk(t, ss(10) + 0.2 + i * 0.25, ss(10) + 3.6 + i * 0.25, [-3 + i * 1.5, 0, 17], [-3 + i * 1.5, 0, 9.5]); return ch(`s${i}`, lk, t, w.p, c, 40 + i, K([[0, "determined"]]), { pose: w.moving ? "walk" : "idle" }); })}{officials(t, c, [[0, "worried"], [ss(10) + 2.4, "think"]])}</> },
-  { id: "lost", at: ss(11), cam: (u) => ({ p: lv([3, 1.4, 5], [1.8, 1.2, 3.2], ez(u)), l: [0, 0.6, 0], fov: 44 }), render: (t) => <><Courtyard dusk={1} /><Bx g={[3.8, 0.3, 3.8]} p={[0, 0.15, 0]} m={M("#ffffff", tja("stone", 3, 3), 0.9)} /><Bx g={[1.0, 0.5, 0.8]} p={[0.8, 0.5, 0.6]} r={[0, 0.5, 0.3]} m={M("#9a948a", null, 0.9)} /><Bx g={[0.7, 0.3, 0.6]} p={[-1.0, 0.45, 0.9]} r={[0.2, 0.2, 0]} m={M("#9a948a", null, 0.9)} />{Array.from({ length: 12 }, (_, i) => <Sp key={i} r={0.07} p={[-1.4 + (i % 6) * 0.55 + Math.sin(t * 1.2 + i) * 0.15, 0.45 + ((t * 0.3 + i * 0.37) % 1.6), 0.2 + Math.cos(t + i) * 0.4]} m={M(["#c8782a", "#e8a838", "#a8582a"][i % 3], null, 0.9)} />)}<Glow p={[0, 1.2, 0]} s={6} c="#ffb070" o={0.3} /></> },
+  { id: "army", at: ss(10), cam: (u) => ({ p: lv([-5.5, 2.0, 3.5], [-3.5, 1.9, 3.0], ez(u)), l: [0.4, 1.4, 9], fov: 50 }), render: (t, c) => <><Courtyard dusk={1} /><Jar t={t} />{["riku", "sora", "tomo", "kaito", "kid"].map((lk, i) => { const w = walk(t, ss(10) + 0.2 + i * 0.25, ss(10) + 3.6 + i * 0.25, [-1.8 + i * 0.9, 0, 12.5 - (i % 2) * 0.8], [-1.8 + i * 0.9, 0, 6.5 - (i % 2) * 0.6]); return ch(`s${i}`, lk, t, w.p, c, 40 + i, K([[0, "determined"]]), { pose: w.moving ? "walk" : "idle" }); })}{officials(t, c, [[0, "worried"], [ss(10) + 2.4, "think"]])}</> },
+  { id: "lost", at: ss(11), cam: (u) => ({ p: lv([3.4, 1.9, 5.2], [2.2, 1.6, 4.0], ez(u)), l: [0, 0.5, 0], fov: 42 }), render: (t) => <><Courtyard dusk={1} /><Ruins t={t} /></> },
   { id: "truth", at: ss(12), cam: (u) => ({ p: lv([-5, 1.3, 4.2], [-3.0, 1.5, 2.8], ez(u)), l: [-1.4, 1.3, 0], fov: 38 }), render: (t, c) => <><Courtyard dusk={1} /><Jar t={t} drops={drop(E12)} />{zhang(t, c, [-2.6, 0, 1.2], [[0, "smile"], [E12, "grin"]], { pose: "idle" })}<Glow p={[0, 1.6, 0]} s={6} c="#ffd890" o={0.35} /></> },
 ];
 const shotIdx = (t: number) => { let k = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i].at) k = i; return k; };
@@ -93,10 +93,10 @@ export const JarVideo: React.FC = () => {
   const bang = (at: number, vol = 0.4) => <Sequence key={`bang${at}`} from={Math.round(at * FPS)} layout="none"><Audio src={staticFile("japan/sfx_bell.wav")} volume={vol} /></Sequence>;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: cam.fov, position: p }} gl={{ antialias: true }}>
+      <ThreeCanvas style={{ filter: "contrast(1.1) saturate(1.1)" }} width={width} height={height} flat shadows camera={{ fov: cam.fov, position: p }} gl={{ antialias: true }}>
         <Rig p={p} l={l} fov={cam.fov} roll={(cam.roll ?? 0) + Math.sin(t * 0.6) * 0.004} />
         <ShotAge.Provider value={s}><group position={[ox, 0, 0]} key={S.id}>{S.render(t, local)}</group></ShotAge.Provider>
-        <PostFX focus={Math.min(focus, 40)} range={Math.max(2.2, focus * 0.55)} bokeh={2.6} frame={f} grain={0.2} sat={0.25} />
+        <PostFX focus={Math.min(focus, 40)} range={Math.max(4.5, focus * 0.95)} bokeh={1.1} frame={f} grain={0.18} sat={0.3} contrast={0.16} />
       </ThreeCanvas>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 52%, rgba(8,5,6,.38) 100%)" }} />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(255,200,120,0.06), rgba(90,120,200,0.06))", mixBlendMode: "soft-light" }} />

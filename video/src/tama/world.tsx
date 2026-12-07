@@ -20,12 +20,16 @@ const TREES = (() => { const r = rnd(5); const L: { n: string; h: number; p: V3;
   for (let i = 0; i < 46; i++) { const z = 12 + r() * 42, x = -70 + r() * 140; if (Math.abs(x) < 7 && z < 16) continue; const k = Math.floor(r() * names.length); L.push({ n: names[k], h: 6 + r() * 5, p: [x, 0, z], ry: r() * 6, tint: tints[k] }); }
   for (let i = 0; i < 16; i++) { const z = -14 - r() * 26, x = -70 + r() * 140; const k = Math.floor(r() * names.length); L.push({ n: names[k], h: 6 + r() * 5, p: [x, 0, z], ry: r() * 6, tint: tints[k] }); }
   return L; })();
+const tuftMat = () => memo("tuftmat", () => new THREE.MeshStandardMaterial({ map: texOf("Grass.png") ?? null, color: "#9cc060", roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.4 }));
+const flowerMat = () => memo("flowmat", () => new THREE.MeshStandardMaterial({ map: texOf("Flowers.png") ?? null, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.4 }));
+const TUFTS = (() => { const r = rnd(11); const L: { n: string; p: V3; ry: number; h: number }[] = []; for (let i = 0; i < 90; i++) { const x = -34 + r() * 68, z = 5.6 + r() * 11; if (Math.abs(x) < 6 && z < 9) continue; L.push({ n: r() < 0.7 ? "Grass_Large" : r() < 0.5 ? "Flower_3_Clump" : "Flower_4_Clump", p: [x, 0, z], ry: r() * 6, h: 0.45 + r() * 0.4 }); } for (let i = 0; i < 40; i++) { const x = -34 + r() * 68, z = -4.2 - r() * 4; L.push({ n: "Grass_Large", p: [x, 0, z], ry: r() * 6, h: 0.5 + r() * 0.4 }); } return L; })();
+const Tufts: React.FC = () => <group>{TUFTS.map((t, i) => <group key={i} position={t.p} rotation={[0, t.ry, 0]}>{bake(t.n, t.h).map((part, j) => <mesh key={j} geometry={part.geo} material={t.n === "Grass_Large" ? tuftMat() : flowerMat()} />)}</group>)}</group>;
 export const Forest: React.FC = () => <group>{TREES.map((t, i) => <Tree key={i} name={t.n} h={t.h} p={t.p} ry={t.ry} tint={t.tint} />)}</group>;
 
 /* ---------------------------------------------------------------- the station yard */
 export const Roof: React.FC<{ p: V3; w: number; d: number }> = ({ p, w, d }) => {
-  const m = M("#ffffff", ttx("roof", w / 3, 3), 0.7); const ang = 0.5; const hw = d / 2 / Math.cos(ang) + 0.3;
-  return <group position={p}><Bx g={[w + 0.8, 0.12, hw]} p={[0, 0, -(d / 4) * 1.0]} r={[ang, 0, 0]} m={m} /><Bx g={[w + 0.8, 0.12, hw]} p={[0, 0, d / 4]} r={[-ang, 0, 0]} m={m} /><Bx g={[w + 0.9, 0.16, 0.3]} p={[0, d / 4 * Math.tan(ang) + 0.04, 0]} m={M("#2e3a46", null, 0.6)} /></group>;
+  const m = M("#ffffff", ttx("roof", w / 3, 3), 0.7, "#3a4a5e", 0.6); const ang = 0.5; const hw = d / 2 / Math.cos(ang) + 0.3;
+  return <group position={p}><Bx g={[w + 0.8, 0.12, hw]} p={[0, 0, -(d / 4) * 1.0]} r={[ang, 0, 0]} m={m} /><Bx g={[w + 0.8, 0.12, hw]} p={[0, 0, d / 4]} r={[-ang, 0, 0]} m={m} /><Bx g={[w + 0.9, 0.16, 0.3]} p={[0, d / 4 * Math.tan(ang) + 0.04, 0]} m={M("#2e3a46", null, 0.6)} /><Bx g={[w + 0.7, 0.05, d + 0.5]} p={[0, -(d / 2) * Math.tan(ang) * 0.85, 0]} m={M("#ffffff", ttx("wood", 3, 1), 0.9, "#8a6a40", 0.45)} cast={false} /></group>;
 };
 const Sleepers: React.FC = () => <group>{Array.from({ length: 90 }, (_, i) => <Bx key={i} g={[0.3, 0.1, 2.2]} p={[-54 + i * 1.2, 0.12, 0]} m={M("#5a4030", null, 0.9)} cast={false} />)}</group>;
 const Pole: React.FC<{ x: number; z: number }> = ({ x, z }) => <group position={[x, 0, z]}><Cy r={0.1} h={6.4} p={[0, 3.2, 0]} m={M("#8a7a68", null, 0.9)} s={8} /><Bx g={[0.1, 0.1, 2.0]} p={[0, 6.0, 0]} m={M("#6a5a48", null, 0.9)} />{[-0.9, 0, 0.9].map((dz) => <Sp key={dz} r={0.07} p={[0, 6.12, dz]} m={M("#e0e0e8", null, 0.4)} />)}</group>;
@@ -40,10 +44,12 @@ export const Station: React.FC<{ staffed?: boolean; sunset?: number }> = ({ staf
       <mesh position={[0, 50, -175]}><planeGeometry args={[560, 190]} /><meshBasicMaterial map={ttx(sun > 0.5 ? "skyDusk" : "sky")} fog={false} /></mesh>
       <mesh position={[-175, 50, 20]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[560, 190]} /><meshBasicMaterial map={ttx(sun > 0.5 ? "skyDusk" : "sky")} fog={false} /></mesh>
       <mesh position={[175, 50, 20]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[560, 190]} /><meshBasicMaterial map={ttx(sun > 0.5 ? "skyDusk" : "sky")} fog={false} /></mesh>
+      <mesh position={[0, 0, 20]}><sphereGeometry args={[170, 32, 20]} /><meshBasicMaterial map={ttx(sun > 0.5 ? "skyDusk" : "sky")} side={THREE.BackSide} fog={false} depthWrite={false} /></mesh>
       {/* far hills */}
       {[[-90, 24], [-20, 34], [60, 28], [130, 22]].map(([x, h], i) => <mesh key={i} position={[x, 0, -120]} scale={[1.8, h / 30, 1]}><sphereGeometry args={[34, 20, 12]} /><meshStandardMaterial color={["#6a9a7a", "#5a8a74", "#7aa88a", "#628e78"][i]} roughness={1} /></mesh>)}
       {/* ground, gravel bed, platform */}
-      <Bx g={[260, 0.2, 200]} p={[0, -0.1, 20]} m={M("#ffffff", ttx("grass", 40, 30), 0.95)} />
+      <Bx g={[260, 0.2, 200]} p={[0, -0.1, 20]} m={M("#a9c490", ttx("grass", 40, 30), 0.95)} />
+      <Tufts />
       <Bx g={[140, 0.16, 5]} p={[0, 0.02, 0]} m={M("#ffffff", ttx("gravel", 24, 1), 0.95)} />
       <Sleepers />
       {[-0.72, 0.72].map((z) => <Bx key={z} g={[140, 0.14, 0.1]} p={[0, 0.25, z]} m={steel()} />)}
@@ -53,14 +59,14 @@ export const Station: React.FC<{ staffed?: boolean; sunset?: number }> = ({ staf
       {/* station building: wooden walls, tile roof, door, window, sign, clock */}
       <Bx g={[9.5, 3.4, 3.2]} p={[0, PY + 1.7, 7.6]} m={M("#ffffff", ttx("wood", 4, 1.4), 0.85)} />
       <Roof p={[0, PY + 3.7, 7.6]} w={9.5} d={3.8} />
-      <Bx g={[10.4, 0.16, 3.0]} p={[0, PY + 3.15, 4.9]} m={M("#2e3a46", null, 0.6)} />
+      <Bx g={[10.4, 0.2, 3.0]} p={[0, PY + 3.15, 4.9]} m={M("#ffffff", ttx("wood", 4, 1), 0.8, "#7a5a36", 0.55)} />
       {[-4.6, -1.6, 1.6, 4.6].map((x) => <Cy key={x} r={0.09} h={2.6} p={[x, PY + 1.3, 3.5]} m={M("#6a4a30", null, 0.8)} s={8} />)}
       <mesh position={[0, PY + 2.75, 5.96]} rotation={[0, Math.PI, 0]}><planeGeometry args={[3.6, 1.12]} /><meshBasicMaterial map={ttx("stationName")} /></mesh>
       <Bx g={[1.2, 2.3, 0.1]} p={[3.2, PY + 1.15, 6.02]} m={M("#7a3a22", null, 0.7)} />
-      <Bx g={[2.0, 1.2, 0.12]} p={[-2.6, PY + 1.5, 6.0]} m={M("#10202a", null, 0.1, "#2a5a7a", 0.35)} /><Bx g={[2.4, 0.12, 0.5]} p={[-2.6, PY + 0.9, 5.9]} m={M("#8a5a34", null, 0.7)} />
+      <Bx g={[2.3, 1.5, 0.12]} p={[-2.6, PY + 1.5, 6.02]} m={M("#5a3a22", null, 0.8)} /><mesh position={[-2.6, PY + 1.5, 5.95]} rotation={[0, Math.PI, 0]}><planeGeometry args={[2.0, 1.2]} /><meshBasicMaterial map={ttx("ticketWin")} /></mesh><Bx g={[2.4, 0.08, 0.18]} p={[-2.6, PY + 2.28, 5.9]} m={M("#5a3a22", null, 0.8)} /><Bx g={[2.4, 0.12, 0.5]} p={[-2.6, PY + 0.9, 5.9]} m={M("#8a5a34", null, 0.7)} />
       <mesh position={[-2.6, PY + 2.35, 5.96]} rotation={[0, Math.PI, 0]}><planeGeometry args={[1.5, 0.75]} /><meshBasicMaterial map={ttx(staffed ? "staff" : "noStaff")} /></mesh>
-      <mesh position={[0.6, PY + 2.3, 5.96]} rotation={[0, Math.PI, 0]}><circleGeometry args={[0.45, 32]} /><meshStandardMaterial color="#f6f1e4" roughness={0.6} /></mesh>
-      <Bx g={[0.04, 0.34, 0.03]} p={[0.6, PY + 2.38, 5.93]} m={dark()} /><Bx g={[0.26, 0.04, 0.03]} p={[0.7, PY + 2.3, 5.93]} m={dark()} />
+      <mesh position={[2.55, PY + 2.95, 5.96]} rotation={[0, Math.PI, 0]}><circleGeometry args={[0.45, 32]} /><meshStandardMaterial color="#f6f1e4" roughness={0.6} /></mesh>
+      <Bx g={[0.04, 0.34, 0.03]} p={[2.55, PY + 3.03, 5.93]} m={dark()} /><Bx g={[0.26, 0.04, 0.03]} p={[2.65, PY + 2.95, 5.93]} m={dark()} />
       <Bench p={[-6.5, PY, 4.8]} /><Bench p={[6.6, PY, 4.8]} /><Bench p={[-14, PY, 4.8]} /><Vending p={[6.4, PY, 6.2]} /><Vending p={[7.4, PY, 6.2]} />
       <Lamp p={[-7, PY, 2.6]} /><Lamp p={[0.5, PY, 2.6]} /><Lamp p={[8, PY, 2.6]} /><Lamp p={[-16, PY, 2.6]} />
       {[-30, -15, 0, 15, 30].map((x) => <Pole key={x} x={x} z={-2.6} />)}

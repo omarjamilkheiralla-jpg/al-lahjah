@@ -26,7 +26,7 @@ export const Cat: React.FC<{ t: number; p?: V3; ry?: number; scale?: number; see
   const breathe = 1 + Math.sin(t * 2.2 + ph) * 0.018; const tail = Math.sin(t * 1.6 + ph) * 0.35;
   const blink = Math.sin(t * 0.9 + ph * 2) > 0.985 || ((t + ph) % 3.6) < 0.12; const mode = blink ? "blink" : face === "happy" ? "happy" : "open";
   const head = Math.sin(t * 0.7 + ph) * 0.18; const ear = Math.max(0, Math.sin(t * 3.1 + ph)) > 0.97 ? 0.25 : 0;
-  const capC = cap === "master" ? "#22305a" : cap === "super" ? "#8a1f2a" : "#1a1a22";
+  const capC = cap === "master" ? "#2f4a96" : cap === "super" ? "#8a1f2a" : "#30303e";
   const capBand = cap === "exec" ? "#d8b030" : "#f2c53d";
   return (
     <group position={p} rotation={[0, ry, 0]} scale={scale}>

@@ -25,6 +25,7 @@ export const Land: React.FC<{ hot?: number; dusk?: number }> = ({ hot = 0, dusk 
       <mesh position={[0, 50, -175]}><planeGeometry args={[560, 190]} /><meshBasicMaterial map={ttx(sk)} fog={false} /></mesh>
       <mesh position={[-175, 50, 20]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[560, 190]} /><meshBasicMaterial map={ttx(sk)} fog={false} /></mesh>
       <mesh position={[175, 50, 20]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[560, 190]} /><meshBasicMaterial map={ttx(sk)} fog={false} /></mesh>
+      <mesh position={[0, 0, 20]}><sphereGeometry args={[170, 32, 20]} /><meshBasicMaterial map={ttx(sk)} side={THREE.BackSide} fog={false} depthWrite={false} /></mesh>
       {[[-90, 24], [-20, 34], [60, 28], [130, 22]].map(([x, h], i) => <mesh key={i} position={[x, 0, -120]} scale={[1.8, h / 30, 1]}><sphereGeometry args={[34, 20, 12]} /><meshStandardMaterial color={["#6a9a7a", "#5a8a74", "#7aa88a", "#628e78"][i]} roughness={0.95} /></mesh>)}
       <Bx g={[260, 0.2, 200]} p={[0, -0.1, 20]} m={M("#ffffff", ttx("grass", 40, 30), 0.95)} />
       <Bx g={[140, 0.16, 4.4]} p={[0, 0.0, 0]} m={M("#ffffff", gravelBump(), 0.95)} />{[-2.3, 2.3].map((z) => <Bx key={z} g={[140, 0.1, 0.5]} p={[0, 0.0, z]} m={M("#7a6a50", null, 0.95)} />)}

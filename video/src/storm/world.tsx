@@ -33,6 +33,7 @@ export const Sea: React.FC<{ t: number; rough?: number; calm?: Calm[]; sky?: str
       <mesh position={[0, 40, -170]}><planeGeometry args={[600, 200]} /><meshBasicMaterial map={ttx("sky")} fog={false} /></mesh>
       <mesh position={[-170, 40, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[600, 200]} /><meshBasicMaterial map={ttx("sky")} fog={false} /></mesh>
       <mesh position={[170, 40, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[600, 200]} /><meshBasicMaterial map={ttx("sky")} fog={false} /></mesh>
+      <mesh position={[0, 40, 170]} rotation={[0, Math.PI, 0]}><planeGeometry args={[600, 200]} /><meshBasicMaterial map={ttx("sky")} fog={false} /></mesh>
       <fog attach="fog" args={[sky, 30, 150]} /><color attach="background" args={[sky]} />
       <hemisphereLight args={["#dfe8f0", "#4a6a7a", rough > 0.5 ? 0.85 : 1.1]} />
       <directionalLight color="#fff0d8" intensity={rough > 0.5 ? 1.2 : 1.7} position={[10, 20, 12]} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={20} shadow-camera-bottom={-16} shadow-camera-near={1} shadow-camera-far={70} shadow-bias={-0.0008} />
@@ -69,6 +70,7 @@ export const Pond: React.FC<{ t: number; oil?: number }> = ({ t, oil = 0 }) => {
     <group>
       <mesh position={[0, 0, -170]}><planeGeometry args={[600, 200]} /><meshBasicMaterial map={ttx("sky")} fog={false} /></mesh>
       <mesh position={[-170, 0, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[600, 200]} /><meshBasicMaterial map={ttx("sky")} fog={false} /></mesh>
+      <mesh position={[0, 0, 170]} rotation={[0, Math.PI, 0]}><planeGeometry args={[600, 200]} /><meshBasicMaterial map={ttx("sky")} fog={false} /></mesh>
       <Bx g={[260, 0.2, 260]} p={[0, -0.1, 0]} m={M("#ffffff", ttx("grass", 40, 40), 0.95)} />
       <mesh geometry={geo} position={[0, 0.03, 0]}><meshStandardMaterial color="#6a8aa0" roughness={0.12} metalness={0.4} /></mesh>
       {Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2; return <Sp key={i} r={0.7 + (i % 3) * 0.2} p={[Math.cos(a) * 9.1, 0.05, Math.sin(a) * 9.1]} m={M("#8a8478", null, 0.95)} sc={[1, 0.5, 1]} />; })}

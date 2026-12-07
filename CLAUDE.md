@@ -86,3 +86,18 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 - TAMA VIDEO SCHEDULED 2026-12-06 in Buffer: post id 6b156eef1c202fc1dc95630b, title "A Cat Became Station Master", public Short, not for kids, AI label on, due 2026-12-08 16:00 US Eastern (= 2026-12-09 01:00 Dubai). Video link = GitHub release `video-tama-station`. Do NOT schedule it again. Lottery post 6b155be96f7991d6c548b090 is due 2026-12-07 16:00 ET. Cover and pinned comment not set by Buffer (user does it in YouTube Studio). Autopilot lessons: rendered cover.png/thumbnail.png are gitignored (a tracked cover blocked the user's git pull); render takes about 4 minutes; GitHub upload sometimes fails on a network drop and the autopilot retries every 10 min. Next free day for a new Short: 2026-12-09.
 
 - JAR VIDEO SCHEDULED 2026-12-06 in Buffer: post id 6b1581d2b623788d98b1c1c2, title "The Jar That Felt Earthquakes", public Short, AI label on, due 2026-12-09 16:00 US Eastern. Release `video-zhang-heng-jar`. Do NOT schedule it again. Cover is washed out (weak): user may want to pick a still from the video in YouTube Studio. 3 posts scheduled in Buffer (limit 10). Next free day: 2026-12-10. Next video in the user's list: railroads (`projects/perfect-railroads`). Texture rule from user: everything needs texture and shading (stone, walls, wood, puddles).
+
+
+## USER DECISION 2026-12-07 (overrides the 2026-12-06 approval waiver)
+- The jar and Tama Buffer posts were DELETED at the user's request (lottery post stays). Do NOT schedule or publish ANY new video until the user has SEEN it (stills AND final) and said OK. Show the final.mp4 link; wait.
+- User's quality complaints on jar + Tama (fix both, "every single mistake", richer detail and animation, MORE CONTRAST, finetune):
+  1. Green frog/toad props: plain, pale, no texture or shade variation (give them spots, belly, eyes, shading).
+  2. Bronze pot: blurry, weird, no texture, shine or shading (use sharp high-res textures, metal shine, shadows; do not over-blur with DOF).
+  3. People's feet are always inside the ground (feet must stand ON the floor).
+  4. Chin has a gap (gap between the face and the chin/neck in close-ups).
+  5. Pendulum ball morphs/clips through the rods/sticks in the cutaway.
+  6. Village shot (sand/dust "idk frame") is unclear: unreadable, make it clear.
+  7. People morph through pillars around 0:45 to 0:50 (keep walkers away from pillars).
+  8. Floating balls with rocks at the end: blurry and low quality, only spheres. Make it rich (real rubble, dust), not plain spheres.
+  9. Chunky/low-poly look: do NOT fix now, take as notes for next videos (smoother, more detailed models).
+- Railroads and storm-oil are built but NOT scheduled; hold them until the user has seen them. Apply the same checklist (texture + shading on everything, feet on ground, no clipping, contrast).

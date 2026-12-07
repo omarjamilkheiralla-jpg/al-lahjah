@@ -7,8 +7,8 @@ import {
 } from "postprocessing";
 
 /** Depth of field + glow + film grain + colour grade + vignette, driven manually once per Remotion frame. */
-export const PostFX: React.FC<{ focus: number; range: number; bokeh?: number; frame: number; grain?: number; sat?: number }> = ({
-  focus, range, bokeh = 3.2, frame, grain = 0.28, sat = 0.1,
+export const PostFX: React.FC<{ focus: number; range: number; bokeh?: number; frame: number; grain?: number; sat?: number; contrast?: number }> = ({
+  focus, range, bokeh = 3.2, frame, grain = 0.28, sat = 0.1, contrast = 0.08,
 }) => {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
@@ -23,7 +23,7 @@ export const PostFX: React.FC<{ focus: number; range: number; bokeh?: number; fr
     });
     const bloom = new BloomEffect({ intensity: 0.5, luminanceThreshold: 0.86, luminanceSmoothing: 0.25, mipmapBlur: true });
     const grade = new HueSaturationEffect({ hue: 0, saturation: sat });
-    const bc = new BrightnessContrastEffect({ brightness: 0.0, contrast: 0.08 });
+    const bc = new BrightnessContrastEffect({ brightness: 0.0, contrast });
     const vig = new VignetteEffect({ offset: 0.3, darkness: 0.5 });
     const noise = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: true });
     noise.blendMode.opacity.value = grain;

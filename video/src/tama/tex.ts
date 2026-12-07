@@ -41,6 +41,16 @@ export const TT: Record<string, () => THREE.CanvasTexture> = {
   wood: () => cv(256, 256, (g, w, h) => { g.fillStyle = "#a8743e"; g.fillRect(0, 0, w, h); const r = rnd(2); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#9a6a38" : "#b8804a"; g.fillRect(i * 32, 0, 30, h); g.fillStyle = "rgba(60,30,10,.4)"; g.fillRect(i * 32 + 30, 0, 2, h); } for (let i = 0; i < 200; i++) { g.fillStyle = "rgba(70,36,12,.18)"; g.fillRect(r() * w, r() * h, 1, 20 + r() * 30); } }, true),
   roof: () => cv(256, 256, (g, w, h) => { g.fillStyle = "#4a5a6a"; g.fillRect(0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? "#3e4e5e" : "#566878"; g.beginPath(); g.arc(x * 32 + (y % 2) * 16, y * 32, 18, 0, Math.PI); g.fill(); g.strokeStyle = "rgba(20,30,40,.5)"; g.lineWidth = 2; g.stroke(); } }, true),
   stationName: () => cv(1024, 320, (g, w, h) => { g.fillStyle = "#f8f6ee"; g.fillRect(0, 0, w, h); g.fillStyle = "#e0a02a"; g.fillRect(0, 0, w, 36); g.fillRect(0, h - 36, w, 36); g.fillStyle = "#1a1a22"; g.textAlign = "center"; g.textBaseline = "middle"; fit(g, "貴志駅", w / 2, 150, w - 240, 170); g.fillStyle = "#c7312a"; fit(g, "KISHI STATION", w / 2, 258, w - 240, 54, LIL); }),
+  ticketWin: () => cv(512, 384, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#f2d9a0"); gr.addColorStop(1, "#c8a05e"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#6a8a7a"; g.fillRect(0, 0, w, 120); for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect((i * 37) % w, (i * 53) % 120, 40, 3); }
+    g.fillStyle = "#e8e0c8"; g.fillRect(40, 20, 90, 100); g.fillStyle = "#c7312a"; g.fillRect(40, 20, 90, 22); g.fillStyle = "#6a6a6a"; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) g.fillRect(48 + c * 20, 52 + r * 20, 14, 12);
+    g.fillStyle = "#f8f4e4"; g.fillRect(330, 28, 120, 70); g.strokeStyle = "#3a2a1a"; g.lineWidth = 5; g.strokeRect(330, 28, 120, 70); g.fillStyle = "#c7312a"; g.font = "34px 'Lilita One', Arial Black, sans-serif"; g.textAlign = "center"; g.fillText("CLOSED", 390, 74);
+    g.fillStyle = "#5a3a22"; g.fillRect(190, 180, 120, 14); g.fillRect(200, 194, 12, 90); g.fillRect(288, 194, 12, 90); g.fillStyle = "#3a2a22"; g.fillRect(205, 130, 90, 50); g.fillStyle = "#4a3a30"; g.fillRect(212, 138, 76, 34);
+    g.fillStyle = "#ffe6a0"; g.beginPath(); g.arc(70, 190, 26, Math.PI, 0); g.fill(); g.fillStyle = "#6a4a30"; g.fillRect(66, 190, 8, 26);
+    g.fillStyle = "#7a4a28"; g.fillRect(0, 290, w, 94); for (let i = 0; i < 6; i++) { g.fillStyle = "rgba(40,20,8,.35)"; g.fillRect(0, 290 + i * 16, w, 2); } g.fillStyle = "#a8743e"; g.fillRect(0, 280, w, 16);
+    g.fillStyle = "rgba(255,240,200,.18)"; g.fillRect(0, 0, w, 40);
+  }, false),
   noStaff: () => cv(512, 256, (g, w, h) => board(g, w, h, "#2a2a32", "#ffffff", [["無人駅", 110], ["NO STAFF", 56]]), false),
   staff: () => cv(512, 256, (g, w, h) => board(g, w, h, "#1f5fa8", "#ffffff", [["駅員", 120], ["STAFF", 56]]), false),
   banner: () => cv(1024, 256, (g, w, h) => board(g, w, h, "#c7312a", "#fff6d0", [["たま駅長 就任式", 100], ["STATION MASTER", 54]]), false),
