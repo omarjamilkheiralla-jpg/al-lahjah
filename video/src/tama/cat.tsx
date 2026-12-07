@@ -2,6 +2,7 @@ import * as THREE from "three";
 import React from "react";
 import { Bx, Cy, Sp, Blob, M, type V3 } from "../eiffel/kit";
 import { ttx } from "./tex";
+import { memo } from "../eiffel/tex";
 
 const INK = "#2a1a1e";
 const ink = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
@@ -21,14 +22,23 @@ const Cone: React.FC<{ p: V3; r: number; h: number; rot: V3; color: string }> = 
     <mesh position={[0, -h * 0.08, r * 0.3]} scale={[0.62, 0.62, 0.25]}><coneGeometry args={[r, h, 24]} /><meshStandardMaterial color="#f0a8a8" roughness={0.8} /></mesh>
   </group>
 );
+const strandTex = () => memo("furstrand", () => { const c = document.createElement("canvas"); c.width = 128; c.height = 128; const g = c.getContext("2d")!; g.fillStyle = "#000"; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 260; i++) { const x = (i * 53) % 128, y = (i * 97) % 128; g.strokeStyle = `rgba(255,255,255,${0.35 + ((i * 7) % 10) / 16})`; g.lineWidth = 1 + (i % 3); g.beginPath(); g.moveTo(x, y); g.lineTo(x + ((i % 5) - 2), y + 8 + (i % 9)); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 3); return t; });
 const Tail: React.FC<{ sway: number; fur: THREE.Texture | null }> = ({ sway, fur }) => {
   const key = Math.round(sway * 60);
-  const { g1, g2 } = React.useMemo(() => {
-    const s = key / 60; const pts = [0, 1, 2, 3, 4, 5, 6].map((i) => { const k = i / 6; const a = s * k; return new THREE.Vector3(0.05 + Math.sin(a) * k * 0.42, 0.1 + Math.pow(k, 0.8) * 0.5, -0.2 - Math.cos(a) * k * 0.1 - k * 0.04); });
-    const c = new THREE.CatmullRomCurve3(pts); const tube = (r: number) => new THREE.TubeGeometry(c, 28, r, 14, false);
-    return { g1: tube(0.05), g2: tube(0.062) };
+  const geos = React.useMemo(() => {
+    const s = key / 60; const pts = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const k = i / 7; const a = s * k; return new THREE.Vector3(0.05 + Math.sin(a) * k * 0.42, 0.1 + Math.pow(k, 0.8) * 0.5, -0.2 - Math.cos(a) * k * 0.1 - k * 0.04); });
+    const c = new THREE.CatmullRomCurve3(pts);
+    const tube = (r: number, taper: number) => { const g = new THREE.TubeGeometry(c, 36, r, 16, false); const pos = g.attributes.position as THREE.BufferAttribute; const ring = 17; for (let i = 0; i < pos.count; i++) { const seg = Math.floor(i / ring); const k = seg / 36; const sc = 1 + (taper * (Math.sin(k * Math.PI) * 0.35 - k * 0.15)); const p = c.getPoint(k); const v = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)).sub(p).multiplyScalar(sc).add(p); pos.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
+    return { core: tube(0.05, 1), outline: tube(0.062, 1), shells: [0.058, 0.066, 0.074, 0.082].map((r) => tube(r, 1)) };
   }, [key]);
-  return <group><mesh geometry={g1} castShadow><meshStandardMaterial map={fur} roughness={0.85} /></mesh><mesh geometry={g2}><primitive object={ink} attach="material" /></mesh></group>;
+  const strand = strandTex();
+  return (
+    <group>
+      <mesh geometry={geos.core} castShadow><meshStandardMaterial map={fur} roughness={0.9} /></mesh>
+      <mesh geometry={geos.outline}><primitive object={ink} attach="material" /></mesh>
+      {geos.shells.map((g, i) => <mesh key={i} geometry={g}><meshStandardMaterial map={fur} alphaMap={strand} transparent alphaTest={0.12} opacity={0.85 - i * 0.12} roughness={1} depthWrite={false} /></mesh>)}
+    </group>
+  );
 };
 
 export type CapKind = "none" | "master" | "super" | "exec";
@@ -38,7 +48,7 @@ export const Cat: React.FC<{ t: number; p?: V3; ry?: number; scale?: number; see
   const breathe = 1 + Math.sin(t * 2.2 + ph) * 0.018; const tail = Math.sin(t * 1.6 + ph) * 0.35;
   const blink = Math.sin(t * 0.9 + ph * 2) > 0.985 || ((t + ph) % 3.6) < 0.12; const mode = blink ? "blink" : face === "happy" ? "happy" : "open";
   const head = Math.sin(t * 0.7 + ph) * 0.18; const ear = Math.max(0, Math.sin(t * 3.1 + ph)) > 0.97 ? 0.25 : 0;
-  const capC = cap === "master" ? "#2f4a96" : cap === "super" ? "#8a1f2a" : "#30303e";
+  const capC = cap === "master" ? "#3a58b0" : cap === "super" ? "#a82a38" : "#4a4a68";
   const capBand = cap === "exec" ? "#d8b030" : "#f2c53d";
   return (
     <group position={p} rotation={[0, ry, 0]} scale={scale}>
@@ -54,14 +64,14 @@ export const Cat: React.FC<{ t: number; p?: V3; ry?: number; scale?: number; see
       {/* head */}
       <group position={[0, 0.7, 0.05]} rotation={[0, head, 0]}>
         <Ball r={0.21} p={[0, 0, 0]} sc={[1.12, 0.95, 1]} map={fur} />
-        <mesh position={[0, 0.0, 0.205]}><planeGeometry args={[0.42, 0.42]} /><meshBasicMaterial map={ttx(`face_${mode}`)} transparent alphaTest={0.05} /></mesh>
-        <Cone p={[-0.13, 0.2 + ear * 0.02, 0.0]} r={0.085} h={0.17} rot={[0, Math.PI / 4, 0.28 + ear]} color={seed % 2 ? "#e8892f" : "#2a2024"} />
-        <Cone p={[0.13, 0.2, 0.0]} r={0.085} h={0.17} rot={[0, Math.PI / 4, -0.28]} color="#f7f1e4" />
+        <mesh scale={[1.12 * 1.012, 0.95 * 1.012, 1.012]}><sphereGeometry args={[0.21, 48, 36, Math.PI / 2 - 0.9, 1.8, Math.PI / 2 - 1.05, 2.1]} /><meshBasicMaterial map={ttx(`face_${mode}`)} transparent alphaTest={0.04} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} /></mesh>
+        <Cone p={[-0.17, 0.18 + ear * 0.02, 0.0]} r={0.085} h={0.17} rot={[0, 0, 0.42 + ear]} color={seed % 2 ? "#e8892f" : "#2a2024"} />
+        <Cone p={[0.17, 0.18, 0.0]} r={0.085} h={0.17} rot={[0, 0, -0.42]} color="#f7f1e4" />
         {cap !== "none" ? (
           <group position={[0, 0.2 + capLift, 0.01]} rotation={[-0.08, 0, 0.06]}>
-            <Cy r={cap === "exec" ? 0.12 : 0.15} h={cap === "exec" ? 0.2 : 0.1} p={[0, cap === "exec" ? 0.1 : 0.04, 0]} m={M(capC, null, 0.6)} s={20} />
+            <Cy r={cap === "exec" ? 0.12 : 0.15} h={cap === "exec" ? 0.2 : 0.1} p={[0, cap === "exec" ? 0.1 : 0.04, 0]} m={M(capC, null, 0.45, cap === "exec" ? "#3a3a5a" : cap === "super" ? "#5a1018" : "#18285a", 0.45)} s={28} />
             <Cy r={cap === "exec" ? 0.125 : 0.158} h={0.035} p={[0, 0.0, 0]} m={M(capBand, null, 0.4)} s={20} />
-            {cap !== "exec" ? <Bx g={[0.2, 0.02, 0.1]} p={[0, -0.005, 0.14]} m={M("#14141c", null, 0.5)} r={[0.15, 0, 0]} /> : null}
+            {cap !== "exec" ? <mesh position={[0, -0.002, 0.02]} rotation={[0.12, 0, 0]} castShadow><cylinderGeometry args={[0.165, 0.165, 0.016, 28, 1, false, -Math.PI / 2, Math.PI]} /><meshStandardMaterial color="#20222e" roughness={0.45} metalness={0.2} /></mesh> : null}
             <Sp r={0.025} p={[0, 0.04, 0.15]} m={M(capBand, null, 0.3, capBand, 0.4)} />
           </group>
         ) : null}

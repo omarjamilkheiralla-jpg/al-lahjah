@@ -105,14 +105,27 @@ const OfficeDetails: React.FC = () => (
     <Bx g={[5.2, 0.02, 3.4]} p={[0, 0.011, -0.8]} m={mat("#8a2f3a", 0.95)} />
     {/* desk items */}
     <Bx g={[0.6, 0.4, 0.05]} p={[-1.75, 1.2, -2.25]} m={mat("#1c1e26", 0.3)} r={[-0.08, 0.35, 0]} /><Bx g={[0.52, 0.32, 0.02]} p={[-1.73, 1.21, -2.22]} m={M("#5a86b8", null, 0.3, "#5a86b8", 0.25)} r={[-0.08, 0.35, 0]} /><Bx g={[0.1, 0.22, 0.1]} p={[-1.75, 0.98, -2.28]} m={mat("#1c1e26", 0.3)} />
-    <Cy r={0.06} h={0.1} p={[1.7, 0.93, -2.3]} m={mat("#e8e0cc", 0.4)} s={12} /><Cy r={0.012} h={0.5} p={[1.7, 1.2, -2.3]} m={mat("#2a2c34")} s={5} /><Cy r={0.14} rb={0.04} h={0.16} p={[1.7, 1.52, -2.25]} m={mat("#2f9f93", 0.4)} s={14} />
+    <Cy r={0.12} rb={0.14} h={0.05} p={[1.7, 0.9, -2.3]} m={M("#2a2c34", null, 0.3, undefined, 1, { metalness: 0.6 })} s={20} /><Cy r={0.014} h={0.4} p={[1.7, 1.12, -2.3]} m={M("#b8a060", null, 0.3, undefined, 1, { metalness: 0.7 })} s={8} /><Cy r={0.012} h={0.34} p={[1.78, 1.3, -2.3]} m={M("#b8a060", null, 0.3, undefined, 1, { metalness: 0.7 })} rot={[0, 0, -0.9]} s={8} />
+    <mesh position={[1.9, 1.42, -2.3]} rotation={[0, 0, -0.3]}><sphereGeometry args={[0.15, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#2f9f93" roughness={0.35} metalness={0.2} side={THREE.DoubleSide} emissive="#1a6a60" emissiveIntensity={0.3} /></mesh><Glow p={[1.9, 1.34, -2.3]} s={0.9} c="#ffe8b0" o={0.5} />
+    {/* paper with text lines, pen cup, phone, nameplate, tea cup */}
+    <mesh position={[0.15, 0.895, -1.6]} rotation={[-Math.PI / 2, 0, 0.2]}><planeGeometry args={[0.55, 0.75]} /><meshStandardMaterial map={ltx("paper")} roughness={0.8} /></mesh>
+    <Bx g={[0.32, 0.07, 0.1]} p={[-0.8, 0.9, -2.5]} m={M("#7a5a30", null, 0.5)} /><Cy r={0.07} h={0.17} p={[-0.2, 0.98, -2.45]} m={M("#c8553a", null, 0.4)} s={14} />{[0, 1, 2].map((i) => <Cy key={i} r={0.007} h={0.24} p={[-0.22 + i * 0.03, 1.12, -2.45]} m={M(["#2a3a8a", "#c7312a", "#222"][i], null, 0.4)} rot={[0, 0, (i - 1) * 0.15]} s={5} />)}
+    <Bx g={[0.28, 0.1, 0.2]} p={[0.55, 0.92, -2.4]} m={M("#1c1e26", null, 0.3, undefined, 1, { metalness: 0.3 })} /><Bx g={[0.2, 0.02, 0.1]} p={[0.55, 0.985, -2.4]} m={M("#4a90c8", null, 0.3, "#4a90c8", 0.4)} />
+    <Cy r={0.07} rb={0.05} h={0.09} p={[-1.2, 0.95, -1.5]} m={M("#fdfaf0", null, 0.2)} s={16} /><Cy r={0.06} h={0.01} p={[-1.2, 0.995, -1.5]} m={M("#8a4a1a", null, 0.3, "#5a2a0a", 0.2)} s={16} />
     <Bx g={[0.5, 0.08, 0.14]} p={[0.9, 0.94, -1.3]} m={M("#d8b040", null, 0.3, undefined, 1, { metalness: 0.6 })} />
     <Cy r={0.09} h={0.16} p={[-1.8, 0.96, -2.2]} m={mat("#fdfaf0", 0.4)} s={12} />
     {[0, 1, 2, 3, 4].map((i) => <Bx key={i} g={[0.45, 0.03, 0.6]} p={[1.0 - i * 0.02, 0.92 + i * 0.03, -2.2]} m={mat("#f6f1e4", 0.8)} r={[0, i * 0.12, 0]} />)}
     {/* cabinets: drawers and handles */}
     {[3.2, 5.2].map((x) => [0, 1, 2].map((d) => <group key={`${x}${d}`}><Bx g={[1.5, 0.9, 0.04]} p={[x, 0.55 + d * 0.95, -4.02]} m={mat("#b4c0cc", 0.5)} /><Bx g={[0.5, 0.06, 0.06]} p={[x, 0.8 + d * 0.95, -3.98]} m={M("#6a7078", null, 0.3, undefined, 1, { metalness: 0.6 })} /></group>))}
+    {/* bookshelf on the right wall: four shelves of many differently coloured books */}
+    <group position={[8.5, 0, -2.0]} rotation={[0, -Math.PI / 2, 0]}>
+      <Bx g={[3.4, 3.6, 0.5]} p={[0, 1.8, -0.1]} m={M("#6a4a2a", null, 0.7)} />
+      {[0, 1, 2, 3].map((r) => <group key={r}><Bx g={[3.2, 0.06, 0.55]} p={[0, 0.4 + r * 0.85, 0.1]} m={M("#8a5a30", null, 0.6)} />{Array.from({ length: 14 }, (_, i) => <Bx key={i} g={[0.14 + (i % 3) * 0.04, 0.5 + ((i * 7 + r) % 4) * 0.07, 0.34]} p={[-1.45 + i * 0.22, 0.7 + r * 0.85 + ((i * 7 + r) % 4) * 0.035 - 0.06, 0.1]} m={M(["#c7312a", "#2a5a8a", "#e8b838", "#2f7a4a", "#6a2a7a", "#d8d0b8", "#8a4a2a"][(i * 3 + r * 2) % 7], null, 0.6)} />)}</group>)}
+    </group>
+    <Bx g={[5.6, 0.015, 3.8]} p={[0, 0.006, -0.8]} m={mat("#d8b858", 0.9)} />
+    <mesh position={[8.82, 3.6, 3.0]} rotation={[0, -Math.PI / 2, 0]}><circleGeometry args={[0.55, 32]} /><meshStandardMaterial color="#f6f1e4" roughness={0.5} /></mesh><Bx g={[0.04, 0.4, 0.04]} p={[8.8, 3.7, 3.0]} m={mat("#2a2c34")} /><Bx g={[0.04, 0.04, 0.3]} p={[8.8, 3.6, 3.12]} m={mat("#2a2c34")} />
     {/* tall plant + water cooler */}
-    <group position={[-7.5, 0, -4.0]}><Cy r={0.3} rb={0.22} h={0.55} p={[0, 0.27, 0]} m={mat("#b8552a", 0.8)} s={14} />{[0, 1, 2, 3, 4, 5].map((i) => <Sp key={i} r={0.35} p={[Math.cos(i) * 0.25, 1.0 + (i % 3) * 0.35, Math.sin(i) * 0.25]} m={mat(i % 2 ? "#3f8a3a" : "#4fa04a", 0.8)} sc={[1, 1.3, 1]} />)}</group>
+    <group position={[-7.5, 0, -4.0]}><Cy r={0.3} rb={0.22} h={0.55} p={[0, 0.27, 0]} m={M("#b8552a", null, 0.7, undefined, 1, { metalness: 0.05 })} s={20} /><Cy r={0.31} h={0.06} p={[0, 0.56, 0]} m={mat("#8a3a1a", 0.6)} s={20} />{[0, 1, 2, 3, 4, 5].map((i) => <Sp key={i} r={0.35} p={[Math.cos(i) * 0.25, 1.0 + (i % 3) * 0.35, Math.sin(i) * 0.25]} m={mat(i % 2 ? "#3f8a3a" : "#4fa04a", 0.8)} sc={[1, 1.3, 1]} />)}</group>
     <group position={[-6.2, 0, -4.4]}><Bx g={[0.7, 1.0, 0.6]} p={[0, 0.5, 0]} m={mat("#e8eef0", 0.4)} /><Cy r={0.26} h={0.55} p={[0, 1.3, 0]} m={M("#9ad0ff", null, 0.1, undefined, 1, { transparent: true, opacity: 0.6 })} s={16} /></group>
     {/* certificates + blinds */}
     {[-1.7, 1.7].map((x, i) => <group key={i}><Bx g={[1.0, 1.3, 0.05]} p={[x, 3.2, -5.0]} m={mat("#3a2a24", 0.6)} /><mesh position={[x, 3.2, -4.97]}><planeGeometry args={[0.85, 1.15]} /><meshStandardMaterial color="#f8f2dc" roughness={0.8} /></mesh></group>)}

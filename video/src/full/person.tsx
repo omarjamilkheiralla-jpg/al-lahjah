@@ -140,7 +140,7 @@ export const Person2: React.FC<PersonProps> = ({
         })}
       </group>
 
-      <group position={[0, bob, 0]} rotation={[0, 0, lean + (still ? 0 : Math.sin(t * 1.15 + ph) * 0.05 + (walking ? Math.sin(t * 7 * gait + ph) * 0.03 : 0))]}>
+      <group position={[0, bob + 0.6, 0]} rotation={[0, 0, lean + (still ? 0 : Math.sin(t * 1.15 + ph) * 0.05 + (walking ? Math.sin(t * 7 * gait + ph) * 0.03 : 0))]}><group position={[0, -0.6, 0]}>
         {/* back arm (screen-left), drawn behind the torso */}
         <Arm s={ang.as} e={ang.ae} x={-0.27} z={-0.01} prop={handL} />
         <group scale={[L.ref ? 1.16 : 1, breathe * (L.ref ? 1.08 : 1), 1]} position={[0, L.ref ? 1.0 : 0.98, 0]}>
@@ -159,7 +159,7 @@ export const Person2: React.FC<PersonProps> = ({
         </group>
         {/* front arm (screen-right) */}
         <Arm s={ang.bs} e={ang.be} x={0.27} z={0.05} prop={handR} />
-      </group>
+      </group></group>
     </group>
   );
 };

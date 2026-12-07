@@ -4,7 +4,7 @@ import { staticFile } from "remotion";
 import { memo } from "../eiffel/kit";
 
 /** Real 3D nature models: Quaternius "Ultimate Stylized Nature" (CC0, public domain). Files live in public/models. */
-export const NAMES = ["MapleTree_1", "MapleTree_2", "MapleTree_3", "BirchTree_1", "BirchTree_2", "NormalTree_1", "NormalTree_2", "NormalTree_3", "PineTree_1", "PineTree_2", "PineTree_3", "Bush_Flowers", "Bush_Large", "Flower_3_Clump", "Flower_4_Clump", "Grass_Large", "Rock_1", "Rock_2", "Rock_3"];
+export const NAMES = ["MapleTree_1", "MapleTree_2", "MapleTree_3", "BirchTree_1", "BirchTree_2", "NormalTree_1", "NormalTree_2", "NormalTree_3", "PineTree_1", "PineTree_2", "PineTree_3", "Bush_Flowers", "Bush_Large", "Flower_3_Clump", "Flower_4_Clump", "Grass_Large", "Rock_1", "Rock_2", "Rock_3", "HighSpeed_Front", "HighSpeed_Wagon"];
 const TEX = ["MapleTree_Bark.jpg", "MapleTree_Leaves.png", "BirchTree_Bark.jpg", "BirchTree_Leaves.png", "Leaves_BW.png", "MapleTree_Leaves_BW.png", "PineTree_Bark.jpg", "PineTree_Leaves.png", "Bush_Leaves.png", "Flowers.png", "Grass.png", "Rocks.jpg"];
 const cache: Record<string, THREE.Group> = {}; const tex: Record<string, THREE.Texture> = {};
 let ready: Promise<void> | null = null;
@@ -26,4 +26,5 @@ export const bake = (name: string, height: number): Part[] => memo(`bake${name}$
   g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const geo = m.geometry.clone(); geo.applyMatrix4(m.matrixWorld); geo.translate(-cx, -box.min.y, -cz); geo.scale(s, s, s); geo.computeVertexNormals(); const mats = Array.isArray(m.material) ? m.material : [m.material]; out.push({ geo, kinds: mats.map((x) => kindOf(x.name, name)) }); });
   return out;
 });
+export const getModel = (n: string) => cache[n];
 export const texOf = (n: string) => tex[n];
