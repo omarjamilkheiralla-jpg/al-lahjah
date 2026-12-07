@@ -40,3 +40,16 @@ Already built/queued: jar, railroads, storm oil, Tama, lottery. Rick topics left
 ## Do next
 - User downloads 12 reference clips on the PC (command in chat) into `video/reference/ricks/`; I then make frame sheets (fps 1 and 1/2) and study cuts, colour per scene, caption timing.
 - Apply points 1-5 above as a pre-render checklist in `tools/qa.py frames` (cut length, colour variety) - not done yet.
+
+## FRAME STUDY of 3 real clips the user uploaded (2026-12-07): Idea Zone (39 s), Random Numbers (47 s), Spear vs Shield (45 s)
+Sheets: `reference/study/sheet_*.jpg` (1 cell = 0.67 s). Loudness -15 LUFS on all three. Motion/audio not heard by me.
+Common craft:
+1. ONE IDEA = ONE PHYSICAL VISUAL METAPHOR. Random numbers: digits become the 19 floors of a building and elevator buttons; "six in a row" shown as a grid of coins with a highlighted row; bar charts of digit counts. Idea Zone: sleep depth = an ocean cutaway with a depth ruler and brain-wave line; ideas = cork board with red string; brain = blue X-ray body. Spear/shield: two armies = two coloured arrows seen from above; the paradox = a blueprint with a red "IMPOSSIBLE" stamp.
+2. Two-sides colour code: red vs teal banners, shields, armies, arrows. Each character keeps one colour (yellow clerk, purple auditor, blue police).
+3. Shot holds are 2-4 s but the camera always moves inside a shot (push-in, orbit, tilt), and the scale jumps wide -> top-down -> prop close-up -> face.
+4. Scene mood by colour: warm spotlight on dark stage with rings; teal/sky desert day -> pink-orange sunset; blue night + lantern glow; orange forge. Rim light and soft glow on every face.
+5. Live in-world graphics: a flip-counter "099 -> 100 YEARS AT WAR", price tags "$1", ledger numbers, labels on diagrams, a word "HYPNAGOGIA" popping in big. Text is always designed (outlined, coloured), never plain.
+6. The punchline is an object gag at the end (plain iron with a $1 tag; a ball in hand that wakes the man).
+7. Characters: same round white head, thick outline, simple dot eyes with big brows; huge range of expression (sweat, wide eyes, smirk). Thin long limbs, big props held in hands.
+8. Depth of field and haze on far scenery (castles, fields, city), flowers and grass dense in the near field, tracks/roads as leading lines to a vanishing point.
+Take-aways for us: add a "concept visual" shot for the key idea of every script (build the idea as an object/diagram in the world), a flip-counter/label shot, a top-down map shot, and an end object gag. Add to pre-render checklist.
