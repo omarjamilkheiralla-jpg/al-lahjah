@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import React, { useMemo } from "react";
-import { INKD, LOOKS, headTexture, torsoTexture, type Expr } from "./paint";
+import { INKD, OUT, LOOKS, headTexture, torsoTexture, type Expr } from "./paint";
 import { rng } from "../hotel/kit";
 import { drawFace, newFaceSurface, type FaceP } from "./face";
 
@@ -111,10 +111,10 @@ export const Person2: React.FC<PersonProps> = ({
 
   const Arm: React.FC<{ s: number; e: number; x: number; prop?: React.ReactNode; z: number }> = ({ s, e, x, prop, z }) => (
     <group position={[x, 1.2, z]} rotation={[0, 0, s]}>
-      <mesh geometry={armGeo} material={ink} />
+      <mesh geometry={armGeo} material={ink} scale={[OUT.k, 1, 1]} />
       <mesh geometry={armRim} material={rim} position={[0.012, 0, 0.001]} />
       <group position={[0, -0.31, 0.002]} rotation={[0, 0, e]}>
-        <mesh geometry={armGeo} material={ink} />
+        <mesh geometry={armGeo} material={ink} scale={[OUT.k, 1, 1]} />
         <mesh geometry={armRim} material={rim} position={[0.012, 0, 0.001]} />
         <mesh geometry={handGeo} material={ink} position={[0, -0.33, 0.002]} />
         <mesh geometry={new THREE.CircleGeometry(0.02, 8)} material={rim} position={[-0.018, -0.318, 0.004]} />
@@ -132,7 +132,7 @@ export const Person2: React.FC<PersonProps> = ({
           const lift = walking ? Math.max(0, side * step) * 0.07 * Math.min(2, amp) : 0;
           return (
             <group key={side} position={[side * (sitPose ? 0.13 : 0.11), 0.62 + lift, sitPose ? 0.3 : -0.03]} rotation={[0, 0, sitPose ? 0 : sw]} scale={[1, sitPose ?? 1, 1]}>
-              <mesh geometry={legGeo} material={ink} />{sitPose ? <mesh geometry={kneeGeo} material={ink} position={[0, 0.0, 0.003]} /> : null}
+              <mesh geometry={legGeo} material={ink} scale={[OUT.k, 1, 1]} />{sitPose ? <mesh geometry={kneeGeo} material={ink} position={[0, 0.0, 0.003]} /> : null}
               <mesh geometry={shoeGeo} material={ink} position={[side * 0.055, -0.66, 0.002]} />
               <mesh geometry={shoeGeo} material={rim} scale={[0.5, 0.25, 1]} position={[side * 0.06, -0.625, 0.004]} />
             </group>
