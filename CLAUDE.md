@@ -113,3 +113,9 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 8. Text/sign fonts must not look basic: use a bold, outlined, designed sign style (not plain Arial-like).
 9. Signs on walls (e.g. "NO STAFF") must not z-fight/flicker: offset >= 0.08 from the wall.
 10. More feedback is coming from the user on this video; wait for it before re-rendering.
+11. (user 2026-12-07, more feedback on Tama) Grandma (obaa): legs not connected to the body, office background not detailed or rich, lighting weak, the "cup" is a weird green cone, boxes on the table are plain. FIX: connect legs to the torso, richer office (many props), better lighting.
+12. NOTHING may have a single flat shade: every surface/prop needs several shades (gradient, shading, wear, highlight). Check every prop.
+13. People must never collide/overlap each other or signs (crowd in the ceremony shot overlaps the banner/sign and each other). Use fixed non-overlapping slots (>=0.8 m apart), keep crowds out of banners/signs.
+14. Focus: the camera/DOF focus must sit on the subject (cat out of focus; zoom-ins on nothing important). Every shot needs a clear subject and focus point on it.
+15. Graph shot (+17% bars): plain, vague, no texture, red and green bars not connected: needs texture, smooth motion, better lighting, shading, more graphic motion (growing bars, glow, ticks, numbers), connected shapes.
+16. The user is still sending more feedback: wait for it, then rebuild Tama (cast engine with continuous people, slots, richer world) and re-render. Do not schedule.
