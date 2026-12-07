@@ -1,3 +1,4 @@
+import { RickSheet, RickClose } from "./rick/RickSheet";
 import { Composition } from "remotion";
 import { Main, mainSchemaDefaults } from "./Main";
 import { HotelHook } from "./hotel/HotelHook";
@@ -78,6 +79,8 @@ export const Root: React.FC = () => {
       <Composition id="Style4Full" component={Style4Full} durationInFrames={Math.ceil(S4F_TOTAL * S4F_FPS)} fps={S4F_FPS} width={1080} height={1920} defaultProps={{ audio: true }} />
       <Composition id="Style4Sample" component={Style4Sample} durationInFrames={Math.ceil(S4_TOTAL * S4_FPS)} fps={S4_FPS} width={1080} height={1920} defaultProps={{ audio: true }} />
       <Composition id="Banner" component={Banner} durationInFrames={1} fps={30} width={2048} height={1152} />
+      <Composition id="RickSheet" component={RickSheet} durationInFrames={2} fps={30} width={1500} height={1500} />
+      <Composition id="RickClose" component={RickClose} durationInFrames={2} fps={30} width={1080} height={1080} defaultProps={{ look: "ray", expr: "deadpan" }} />
       <Composition id="CharSheet" component={CharSheet} durationInFrames={2} fps={30} width={1080} height={1920} defaultProps={{ only: "" }} />
       <Composition id="Counter" component={Counter} durationInFrames={2} fps={30} width={1080} height={1920} defaultProps={{ look: "kyle", expr: "deadpan", shot: "close" }} />
       <Composition id="Eiffel" component={Eiffel} durationInFrames={Math.ceil(EIFFEL_TOTAL * EIF_FPS)} fps={EIF_FPS} width={1080} height={1920} />
