@@ -1,0 +1,3 @@
+# CC0 music beds (OpenGameArt, licence CC0 per each page; converted to 128k mp3)
+awake_megawall https://opengameart.org/content/awake-megawall-10 | crystal_cave https://opengameart.org/content/crystal-cave-song18 | field_of_dreams https://opengameart.org/content/the-field-of-dreams | menu_music https://opengameart.org/content/menu-music | next_to_you https://opengameart.org/content/next-to-you | snowfall https://opengameart.org/content/snowfall | town_theme https://opengameart.org/content/town-theme-rpg | dark_rainy_night (ambience, 4:38) https://opengameart.org/content/rain-and-thunders
+NOT listened to yet (game music, mood unknown). Use low volume (0.15-0.3) under the voice.

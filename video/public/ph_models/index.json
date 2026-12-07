@@ -1,0 +1,359 @@
+{
+ "modern_arm_chair_01": {
+  "name": "Modern Arm Chair 01",
+  "cat": "office",
+  "by": [
+   "Vibrant Nordic"
+  ],
+  "src": "https://polyhaven.com/a/modern_arm_chair_01"
+ },
+ "CoffeeCart_01": {
+  "name": "Coffee Cart 01",
+  "cat": "office",
+  "by": [
+   "Joe Seabuhr"
+  ],
+  "src": "https://polyhaven.com/a/CoffeeCart_01"
+ },
+ "WetFloorSign_01": {
+  "name": "Wet Floor Sign 01",
+  "cat": "office",
+  "by": [
+   "Fran Calvente"
+  ],
+  "src": "https://polyhaven.com/a/WetFloorSign_01"
+ },
+ "GothicCabinet_01": {
+  "name": "Gothic Cabinet 01",
+  "cat": "shelves",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/GothicCabinet_01"
+ },
+ "GothicCommode_01": {
+  "name": "Gothic Commode 01",
+  "cat": "shelves",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/GothicCommode_01"
+ },
+ "vintage_wooden_drawer_01": {
+  "name": "Vintage Wooden Drawer 01",
+  "cat": "shelves",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/vintage_wooden_drawer_01"
+ },
+ "wooden_display_shelves_01": {
+  "name": "Wooden Display Shelves 01",
+  "cat": "shelves",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/wooden_display_shelves_01"
+ },
+ "vintage_cabinet_01": {
+  "name": "Vintage Cabinet 01",
+  "cat": "shelves",
+  "by": [
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/vintage_cabinet_01"
+ },
+ "Shelf_01": {
+  "name": "Shelf 01",
+  "cat": "shelves",
+  "by": [
+   "Gabriel Radi\u0107"
+  ],
+  "src": "https://polyhaven.com/a/Shelf_01"
+ },
+ "book_encyclopedia_set_01": {
+  "name": "Book Encyclopedia Set 01",
+  "cat": "books",
+  "by": [
+   "John Malcolm"
+  ],
+  "src": "https://polyhaven.com/a/book_encyclopedia_set_01"
+ },
+ "potted_plant_02": {
+  "name": "Potted Plant 02",
+  "cat": "potted plants",
+  "by": [
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/potted_plant_02"
+ },
+ "potted_plant_04": {
+  "name": "Potted Plant 04",
+  "cat": "potted plants",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/potted_plant_04"
+ },
+ "brass_vase_03": {
+  "name": "Brass Vase 03",
+  "cat": "vases",
+  "by": [
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/brass_vase_03"
+ },
+ "antique_ceramic_vase_01": {
+  "name": "Antique Ceramic Vase 01",
+  "cat": "vases",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/antique_ceramic_vase_01"
+ },
+ "ceramic_vase_02": {
+  "name": "Ceramic Vase 02",
+  "cat": "vases",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/ceramic_vase_02"
+ },
+ "ceramic_vase_01": {
+  "name": "Ceramic Vase 01",
+  "cat": "vases",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/ceramic_vase_01"
+ },
+ "brass_vase_02": {
+  "name": "Brass Vase 02",
+  "cat": "vases",
+  "by": [
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/brass_vase_02"
+ },
+ "ceramic_vase_04": {
+  "name": "Ceramic Vase 04",
+  "cat": "vases",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/ceramic_vase_04"
+ },
+ "wine_bottles_01": {
+  "name": "Wine Bottles 01",
+  "cat": "dishes",
+  "by": [
+   "Rico Cilliers",
+   "Jurita Burger"
+  ],
+  "src": "https://polyhaven.com/a/wine_bottles_01"
+ },
+ "tea_set_01": {
+  "name": "Tea Set 01",
+  "cat": "dishes",
+  "by": [
+   "James Ray Cock",
+   "Rico Cilliers",
+   "Jurita Burger"
+  ],
+  "src": "https://polyhaven.com/a/tea_set_01"
+ },
+ "brass_goblets": {
+  "name": "Brass Goblets",
+  "cat": "dishes",
+  "by": [
+   "Tina"
+  ],
+  "src": "https://polyhaven.com/a/brass_goblets"
+ },
+ "wooden_bowl_01": {
+  "name": "Wooden Bowl 01",
+  "cat": "dishes",
+  "by": [
+   "Oliver Harries"
+  ],
+  "src": "https://polyhaven.com/a/wooden_bowl_01"
+ },
+ "jug_01": {
+  "name": "Jug 01",
+  "cat": "dishes",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/jug_01"
+ },
+ "brass_pan_01": {
+  "name": "Brass Pan 01",
+  "cat": "dishes",
+  "by": [
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/brass_pan_01"
+ },
+ "food_apple_01": {
+  "name": "Food Apple 01",
+  "cat": "food",
+  "by": [
+   "Oliver Harries"
+  ],
+  "src": "https://polyhaven.com/a/food_apple_01"
+ },
+ "croissant": {
+  "name": "Croissant",
+  "cat": "food",
+  "by": [
+   "Greg Zaal",
+   "Dario Barresi"
+  ],
+  "src": "https://polyhaven.com/a/croissant"
+ },
+ "food_lime_01": {
+  "name": "Food Lime 01",
+  "cat": "food",
+  "by": [
+   "Oliver Harries"
+  ],
+  "src": "https://polyhaven.com/a/food_lime_01"
+ },
+ "lemon": {
+  "name": "Lemon",
+  "cat": "food",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/lemon"
+ },
+ "food_pomegranate_01": {
+  "name": "Food Pomegranate 01",
+  "cat": "food",
+  "by": [
+   "Oliver Harries"
+  ],
+  "src": "https://polyhaven.com/a/food_pomegranate_01"
+ },
+ "food_pears_asian_01": {
+  "name": "Pears Asian 01",
+  "cat": "food",
+  "by": [
+   "Amal Kumar"
+  ],
+  "src": "https://polyhaven.com/a/food_pears_asian_01"
+ },
+ "carrot_cake": {
+  "name": "Carrot Cake",
+  "cat": "food",
+  "by": [
+   "Greg Zaal",
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/carrot_cake"
+ },
+ "russian_food_cans_01": {
+  "name": "Russian Food Cans 01",
+  "cat": "food",
+  "by": [
+   "Kosan Aziz"
+  ],
+  "src": "https://polyhaven.com/a/russian_food_cans_01"
+ },
+ "Lantern_01": {
+  "name": "Lantern 01",
+  "cat": "lighting",
+  "by": [
+   "Rajil Jose Macatangay"
+  ],
+  "src": "https://polyhaven.com/a/Lantern_01"
+ },
+ "Chandelier_03": {
+  "name": "Chandelier 03",
+  "cat": "lighting",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/Chandelier_03"
+ },
+ "Chandelier_01": {
+  "name": "Chandelier 01",
+  "cat": "lighting",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/Chandelier_01"
+ },
+ "modern_ceiling_lamp_01": {
+  "name": "Modern Ceiling Lamp 01",
+  "cat": "lighting",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/modern_ceiling_lamp_01"
+ },
+ "Chandelier_02": {
+  "name": "Chandelier 02",
+  "cat": "lighting",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/Chandelier_02"
+ },
+ "brass_diya_lantern": {
+  "name": "Brass Diya Lantern",
+  "cat": "lighting",
+  "by": [
+   "Bhargav Kubal"
+  ],
+  "src": "https://polyhaven.com/a/brass_diya_lantern"
+ },
+ "lantern_chandelier_01": {
+  "name": "Lantern Chandelier 01",
+  "cat": "lighting",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/lantern_chandelier_01"
+ },
+ "industrial_wall_lamp": {
+  "name": "Industrial Wall Lamp",
+  "cat": "lighting",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/industrial_wall_lamp"
+ },
+ "Barrel_01": {
+  "name": "Barrel_01",
+  "cat": "containers",
+  "by": [
+   "Jorge Camacho"
+  ],
+  "src": "https://polyhaven.com/a/Barrel_01"
+ },
+ "wine_barrel_01": {
+  "name": "Wine Barrel 01",
+  "cat": "containers",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/wine_barrel_01"
+ },
+ "barrel_03": {
+  "name": "Barrel 03",
+  "cat": "containers",
+  "by": [
+   "Serhii Khromov"
+  ],
+  "src": "https://polyhaven.com/a/barrel_03"
+ },
+ "wooden_table_02": {
+  "name": "Wooden Table 02",
+  "cat": "table",
+  "by": [
+   "Serhii Khromov"
+  ],
+  "src": "https://polyhaven.com/a/wooden_table_02"
+ }
+}
