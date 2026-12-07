@@ -14,7 +14,7 @@ const ribbon = (len: number, w0: number, w1: number) => {
 const ink = new THREE.MeshBasicMaterial({ color: RINK, side: THREE.DoubleSide });
 const hi = new THREE.MeshBasicMaterial({ color: "#6a5560", side: THREE.DoubleSide });
 const UP = 0.42, LOW = 0.44, LEG = 0.86;
-const upGeo = ribbon(UP, 0.034, 0.028), lowGeo = ribbon(LOW, 0.028, 0.022), legGeo = ribbon(LEG, 0.036, 0.03);
+const upGeo = ribbon(UP, 0.026, 0.022), lowGeo = ribbon(LOW, 0.022, 0.018), legGeo = ribbon(LEG, 0.028, 0.024);
 const hiGeo = ribbon(0.4, 0.005, 0.004);
 const handGeo = new THREE.CircleGeometry(0.082, 24); const handHi = new THREE.CircleGeometry(0.022, 10);
 const footGeo = (() => { const g = new THREE.CircleGeometry(0.075, 18); g.scale(1.5, 0.55, 1); return g; })();
