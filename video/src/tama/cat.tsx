@@ -23,20 +23,24 @@ const Cone: React.FC<{ p: V3; r: number; h: number; rot: V3; color: string }> = 
   </group>
 );
 const strandTex = () => memo("furstrand", () => { const c = document.createElement("canvas"); c.width = 128; c.height = 128; const g = c.getContext("2d")!; g.fillStyle = "#000"; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 260; i++) { const x = (i * 53) % 128, y = (i * 97) % 128; g.strokeStyle = `rgba(255,255,255,${0.35 + ((i * 7) % 10) / 16})`; g.lineWidth = 1 + (i % 3); g.beginPath(); g.moveTo(x, y); g.lineTo(x + ((i % 5) - 2), y + 8 + (i % 9)); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 3); return t; });
-const Tail: React.FC<{ sway: number; fur: THREE.Texture | null }> = ({ sway, fur }) => {
+const Tail: React.FC<{ sway: number; fur: THREE.Texture | null }> = ({ sway }) => {
   const key = Math.round(sway * 60);
   const geos = React.useMemo(() => {
-    const s = key / 60; const pts = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const k = i / 7; const a = s * k; return new THREE.Vector3(0.05 + Math.sin(a) * k * 0.42, 0.1 + Math.pow(k, 0.8) * 0.5, -0.2 - Math.cos(a) * k * 0.1 - k * 0.04); });
-    const c = new THREE.CatmullRomCurve3(pts);
-    const tube = (r: number, taper: number) => { const g = new THREE.TubeGeometry(c, 36, r, 16, false); const pos = g.attributes.position as THREE.BufferAttribute; const ring = 17; for (let i = 0; i < pos.count; i++) { const seg = Math.floor(i / ring); const k = seg / 36; const sc = 1 + (taper * (Math.sin(k * Math.PI) * 0.35 - k * 0.15)); const p = c.getPoint(k); const v = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)).sub(p).multiplyScalar(sc).add(p); pos.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
-    return { core: tube(0.05, 1), outline: tube(0.062, 1), shells: [0.058, 0.066, 0.074, 0.082].map((r) => tube(r, 1)) };
+    const s = key / 60; const pts = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const k = i / 7; const a = s * k; return new THREE.Vector3(0.05 + Math.sin(a) * k * 0.42, 0.1 + Math.pow(k, 0.85) * 0.52, -0.2 - Math.cos(a) * k * 0.1 - k * 0.05); });
+    const c = new THREE.CatmullRomCurve3(pts); const SEG = 40, RAD = 16;
+    const tube = (r: number, colored: boolean) => { const g = new THREE.TubeGeometry(c, SEG, 1, RAD, false); const pos = g.attributes.position as THREE.BufferAttribute; const ring = RAD + 1; const col: number[] = [];
+      for (let i = 0; i < pos.count; i++) { const k = Math.floor(i / ring) / SEG; const rr = r * (1 - 0.1 * k + 0.07 * Math.sin(k * Math.PI)); const p = c.getPoint(k); const v = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)).sub(p).multiplyScalar(rr).add(p); pos.setXYZ(i, v.x, v.y, v.z);
+        const cc = new THREE.Color(k < 0.4 ? "#f6efdf" : k < 0.52 ? "#e8892f" : k < 0.78 ? "#f6efdf" : k < 0.9 ? "#e8892f" : "#2a2024"); col.push(cc.r, cc.g, cc.b); }
+      if (colored) g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; };
+    return { core: tube(0.027, true), outline: tube(0.036, false), fluff: tube(0.04, true), tip: c.getPoint(1) };
   }, [key]);
-  const strand = strandTex();
   return (
     <group>
-      <mesh geometry={geos.core} castShadow><meshStandardMaterial map={fur} roughness={0.9} /></mesh>
+      <mesh geometry={geos.core} castShadow><meshStandardMaterial vertexColors roughness={0.9} /></mesh>
+      <mesh geometry={geos.fluff}><meshStandardMaterial vertexColors roughness={1} transparent opacity={0.28} depthWrite={false} /></mesh>
       <mesh geometry={geos.outline}><primitive object={ink} attach="material" /></mesh>
-      {geos.shells.map((g, i) => <mesh key={i} geometry={g}><meshStandardMaterial map={fur} alphaMap={strand} transparent alphaTest={0.12} opacity={0.85 - i * 0.12} roughness={1} depthWrite={false} /></mesh>)}
+      <mesh position={[geos.tip.x, geos.tip.y, geos.tip.z]} scale={[1, 1.15, 1]}><sphereGeometry args={[0.031, 20, 14]} /><meshStandardMaterial color="#2a2024" roughness={0.9} /></mesh>
+      <mesh position={[geos.tip.x, geos.tip.y, geos.tip.z]} scale={[1, 1.15, 1]}><sphereGeometry args={[0.04, 20, 14]} /><primitive object={ink} attach="material" /></mesh>
     </group>
   );
 };

@@ -134,3 +134,10 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 27. Annoying continuous CLANGING noise: remove it. Add a calm ZEN CHINESE music track (soft guzheng/erhu/flute style, original, generated) as the bed for the jar video.
 28. Horizon in the courtyard/village is empty: add many far details (mountains, pagodas, walls, trees, houses, haze) and make it clearer.
 29. Finish the TAMA video first, then rebuild the JAR video.
+
+## VOICE (user decision 2026-12-07): Gemini TTS voice "Sadaltager" for the jar and Tama videos
+- Tool: `video/tools/gemini_tts.py <project_dir> <name> [--wps 2.9]` (model gemini-3.8-flash-tts, ONE request per video; free tier is about 10 requests/day, 3/min). It caches the raw audio in `projects/<name>/gemini_raw.wav` (do NOT spend another request unless needed; use --force only on purpose), cuts away anything spoken before the script, times every word with whisper, writes `public/<name>/narration.wav` and `src/<name>/timing.json`.
+- NEVER put instruction text in the TTS prompt: the voice reads it aloud (that wasted 14 s once). Send only the script lines.
+- The key is a Network secret on the environment (host generativelanguage.googleapis.com, header x-goog-api-key). It was saved by the user in the environment settings (never in chat). Do not ask for it in chat.
+- Events in the jar video are tied to words with `wt(sentence, word)` in `src/jar/timeline.ts`, so they follow the voice.
+- More rules from the user (2026-12-07): no porch/roof clashing with signs, no poles through text or subjects, banners hang above the station sign on poles, graph shot lives in the office, estab camera low so people never look flat, tail thin with a tip.

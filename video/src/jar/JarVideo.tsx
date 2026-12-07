@@ -8,7 +8,7 @@ import { loadJapanFonts } from "../japan/fonts";
 import { loadModels } from "../japan/models";
 import { Char, ShotAge, Bx, Cy, Sp, M, Glow, type V3 } from "../eiffel/kit";
 import { facePerf, type FaceKey } from "../full/face";
-import { SENT, TOTAL, ss, clamp, sm } from "./timeline";
+import { SENT, TOTAL, ss, wt, clamp, sm } from "./timeline";
 import { Courtyard, Jar, JarCut, Village, Ruins, MapBoard, Stele, ang, type Drops } from "./world";
 import { tja } from "./tex";
 import timing from "./timing.json";
@@ -27,7 +27,7 @@ const ch = (id: string, look: string, t: number, p: V3, c: V3, seed: number, key
 const walk = (t: number, t0: number, t1: number, from: V3, to: V3) => { const u = sm(clamp((t - t0) / (t1 - t0))); return { p: [from[0] + (to[0] - from[0]) * u, from[1], from[2] + (to[2] - from[2]) * u] as V3, moving: t > t0 && t < t1 }; };
 const shake = (t: number, t0: number, a = 0.05) => (t < t0 ? 0 : Math.sin((t - t0) * 55) * a * Math.exp(-(t - t0) * 1.2));
 const plaque = (n: string) => <Stele p={[2.2, 0.34, 2.5]} name={n} />;
-const E0 = 1.8, E4 = ss(4) + 3.1, E5 = ss(5) - 0.2, E6 = ss(6) + 1.6, E12 = ss(12) + 0.6;
+const E0 = wt(0, "dropped") - 0.1, E4 = wt(4, "dropped") - 0.1, E5 = wt(5, "dropped") - 0.1, E6 = wt(6, "dropped") - 0.1, E12 = ss(12) + 0.6;
 const drop = (t0: number): Drops => [{ k: 4, t0 }];
 const officials = (t: number, c: V3, f: [number, string][]) => <>
   {ch("a", "hanA", t, [3.2, 0, 3.0], c, 11, K(f), {})}{ch("b", "hanB", t, [4.8, 0, 1.4], c, 12, K(f.map(([x, e]) => [x + 0.3, e] as [number, string])))}{ch("c", "hanC", t, [-3.4, 0, 3.2], c, 13, K(f.map(([x, e]) => [x + 0.6, e] as [number, string])))}</>;
@@ -42,7 +42,7 @@ const SHOTS: Shot[] = [
   { id: "orbit", at: ss(2), cam: (u) => { const a = mix(0.3, 1.3, ez(u)) * Math.PI; return { p: [Math.cos(a) * 4.4, 2.9, Math.sin(a) * 4.4], l: [0, 1.5, 0], fov: 46 }; }, render: (t) => <><Courtyard /><Jar t={t} /></> },
   { id: "pend", at: ss(3), cam: (u) => ({ p: lv([0, 2.0, 4.8], [0, 1.8, 3.6], ez(u)), l: [0, 1.4, 0], fov: 42 }), render: (t) => <><Courtyard /><JarCut t={t} t0={ss(3) + 1.7} /></> },
   { id: "lever", at: ss(4), cam: (u) => ({ p: lv([-1.0, 1.4, 3.0], [-1.7, 1.35, 2.2], ez(u)), l: [-0.8, 1.0, 0], fov: 40 }), render: (t) => <><Courtyard /><JarCut t={t} t0={ss(4) + 0.3} /></> },
-  { id: "clang", at: ss(4) + 2.3, cam: (u) => ({ p: lv([-6.2, 1.9, 1.4], [-5.4, 1.7, 1.0], ez(u)), l: [-1.7, 1.1, 0], fov: 36 }), render: (t) => <><Courtyard /><Jar t={t} drops={drop(E4)} /></> },
+  { id: "clang", at: Math.max(ss(4) + 1.6, E4 - 0.6), cam: (u) => ({ p: lv([-6.2, 1.9, 1.4], [-5.4, 1.7, 1.0], ez(u)), l: [-1.7, 1.1, 0], fov: 36 }), render: (t) => <><Courtyard /><Jar t={t} drops={drop(E4)} /></> },
   { id: "arrow", at: ss(5), cam: (u) => ({ p: lv([0, 9, 1.5], [0, 6.5, 1.2], ez(u)), l: [0, 0, 0], fov: 46 }), render: (t) => { const k = sm(clamp((t - ss(5) - 0.6) / 0.8)); return <><Courtyard /><Jar t={t} drops={drop(E5)} /><group position={[-2.6 - k * 1.2, 0.33, 0]} rotation={[0, Math.PI / 2, 0]} scale={k + 0.001}><Bx g={[0.5, 0.06, 1.6]} p={[0, 0, 0]} m={M("#ffd23a", null, 0.4, "#ffb000", 0.8)} cast={false} /><mesh position={[0, 0.0, 1.1]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.55, 0.9, 4]} /><meshStandardMaterial color="#ffd23a" emissive="#ffb000" emissiveIntensity={0.8} /></mesh></group></>; } },
   { id: "capital", at: ss(6), cam: (u) => ({ p: lv([-6, 1.8, 6.5], [-4.4, 1.7, 5.0], ez(u)), l: [-0.5, 1.5, 0.5], fov: 46 }), render: (t, c) => <><Courtyard /><Jar t={t} drops={drop(E6)} />{officials(t, c, [[0, "neutral"], [E6, "worried"]])}{zhang(t, c, [-4.6, 0, -1.6], [[0, "think"], [E6, "shock"]])}</> },
   { id: "doubt", at: ss(7), cam: (u) => ({ p: lv([0.8, 1.9, 4.5], [1.2, 1.9, 4.0], ez(u)), l: [2.2, 1.9, 1.4], fov: 34 }), render: (t, c) => <><Courtyard /><Jar t={t} />{ch("a", "hanA", t, [3.2, 0, 3.0], c, 11, K([[0, "annoyed"], [ss(7) + 0.8, "smug"]]), { pose: "cross" })}{ch("b", "hanB", t, [4.8, 0, 1.4], c, 12, K([[0, "smug"], [ss(7) + 0.7, "laugh"]]))}</> },
