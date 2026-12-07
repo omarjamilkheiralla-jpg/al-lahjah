@@ -124,3 +124,13 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 19. Cat tail needs fur (fluffy, tapered, soft fur texture/fuzz), not connected spheres. Cat face must not be pixelated or have colliding spots; polish the mouth/smile line (no weird line).
 20. People must NEVER collide with each other, poles, signs or banners: every person/object gets its own space (fixed slots >= 0.9 m apart; keep crowds clear of posts/signs). Do not cram.
 21. No plain-sphere props (white/yellow balls on the ground at the funeral etc.): use real flowers/candles/offerings with shape, texture and shading.
+
+## USER FEEDBACK 2026-12-07 on the JAR video (all rules apply to every video; user said "scrap the time when I told you to ignore small details: make everything perfect now")
+22. Small details are NOT ignorable any more. Everything must be perfect, high quality. Redo, do not patch.
+23. Jar: frogs looked weird (reshape: proper toad/frog with legs, belly, mouth the ball can fall into, a clear landing spot under each dragon's mouth); pot still chunky and not connected, needs proper smooth curves (lathe profile: body, neck, shoulder, lid as ONE connected surface with fine details); dragons need a real dragon shape, smooth (head, snout, jaw, whiskers, horns, scales, neck), not a bunch of shapes; ball must not morph through the dragon's mouth (jaw opens, ball drops in a clean path into the frog's mouth).
+24. Pedestal must be ROUND (frogs are in a circle) not a square. Legs of people must not morph through the pedestal (keep people off it).
+25. Puddles need shine/reflection. Poles, stands, props: multiple shades each (gradients, shading, wear), never one flat colour. Mustache, sweat drops, hair: several shades and detail, not one flat colour.
+26. One frog was an anomaly (floating/standing apart): all props must sit in the formation.
+27. Annoying continuous CLANGING noise: remove it. Add a calm ZEN CHINESE music track (soft guzheng/erhu/flute style, original, generated) as the bed for the jar video.
+28. Horizon in the courtyard/village is empty: add many far details (mountains, pagodas, walls, trees, houses, haze) and make it clearer.
+29. Finish the TAMA video first, then rebuild the JAR video.
