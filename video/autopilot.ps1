@@ -16,14 +16,30 @@ while ($true) {
     $dir = ($v.project -replace '/', '\')
     $ok = (-not $requireApproval) -or ($v.approved.script -and $v.approved.stills)
     $final = Join-Path $dir "final.mp4"
+    # re-render request: a RERENDER file (committed by Claude) with a new stamp deletes the old video + release once
+    $stamp = Join-Path $dir "RERENDER"; $done = Join-Path $dir ".rerender_done"
+    if (Test-Path $stamp) {
+      $want = (Get-Content $stamp -Raw).Trim(); $have = if (Test-Path $done) { (Get-Content $done -Raw).Trim() } else { "" }
+      if ($want -ne $have) {
+        Write-Host "RE-RENDER requested for $($v.id) ($want): removing old video and release"
+        Remove-Item $final -ErrorAction SilentlyContinue
+        gh release delete "video-$($v.id)" --yes --cleanup-tag 2>&1 | Write-Host
+        Set-Content $done $want
+      }
+    }
     if ($ok -and -not (Test-Path $final) -and (Test-Path (Join-Path $dir "render.bat"))) {
       Write-Host "RENDERING $($v.id) ..."
       & (Join-Path $dir "render.bat")
     }
     if ((Test-Path $final) -and $ok) {
       $tag = "video-$($v.id)"
-      gh release view $tag 2>$null | Out-Null
-      if ($LASTEXITCODE -ne 0) {
+      $assets = gh release view $tag --json assets --jq '[.assets[].name] | join(",")' 2>$null
+      if ($LASTEXITCODE -eq 0 -and $assets -notmatch "final.mp4") {
+        Write-Host "RETRY: release $tag has no final.mp4 yet, uploading it ..."
+        gh release upload $tag $final (Join-Path $dir "cover.png") --clobber 2>&1 | Write-Host
+        gh release edit $tag --draft=false 2>&1 | Write-Host
+      }
+      if ($LASTEXITCODE -ne 0 -and $null -eq $assets) {
         Write-Host "UPLOADING $($v.id) to a GitHub release ..."
         gh release create $tag $final (Join-Path $dir "cover.png") --title "$($v.id)" --notes "Rendered by autopilot. Not posted yet." 2>&1 | Write-Host
         Write-Host "PUBLIC LINK: https://github.com/$repo/releases/download/$tag/final.mp4"

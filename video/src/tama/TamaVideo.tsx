@@ -47,9 +47,9 @@ const SHOTS: Shot[] = [
     render: (t) => <><Station />{stool}{tama(t, 0, "happy", "master", true)}</> },
   { id: "name", at: ss(1), cam: (u) => ({ p: lv([-2.8, PY + 1.3, 5.0], [-1.4, PY + 1.25, 4.6], ez(u)), l: [0, PY + 1.15, 3.4], fov: 34 }),
     render: (t) => <><Station />{stool}{tama(t, 0.5, "open", "master", true)}</> },
-  { id: "sign", at: ss(1) + 2.2, cam: (u) => ({ p: lv([3, PY + 1.6, 1.8], [1.5, PY + 1.9, 2.2], ez(u)), l: [0, PY + 2.6, 6.0], fov: 54 }),
+  { id: "sign", at: ss(1) + 2.2, cam: (u) => ({ p: lv([3.6, 3.0, 0.2], [2.4, 3.0, 0.6], ez(u)), l: [0.4, 3.1, 6.0], fov: 50 }),
     render: (t) => <><Station />{stool}{tama(t, 0, "open", "master", true)}</> },
-  { id: "window", at: ss(2), cam: (u) => ({ p: lv([-6, PY + 1.5, 2.9], [-3.8, PY + 1.5, 3.6], ez(u)), l: [-2.6, PY + 1.4, 6.0], fov: 48 }),
+  { id: "window", at: ss(2), cam: (u) => ({ p: lv([-4.6, PY + 1.6, 0.6], [-3.8, PY + 1.6, 1.4], ez(u)), l: [-2.6, PY + 1.5, 6.0], fov: 48 }),
     render: (t, c) => <><Station staffed={false} />{ch("s1", "conductor", t, walk(t, ss(2) + 0.6, ss(2) + 3.6, [-3.1, PY, 5.0], [-15, PY, 3.2]).p, c, 21, K([[0, "sad"]]), { pose: "walk", handR: <mesh position={[0, -0.1, 0.08]}><boxGeometry args={[0.3, 0.24, 0.24]} /><meshStandardMaterial color="#b8884a" /></mesh> })}{ch("s2", "master", t, walk(t, ss(2) + 0.9, ss(2) + 3.9, [-2.2, PY, 5.0], [-15.8, PY, 3.6]).p, c, 22, K([[0, "worried"]]), { pose: "walk" })}</> },
   { id: "leave", at: ss(2) + 3.4, cam: (u) => ({ p: lv([-3.5, PY + 1.2, 1.9], [-6, PY + 1.2, 2.2], ez(u)), l: [-14, PY + 1.3, 3.4], fov: 44 }),
     render: (t, c) => <><Station staffed={false} />{ch("s1", "conductor", t, walk(t, ss(2) + 0.6, ss(2) + 6.6, [-3.1, PY, 5.0], [-26, PY, 3.2]).p, c, 21, K([[0, "sad"]]), { pose: "walk" })}{ch("s2", "master", t, walk(t, ss(2) + 0.9, ss(2) + 6.9, [-2.2, PY, 5.0], [-27, PY, 3.6]).p, c, 22, K([[0, "worried"]]), { pose: "walk" })}</> },
@@ -85,7 +85,7 @@ const SHOTS: Shot[] = [
       {["blackA", "blackB", "blackC", "blackA", "blackB", "blackC", "blackB", "blackA", "blackC", "blackB"].map((lk, i) => { const a = Math.PI * (0.1 + 0.8 * (i / 9)); return ch(`m${i}`, lk, t, [Math.cos(a) * 3.4, PY, Math.min(3.6 + Math.sin(a) * 1.7, 5.1)], c, 80 + i, K([[0, "sad"], [ss(8) + 2 + i * 0.15, i % 2 ? "worried" : "sad"]]), { lean: 0.12 }); })}</> },
   { id: "shrine", at: ss(8) + 3.0, cam: (u) => ({ p: lv([14, PY + 1.4, 0.0], [14, PY + 1.5, 2.2], ez(u)), l: [14, 1.6, 8.5], fov: 56 }),
     render: (t, c) => <><Station sunset={1} /><Torii p={[14, 0, 6.0]} s={1.2} /><Shrine p={[14, 0, 9.0]} />{[0, 1, 2, 3].map((i) => ch(`b${i}`, ["haru", "kid", "obaa", "kaito"][i], t, [12.4 + i * 1.0, 0, 7.2 + (i % 2) * 0.4], c, 90 + i, K([[0, "relieved"], [ss(8) + 4, "smile"]]), { lean: 0.1 }))}<Cat t={t} p={[14, 0.3, 7.4]} scale={0.8} seed={1} cap="master" face="happy" tag shadow /><Glow p={[14, 2.2, 8.0]} s={7} c="#ffd890" o={0.35} /></> },
-  { id: "train", at: ss(9), cam: (u) => ({ p: lv([-26, 0.7, -1.6], [-16, 0.9, -1.4], ez(u)), l: [-4, 1.8, 0.2], fov: mix(36, 40, u) }),
+  { id: "train", at: ss(9), cam: (u) => ({ p: lv([-30, 1.6, -9], [-20, 1.8, -8], ez(u)), l: [-5, 1.6, 0.2], fov: mix(40, 44, u) }),
     render: (t) => { const x = -70 + 70 * sm(clamp((t - (ss(9) - 1.0)) / 4.8)); return <><Station sunset={1} /><Train x={x} />{stool}{tama(t, 0, "happy", "master", true)}</>; } },
   { id: "doors", at: ss(9) + 3.2, cam: (u) => ({ p: lv([6.5, PY + 1.5, 5.2], [4.8, PY + 1.5, 5.0], ez(u)), l: [2, PY + 1.2, 2.2], fov: 50 }),
     render: (t, c) => <><Station sunset={1} /><Train x={0} />{stool}{tama(t, 0, "happy", "master", true)}{[3.4, 9, -3.4, -9, 3.4, -3.4].map((dx, i) => walker(`p${i}`, FANS[(i * 4 + 1) % FANS.length], t, ss(9) + 3.4 + i * 0.5, ss(9) + 6.0 + i * 0.5, [dx, PY, 0.9], [dx * 0.35 + (i % 2 ? 0.8 : -0.8), PY, 4.4], c, 110 + i, K([[0, "grin"], [ss(9) + 5, "happy"]]), { handR: phone }))}</> },
@@ -140,10 +140,10 @@ export const TamaVideo: React.FC = () => {
   const focus = new THREE.Vector3(...p).distanceTo(new THREE.Vector3(...l)); const local: V3 = [p[0] - ox, p[1], p[2]];
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: cam.fov, position: p }} gl={{ antialias: true }}>
+      <ThreeCanvas style={{ filter: "contrast(1.1) saturate(1.1)" }} width={width} height={height} flat shadows camera={{ fov: cam.fov, position: p }} gl={{ antialias: true }}>
         <Rig p={p} l={l} fov={cam.fov} roll={(cam.roll ?? 0) + Math.sin(t * 0.6) * 0.004} />
         <ShotAge.Provider value={s}><group position={[ox, 0, 0]} key={S.id}>{S.render(t, local)}</group></ShotAge.Provider>
-        <PostFX focus={Math.min(focus, 40)} range={Math.max(2.2, focus * 0.55)} bokeh={2.6} frame={f} grain={0.2} sat={0.25} />
+        <PostFX focus={Math.min(focus, 40)} range={Math.max(4.5, focus * 0.95)} bokeh={1.1} frame={f} grain={0.18} sat={0.3} contrast={0.16} />
       </ThreeCanvas>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 52%, rgba(8,5,6,.38) 100%)" }} />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(255,200,120,0.06), rgba(90,120,200,0.06))", mixBlendMode: "soft-light" }} />

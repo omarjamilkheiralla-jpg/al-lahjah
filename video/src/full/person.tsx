@@ -88,6 +88,7 @@ export const Person2: React.FC<PersonProps> = ({
   const blinking = !still && !noBlink && bx > 0.955 && ["deadpan", "smug", "think", "proud", "grin"].includes(expr);
   const showExpr: Expr = blinking ? "blink" : expr;
 
+  const neckMat = useMemo(() => new THREE.MeshBasicMaterial({ color: L.skinShade || L.skin, side: THREE.DoubleSide }), [L.skin, L.skinShade]);
   const headMat = useMemo(() => new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.04, side: THREE.DoubleSide }), []);
   const torsoMat = useMemo(() => new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.04, side: THREE.DoubleSide }), []);
   const boil = still ? 0 : Math.floor(t * 5 + seed) % 2;
@@ -123,7 +124,7 @@ export const Person2: React.FC<PersonProps> = ({
   );
 
   return (
-    <group position={position} rotation={[0, Math.sign(yaw) * Math.min(Math.abs(yaw) > 0.3 ? 0.18 : Math.abs(yaw), 0.3) + (still ? 0 : Math.sin(t * 0.8 + ph) * 0.24 + (walking ? Math.sin(t * 3.5 * gait + ph) * 0.12 : 0)), 0]} scale={[scale * (Math.abs(yaw) > 0.3 ? Math.sign(yaw) : 1), scale, scale]}>
+    <group position={[position[0], position[1] + 0.1, position[2]]} rotation={[0, Math.sign(yaw) * Math.min(Math.abs(yaw) > 0.3 ? 0.18 : Math.abs(yaw), 0.3) + (still ? 0 : Math.sin(t * 0.8 + ph) * 0.24 + (walking ? Math.sin(t * 3.5 * gait + ph) * 0.12 : 0)), 0]} scale={[scale * (Math.abs(yaw) > 0.3 ? Math.sign(yaw) : 1), scale, scale]}>
       {/* legs */}
       <group position={[0, bob * 0.3, 0]}>
         {[-1, 1].map((side) => {
@@ -147,6 +148,8 @@ export const Person2: React.FC<PersonProps> = ({
             <planeGeometry args={[0.66, 0.88]} />
           </mesh>
         </group>
+        {/* neck: fills the gap between chin and collar */}
+        {L.toon ? <group position={[0, 1.4, 0.012]}><mesh material={ink}><planeGeometry args={[0.2, 0.16]} /></mesh><mesh material={neckMat} position={[0, 0.0, 0.002]}><planeGeometry args={[0.15, 0.16]} /></mesh></group> : null}
         {/* head */}
         <group position={[0, 1.52 + (still ? 0 : Math.sin(t * 2.4 + ph - 0.7) * 0.014), 0.03]} rotation={[0, still ? 0 : Math.sin(t * 0.9 + ph + 1) * 0.1, nod + (rig && face ? face.tilt : 0)]} scale={[1 + (still ? 0 : Math.sin(t * 2.4 + ph) * 0.006) + (rig && face ? face.pop : 0) * 0.6, 1 - (still ? 0 : Math.sin(t * 2.4 + ph) * 0.006) + (rig && face ? face.pop : 0), 1]}>
           <mesh material={headMat} position={[0, 0.12, 0]}>
