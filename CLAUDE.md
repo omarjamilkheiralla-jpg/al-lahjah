@@ -119,3 +119,8 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 14. Focus: the camera/DOF focus must sit on the subject (cat out of focus; zoom-ins on nothing important). Every shot needs a clear subject and focus point on it.
 15. Graph shot (+17% bars): plain, vague, no texture, red and green bars not connected: needs texture, smooth motion, better lighting, shading, more graphic motion (growing bars, glow, ticks, numbers), connected shapes.
 16. The user is still sending more feedback: wait for it, then rebuild Tama (cast engine with continuous people, slots, richer world) and re-render. Do not schedule.
+17. (user 2026-12-07) Horizon/background must be rich or softly blurred: add far details (hills with texture, distant trees, buildings, haze) or more depth blur; more grass everywhere (not only spots), with wind motion.
+18. Trains must be detailed models (real train model or richly built: bogies, doors, windows with glass/interior, roof gear, lights, texture, dirt), never a plain prism with blue boxes.
+19. Cat tail needs fur (fluffy, tapered, soft fur texture/fuzz), not connected spheres. Cat face must not be pixelated or have colliding spots; polish the mouth/smile line (no weird line).
+20. People must NEVER collide with each other, poles, signs or banners: every person/object gets its own space (fixed slots >= 0.9 m apart; keep crowds clear of posts/signs). Do not cram.
+21. No plain-sphere props (white/yellow balls on the ground at the funeral etc.): use real flowers/candles/offerings with shape, texture and shading.
