@@ -101,3 +101,15 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
   8. Floating balls with rocks at the end: blurry and low quality, only spheres. Make it rich (real rubble, dust), not plain spheres.
   9. Chunky/low-poly look: do NOT fix now, take as notes for next videos (smoother, more detailed models).
 - Railroads and storm-oil are built but NOT scheduled; hold them until the user has seen them. Apply the same checklist (texture + shading on everything, feet on ground, no clipping, contrast).
+
+## USER FEEDBACK 2026-12-07 on the re-rendered Tama video (ROOT-CAUSE RULES, apply to EVERY video, user said "this should not happen again, figure the problem and start removing it")
+1. NO people popping in/out of nowhere. Characters must exist continuously in world coordinates; a cut only changes the camera. Anyone visible must have walked in from off-screen or already been there in earlier shots. No per-shot spawning.
+2. NO walking in place: walk pose only while the position really changes; otherwise idle. No people walking to nowhere across empty land.
+3. NO flat (billboard) people: from high/steep cameras a flat person is seen edge-on or as a slab. Keep cameras where billboards read well, or use the bird's-eye pose.
+4. Terrain/world is NEVER empty or simple: scatter many real details everywhere (bushes, rocks, fences, houses, roads, crops, flowers, props) over the whole visible area, incl. aerial shots.
+5. NO plain spheres as objects (flower beds of balls, fruit, etc.): use real models or shaped meshes with texture.
+6. Cat/props must not look pixelated or glitchy (higher-res textures, no z-fighting, no clipping ears/tail/body). Check tail, ears and cap for glitching in every pose.
+7. Never put a pole/post/wire through text or the subject: check camera lines against poles and posts.
+8. Text/sign fonts must not look basic: use a bold, outlined, designed sign style (not plain Arial-like).
+9. Signs on walls (e.g. "NO STAFF") must not z-fight/flicker: offset >= 0.08 from the wall.
+10. More feedback is coming from the user on this video; wait for it before re-rendering.
