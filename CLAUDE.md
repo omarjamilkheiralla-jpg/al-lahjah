@@ -141,3 +141,7 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 - The key is a Network secret on the environment (host generativelanguage.googleapis.com, header x-goog-api-key). It was saved by the user in the environment settings (never in chat). Do not ask for it in chat.
 - Events in the jar video are tied to words with `wt(sentence, word)` in `src/jar/timeline.ts`, so they follow the voice.
 - More rules from the user (2026-12-07): no porch/roof clashing with signs, no poles through text or subjects, banners hang above the station sign on poles, graph shot lives in the office, estab camera low so people never look flat, tail thin with a tip.
+
+## USER RULE 2026-12-07 (for ALL future videos; user said "dont fix it now, but for next time")
+30. NEVER zoom in or focus on random things (a man's face half-covering the frame, gaps between tables, a pedestal foot, empty space). Every shot must have ONE clear subject that matches what the narration says at that moment (the jar, the dragon, the cat, the sign being read, the crowd), framed whole and centred, with the focus (DOF) on it. Keep the camera >= 2.2 m from any character not being the subject so faces never cover the frame. Before showing a video, make a contact sheet (one frame per shot) and check each shot against its narration line.
+- The two current videos (jar, Tama) are NOT being changed for this now; apply it when they are next reworked and in every new video.
