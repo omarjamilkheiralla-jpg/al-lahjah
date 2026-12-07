@@ -101,3 +101,36 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
   8. Floating balls with rocks at the end: blurry and low quality, only spheres. Make it rich (real rubble, dust), not plain spheres.
   9. Chunky/low-poly look: do NOT fix now, take as notes for next videos (smoother, more detailed models).
 - Railroads and storm-oil are built but NOT scheduled; hold them until the user has seen them. Apply the same checklist (texture + shading on everything, feet on ground, no clipping, contrast).
+
+## USER FEEDBACK 2026-12-07 on the re-rendered Tama video (ROOT-CAUSE RULES, apply to EVERY video, user said "this should not happen again, figure the problem and start removing it")
+1. NO people popping in/out of nowhere. Characters must exist continuously in world coordinates; a cut only changes the camera. Anyone visible must have walked in from off-screen or already been there in earlier shots. No per-shot spawning.
+2. NO walking in place: walk pose only while the position really changes; otherwise idle. No people walking to nowhere across empty land.
+3. NO flat (billboard) people: from high/steep cameras a flat person is seen edge-on or as a slab. Keep cameras where billboards read well, or use the bird's-eye pose.
+4. Terrain/world is NEVER empty or simple: scatter many real details everywhere (bushes, rocks, fences, houses, roads, crops, flowers, props) over the whole visible area, incl. aerial shots.
+5. NO plain spheres as objects (flower beds of balls, fruit, etc.): use real models or shaped meshes with texture.
+6. Cat/props must not look pixelated or glitchy (higher-res textures, no z-fighting, no clipping ears/tail/body). Check tail, ears and cap for glitching in every pose.
+7. Never put a pole/post/wire through text or the subject: check camera lines against poles and posts.
+8. Text/sign fonts must not look basic: use a bold, outlined, designed sign style (not plain Arial-like).
+9. Signs on walls (e.g. "NO STAFF") must not z-fight/flicker: offset >= 0.08 from the wall.
+10. More feedback is coming from the user on this video; wait for it before re-rendering.
+11. (user 2026-12-07, more feedback on Tama) Grandma (obaa): legs not connected to the body, office background not detailed or rich, lighting weak, the "cup" is a weird green cone, boxes on the table are plain. FIX: connect legs to the torso, richer office (many props), better lighting.
+12. NOTHING may have a single flat shade: every surface/prop needs several shades (gradient, shading, wear, highlight). Check every prop.
+13. People must never collide/overlap each other or signs (crowd in the ceremony shot overlaps the banner/sign and each other). Use fixed non-overlapping slots (>=0.8 m apart), keep crowds out of banners/signs.
+14. Focus: the camera/DOF focus must sit on the subject (cat out of focus; zoom-ins on nothing important). Every shot needs a clear subject and focus point on it.
+15. Graph shot (+17% bars): plain, vague, no texture, red and green bars not connected: needs texture, smooth motion, better lighting, shading, more graphic motion (growing bars, glow, ticks, numbers), connected shapes.
+16. The user is still sending more feedback: wait for it, then rebuild Tama (cast engine with continuous people, slots, richer world) and re-render. Do not schedule.
+17. (user 2026-12-07) Horizon/background must be rich or softly blurred: add far details (hills with texture, distant trees, buildings, haze) or more depth blur; more grass everywhere (not only spots), with wind motion.
+18. Trains must be detailed models (real train model or richly built: bogies, doors, windows with glass/interior, roof gear, lights, texture, dirt), never a plain prism with blue boxes.
+19. Cat tail needs fur (fluffy, tapered, soft fur texture/fuzz), not connected spheres. Cat face must not be pixelated or have colliding spots; polish the mouth/smile line (no weird line).
+20. People must NEVER collide with each other, poles, signs or banners: every person/object gets its own space (fixed slots >= 0.9 m apart; keep crowds clear of posts/signs). Do not cram.
+21. No plain-sphere props (white/yellow balls on the ground at the funeral etc.): use real flowers/candles/offerings with shape, texture and shading.
+
+## USER FEEDBACK 2026-12-07 on the JAR video (all rules apply to every video; user said "scrap the time when I told you to ignore small details: make everything perfect now")
+22. Small details are NOT ignorable any more. Everything must be perfect, high quality. Redo, do not patch.
+23. Jar: frogs looked weird (reshape: proper toad/frog with legs, belly, mouth the ball can fall into, a clear landing spot under each dragon's mouth); pot still chunky and not connected, needs proper smooth curves (lathe profile: body, neck, shoulder, lid as ONE connected surface with fine details); dragons need a real dragon shape, smooth (head, snout, jaw, whiskers, horns, scales, neck), not a bunch of shapes; ball must not morph through the dragon's mouth (jaw opens, ball drops in a clean path into the frog's mouth).
+24. Pedestal must be ROUND (frogs are in a circle) not a square. Legs of people must not morph through the pedestal (keep people off it).
+25. Puddles need shine/reflection. Poles, stands, props: multiple shades each (gradients, shading, wear), never one flat colour. Mustache, sweat drops, hair: several shades and detail, not one flat colour.
+26. One frog was an anomaly (floating/standing apart): all props must sit in the formation.
+27. Annoying continuous CLANGING noise: remove it. Add a calm ZEN CHINESE music track (soft guzheng/erhu/flute style, original, generated) as the bed for the jar video.
+28. Horizon in the courtyard/village is empty: add many far details (mountains, pagodas, walls, trees, houses, haze) and make it clearer.
+29. Finish the TAMA video first, then rebuild the JAR video.

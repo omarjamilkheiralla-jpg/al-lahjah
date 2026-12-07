@@ -33,6 +33,7 @@ while ($true) {
     }
     if ((Test-Path $final) -and $ok) {
       $tag = "video-$($v.id)"
+      gh release edit $tag --draft=false 2>$null | Out-Null   # make sure it is public (a half-finished upload leaves a draft)
       $assets = gh release view $tag --json assets --jq '[.assets[].name] | join(",")' 2>$null
       if ($LASTEXITCODE -eq 0 -and $assets -notmatch "final.mp4") {
         Write-Host "RETRY: release $tag has no final.mp4 yet, uploading it ..."
