@@ -1,0 +1,10 @@
+# Sources: Operation Mincemeat (checked 2026-12-08 against the full Wikipedia article and its cited books)
+- Britain used the body of a dead man dressed as a Royal Marines officer, "Major William Martin", to deceive the Germans before the 1943 invasion of Sicily. (Wikipedia "Operation Mincemeat"; UK National Archives KV 2 files; Ben Macintyre, Operation Mincemeat, 2010; Ewen Montagu, The Man Who Never Was, 1953)
+- Everyone expected Sicily: Churchill is quoted "Everyone but a bloody fool would know that it's Sicily" (Wikipedia, citing contemporary accounts). Used loosely: "everyone expected that".
+- Pocket litter: photo of invented fiancee Pam (an MI5 clerk, Jean Leslie), two love letters, receipt for a diamond ring (53 pounds 10s 6d), theatre ticket stubs, a bill from the Naval and Military Club (Wikipedia).
+- Briefcase chained to the body with a leather-covered courier chain; letters between two British generals hinting at invasions of Greece and Sardinia (Wikipedia).
+- The body travelled in a steel canister labelled "optical instruments" packed with dry ice (Wikipedia, Macintyre).
+- HMS Seraph surfaced off Huelva at 4:15 am on 30 April 1943; the body was lowered into the water (Wikipedia). A local fisherman found it about 9:30 am the same morning. The Spanish shared copies of the documents with the Abwehr and returned the originals (Wikipedia).
+- German reinforcements were shifted to Greece and Sardinia before and during the invasion of Sicily; "Sicily received none" (Wikipedia). Allies invaded Sicily on 9 July 1943.
+- The body was Glyndwr Michael, a homeless man (Welsh, from Aberbargoed) who died after eating rat poison; identified in 1996 by amateur historian Roger Morgan from Public Record Office files (Wikipedia).
+- NOT claimed in the narration: exact troop numbers, Hitler quotes, who Michael was beyond "homeless Welsh man". The brass plate on the headstone in the last shot is an illustration of the corrected inscription (the real grave is reported to have been amended after 1998 to name Michael; the exact wording was NOT verified, so it is not stated in the narration or the description).

@@ -1,3 +1,4 @@
+import { MincemeatVideo, MincemeatThumb, MM_TOTAL, FPS as MM_FPS } from "./mincemeat/MincemeatVideo";
 import { SvalbardVideo, SvalbardThumb, SV_TOTAL, FPS as SV_FPS } from "./svalbard/SvalbardVideo";
 import { Showcase } from "./showcase/Showcase";
 import { RickSheet, RickClose } from "./rick/RickSheet";
@@ -82,6 +83,8 @@ export const Root: React.FC = () => {
       <Composition id="Style4Sample" component={Style4Sample} durationInFrames={Math.ceil(S4_TOTAL * S4_FPS)} fps={S4_FPS} width={1080} height={1920} defaultProps={{ audio: true }} />
       <Composition id="Banner" component={Banner} durationInFrames={1} fps={30} width={2048} height={1152} />
       <Composition id="SvalbardVideo" component={SvalbardVideo} durationInFrames={Math.ceil(SV_TOTAL * SV_FPS)} fps={SV_FPS} width={1080} height={1920} />
+      <Composition id="MincemeatVideo" component={MincemeatVideo} durationInFrames={Math.ceil(MM_TOTAL * MM_FPS)} fps={MM_FPS} width={1080} height={1920} />
+      <Composition id="MincemeatThumb" component={MincemeatThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="SvalbardThumb" component={SvalbardThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="Showcase" component={Showcase} durationInFrames={2} fps={30} width={1080} height={1920} defaultProps={{ scene: "office" }} />
       <Composition id="RickSheet" component={RickSheet} durationInFrames={2} fps={30} width={1500} height={1500} />
