@@ -21,8 +21,8 @@ export const ChartArrow: React.FC<{ from: [number, number]; to: [number, number]
   const tip = curve.getPoint(Math.max(0.001, kk)); const dir = curve.getTangent(Math.max(0.001, Math.min(0.999, kk)));
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   return (<group>
-    <mesh geometry={geo}><meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.3} roughness={0.35} /></mesh>
-    {kk > 0.02 ? <mesh position={tip} quaternion={q}><coneGeometry args={[0.1 * W / 4.2, 0.26 * W / 4.2, 14]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.5} roughness={0.3} /></mesh> : null}
+    <mesh geometry={geo}><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.75} roughness={0.4} /></mesh>
+    {kk > 0.02 ? <mesh position={tip} quaternion={q}><coneGeometry args={[0.1 * W / 4.2, 0.26 * W / 4.2, 14]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} roughness={0.4} /></mesh> : null}
   </group>);
 };
 export const Pin: React.FC<{ p: V3; color: string; t: number; s?: number; pulse?: boolean }> = ({ p, color, t, s = 1, pulse = true }) => {
@@ -87,8 +87,8 @@ export const Uniform: React.FC<{ p: V3; r?: V3 }> = ({ p, r = [0, 0, 0] }) => {
     <Bx g={[0.52, 0.025, 0.03]} p={[0, 1.98, 0]} m={mat("#8a6a3a", null, 0.5)} r={[0, 0, 0]} />
     {/* tunic: smooth torso, sloped shoulders, sleeves, collar, buttons, belt */}
     <mesh position={[0, 1.05, 0]} scale={[1, 1, 0.55]} castShadow><primitive object={torso} attach="geometry" /><primitive object={cloth} attach="material" /></mesh>
-    <Cy r={0.075} rb={0.06} h={0.74} p={[-0.34, 1.62, 0]} m={cloth} rot={[0, 0, 0.16]} s={16} /><Cy r={0.075} rb={0.06} h={0.74} p={[0.34, 1.62, 0]} m={cloth} rot={[0, 0, -0.16]} s={16} />
-    {[-0.37, 0.37].map((x) => <Cy key={x} r={0.068} h={0.05} p={[x, 1.25, 0]} m={mat("#e8e0cc", null, 0.7)} rot={[0, 0, x < 0 ? 0.16 : -0.16]} s={16} />)}
+    <Cy r={0.075} rb={0.06} h={0.74} p={[-0.3, 1.64, 0]} m={cloth} rot={[0, 0, 0.1]} s={16} /><Cy r={0.075} rb={0.06} h={0.74} p={[0.3, 1.64, 0]} m={cloth} rot={[0, 0, -0.1]} s={16} />
+    {[-0.37, 0.37].map((x) => <Cy key={x} r={0.068} h={0.05} p={[x * 0.82, 1.27, 0]} m={mat("#e8e0cc", null, 0.7)} rot={[0, 0, x < 0 ? 0.1 : -0.1]} s={16} />)}
     <mesh position={[0, 1.93, 0.02]} rotation={[0, 0, 0]}><torusGeometry args={[0.1, 0.035, 10, 24, PI]} /><meshStandardMaterial color="#6a7aa8" roughness={0.8} /></mesh>
     {[-0.09, 0.09].map((x) => <Bx key={x} g={[0.1, 0.1, 0.03]} p={[x, 1.82, 0.1]} m={mat("#a02a2a", null, 0.7)} r={[0, 0, x < 0 ? 0.5 : -0.5]} />)}
     {[1.74, 1.62, 1.5, 1.38, 1.26].map((y) => <Sp key={y} r={0.022} p={[0, y, 0.165]} m={gold} />)}
@@ -120,12 +120,16 @@ export const PocketLitter: React.FC<{ p: V3 }> = ({ p }) => {
     {/* theatre ticket stubs */}
     <mesh position={[0.35, 0.012, 0.42]} rotation={[-PI / 2, 0, 0.5]}><planeGeometry args={[0.3, 0.143]} />{paperM("ticket")}</mesh>
     <mesh position={[0.5, 0.016, 0.5]} rotation={[-PI / 2, 0, -0.25]}><planeGeometry args={[0.3, 0.143]} />{paperM("ticket")}</mesh>
-    {/* ring box with a diamond ring */}
+    {/* ring box with a diamond ring standing in the cushion slot */}
     <group position={[-0.2, 0.0, -0.38]} rotation={[0, 0.4, 0]}>
-      <Bx g={[0.22, 0.09, 0.22]} p={[0, 0.045, 0]} m={mat("#7a1020", null, 0.8)} />
-      <Bx g={[0.225, 0.03, 0.225]} p={[0, 0.1, -0.02]} m={mat("#7a1020", null, 0.8)} r={[-0.9, 0, 0]} />
-      <mesh position={[0, 0.1, 0]} rotation={[PI / 2, 0, 0]}><torusGeometry args={[0.045, 0.011, 10, 28]} /><meshStandardMaterial color="#e8c860" metalness={0.95} roughness={0.2} /></mesh>
-      <mesh position={[0, 0.16, 0]}><octahedronGeometry args={[0.03, 0]} /><meshPhysicalMaterial color="#ffffff" metalness={0.1} roughness={0.02} transmission={0.4} emissive="#cfe8ff" emissiveIntensity={0.5} /></mesh>
+      <Bx g={[0.22, 0.07, 0.22]} p={[0, 0.035, 0]} m={mat("#6a0e1c", null, 0.95)} />
+      <Bx g={[0.2, 0.03, 0.2]} p={[0, 0.085, 0]} m={mat("#a01830", null, 0.98)} />
+      <Bx g={[0.2, 0.008, 0.012]} p={[0, 0.102, 0]} m={mat("#2a0610", null, 1)} />
+      <Bx g={[0.225, 0.025, 0.12]} p={[0, 0.17, -0.14]} m={mat("#6a0e1c", null, 0.9)} r={[-1.2, 0, 0]} />
+      <Bx g={[0.2, 0.01, 0.1]} p={[0, 0.165, -0.125]} m={mat("#e8dcc0", null, 0.9)} r={[-1.2, 0, 0]} />
+      <mesh position={[0, 0.15, 0]}><torusGeometry args={[0.045, 0.011, 12, 30]} /><meshStandardMaterial color="#f0d070" metalness={0.95} roughness={0.18} /></mesh>
+      <mesh position={[0, 0.215, 0]}><octahedronGeometry args={[0.03, 0]} /><meshPhysicalMaterial color="#ffffff" metalness={0.1} roughness={0.02} emissive="#cfe8ff" emissiveIntensity={0.7} /></mesh>
+      <Glow p={[0, 0.22, 0.02]} s={0.25} c="#dff0ff" o={0.6} />
     </group>
     {/* cigarettes, matches, pencil stub, keys */}
     <Bx g={[0.2, 0.03, 0.12]} p={[0.9, 0.016, 0.3]} m={mat("#2a5a3a", null, 0.6)} r={[0, 0.6, 0]} />
@@ -183,6 +187,7 @@ export const Room: React.FC<{ kind: RoomKind; t: number; chart?: boolean; desk?:
       <Ph id="hanging_picture_frame_01" p={[-2.4, 2.3, -6.4]} h={0.8} r={0} /><Ph id="hanging_picture_frame_02" p={[4.2, 2.4, -6.4]} h={0.9} r={0} /><Ph id="wall_clock" p={[-1.0, 3.45, -6.4]} h={0.7} r={0} />
       <Ph id="metal_trash_can" p={[3.4, 0, -5.6]} h={0.55} /><Ph id="potted_plant_02" p={[-5.6, 0, -2.2]} h={1.3} />
       <mesh rotation={[-PI / 2, 0, 0.0]} position={[0, 0.012, -2.4]}><planeGeometry args={[5.2, 3.4]} /><meshStandardMaterial map={sx6("rugWeave")} color="#a89888" roughness={0.95} /></mesh>
+      {kind === "archive" ? <>{[-3.4, 3.8].map((x) => <group key={x}><Ph id="steel_frame_shelves_02" p={[x, 0, -5.7]} h={2.4} r={0} />{[0, 1, 2].map((k) => <Ph key={k} id="cardboard_box_01" p={[x - 0.5 + k * 0.5, 0.45 + (k % 2) * 0.8, -5.7]} h={0.35} r={k * 0.4} />)}</group>)}</> : null}
       {desk ? <group position={[0, 0, -3.4]}>
         <Ph id="WoodenTable_03" p={[0, 0, 0]} h={0.95} r={0} />
         <Ph id="desk_lamp_arm_01" p={[1.1, 0.95, -0.2]} h={0.55} r={-0.6} emissive={0.6} />
@@ -211,7 +216,7 @@ export const Submarine: React.FC<{ p: V3; r?: number; t: number }> = ({ p, r = 0
   return (
     <group position={[p[0], p[1] + bob, p[2]]} rotation={[0, r, Math.sin(t * 0.5) * 0.012]}>
       <mesh rotation={[0, 0, PI / 2]} scale={[1, 1, 1]} castShadow receiveShadow position={[0, 0.2, 0]}><latheGeometry args={[prof, 40]} /><primitive object={hull} attach="material" /></mesh>
-      <Bx g={[19, 0.12, 1.5]} p={[0, 1.5, 0]} m={surf("weathered_planks", 8, 1, "#9a8a70", 0.8)} />
+      <Bx g={[19, 0.12, 2.9]} p={[0, 1.5, 0]} m={surf("weathered_planks", 8, 1, "#9a8a70", 0.8)} />
       {/* conning tower with windows and hatch */}
       <group position={[0.5, 1.6, 0]}>
         <Bx g={[4.2, 1.8, 1.4]} p={[0, 0.9, 0]} m={hull} /><Bx g={[3.6, 0.12, 1.5]} p={[-0.1, 1.9, 0]} m={mat("#3a424c", null, 0.5, { metalness: 0.6 })} />
@@ -223,8 +228,8 @@ export const Submarine: React.FC<{ p: V3; r?: number; t: number }> = ({ p, r = 0
       {/* deck gun */}
       <group position={[-5.2, 1.7, 0]}><Cy r={0.32} h={0.4} p={[0, 0.2, 0]} m={mat("#3a424c", null, 0.4, { metalness: 0.7 })} s={14} /><Cy r={0.1} h={1.9} p={[-0.9, 0.55, 0]} m={mat("#2a3038", null, 0.35, { metalness: 0.8 })} rot={[0, 0, PI / 2 - 0.18]} s={12} /></group>
       {/* railings */}
-      {Array.from({ length: 12 }, (_, i) => <Cy key={i} r={0.025} h={0.7} p={[-8 + i * 1.5, 1.95, 0.72]} m={rail} s={6} />)}
-      <Bx g={[17.6, 0.03, 0.03]} p={[0, 2.3, 0.72]} m={rail} /><Bx g={[17.6, 0.03, 0.03]} p={[0, 2.1, 0.72]} m={rail} />
+      {Array.from({ length: 12 }, (_, i) => <Cy key={i} r={0.025} h={0.7} p={[-8 + i * 1.5, 1.95, 1.4]} m={rail} s={6} />)}
+      <Bx g={[17.6, 0.03, 0.03]} p={[0, 2.3, 1.4]} m={rail} /><Bx g={[17.6, 0.03, 0.03]} p={[0, 2.1, 1.4]} m={rail} />
       {/* wash and foam around the waterline */}
       <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.05, 0]}><planeGeometry args={[25, 6]} /><meshBasicMaterial map={sx6("foam", 3, 1)} transparent opacity={0.65} depthWrite={false} /></mesh>
     </group>
@@ -266,7 +271,7 @@ export const HuelvaBeach: React.FC<{ t: number; floating?: boolean }> = ({ t, fl
         <mesh position={[-0.6, 0.62, -0.2]} scale={[0.5, 0.25, 0.4]}><sphereGeometry args={[1, 12, 8]} /><meshStandardMaterial color="#8a7a4a" roughness={1} /></mesh>
       </group>
       {/* the briefcase washed up in the foam, its chain trailing into the water */}
-      {floating ? <group position={[-1.6 + wob * 0.3, 0.03, 6.0]} rotation={[0, 0.5, 0]}>
+      {floating ? <group position={[-1.0 + wob * 0.3, 0.03, 4.4]} rotation={[0, 0.5, 0]}>
         <Briefcase p={[0, 0, 0]} r={[0, 0, 0.04]} s={1.1} chain={0.9} />
         <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.0, 0.0]}><circleGeometry args={[0.9, 24]} /><meshBasicMaterial map={sx6("foam", 2, 2)} transparent opacity={0.7} depthWrite={false} /></mesh>
       </group> : null}
@@ -287,14 +292,14 @@ export const Cemetery: React.FC<{ t: number; plate?: number }> = ({ t, plate = 0
       <Bx g={[40, 1.6, 0.4]} p={[0, 0.8, -14]} m={mat("#ffffff", sx6("whitewash", 6, 1), 0.9)} /><Bx g={[40.4, 0.14, 0.7]} p={[0, 1.67, -14]} m={mat("#ffffff", sx6("roofTile", 12, 1), 0.8)} />
       {Array.from({ length: 12 }, (_, i) => <Tree key={`c${i}`} name={["PineTree_1", "PineTree_2"][i % 2]} h={6 + r() * 3} p={[-18 + i * 3.4 + r(), 0, -16 - r() * 2]} ry={r() * 6} tint="#2a4a30" />)}
       {Array.from({ length: 26 }, (_, i) => { const col = i % 6, row = Math.floor(i / 6); return <group key={i} position={[-9 + col * 3.6 + (r() - 0.5) * 0.3, 0, -8 + row * 3.1]} rotation={[0, (r() - 0.5) * 0.14, (r() - 0.5) * 0.04]}><Bx g={[0.9, 1.1, 0.16]} p={[0, 0.55, 0]} m={stone} /><Bx g={[1.1, 0.18, 0.4]} p={[0, 0.09, 0]} m={stone} /><Bx g={[0.9, 0.05, 1.8]} p={[0, 0.03, 0.9]} m={mat("#6a6a62", null, 0.9)} /></group>; })}
-      {Array.from({ length: 16 }, (_, i) => <Tree key={`f${i}`} name={["Flower_3_Clump", "Flower_4_Clump"][i % 2]} h={0.45} p={[-8 + (i % 8) * 2.3, 0, -3 + Math.floor(i / 8) * 3.2]} ry={r() * 6} tint="#ffffff" />)}
+      {Array.from({ length: 16 }, (_, i) => <Tree key={`f${i}`} name={["Flower_3_Clump", "Flower_4_Clump"][i % 2]} h={0.45} p={[-8 + (i % 8) * 2.3, 0, -3 + Math.floor(i / 8) * 3.2]} ry={r() * 6} tint="#e0607a" />)}
       {/* the headstone in front: carved text on granite, a base, flowers and a candle; the brass plate fades in at the end */}
       <group position={[0, 0, 1.2]}>
         <Bx g={[1.9, 0.2, 0.9]} p={[0, 0.1, 0]} m={stone} /><Bx g={[1.5, 0.25, 0.7]} p={[0, 0.33, 0]} m={stone} />
         <mesh position={[0, 1.18, 0]} castShadow><boxGeometry args={[1.4, 1.6, 0.3]} /><meshStandardMaterial map={sx6("headstoneFace")} roughness={0.55} /></mesh>
         <mesh position={[0, 2.0, 0]} scale={[1, 0.28, 0.2]}><sphereGeometry args={[0.7, 24, 12]} /><primitive object={stone} attach="material" /></mesh>
         <mesh position={[0, 0.78, 0.17]}><planeGeometry args={[1.0, 0.31]} /><meshStandardMaterial map={sx6("namePlate")} metalness={0.7} roughness={0.35} transparent opacity={plate} emissive="#a07820" emissiveIntensity={0.25 * plate} /></mesh>
-        {Array.from({ length: 11 }, (_, i) => <Tree key={i} name={["Flower_3_Clump", "Flower_4_Clump"][i % 2]} h={0.4 + (i % 3) * 0.08} p={[-0.7 + (i % 6) * 0.28, 0.2, 0.7 + Math.floor(i / 6) * 0.25]} ry={i} tint="#ffffff" />)}
+        {Array.from({ length: 11 }, (_, i) => <Tree key={i} name={["Flower_3_Clump", "Flower_4_Clump"][i % 2]} h={0.4 + (i % 3) * 0.08} p={[-0.7 + (i % 6) * 0.28, 0.2, 0.7 + Math.floor(i / 6) * 0.25]} ry={i} tint="#e8b84a" />)}
         <Cy r={0.07} h={0.24} p={[0.95, 0.12, 0.7]} m={mat("#f0e8d0", null, 0.6)} s={14} /><Sp r={0.035} p={[0.95, 0.28, 0.7]} m={mat("#ffcf70", null, 0.3, { emissive: "#ffb040", emissiveIntensity: 2.4 })} /><Glow p={[0.95, 0.3, 0.7]} s={1.3} c="#ffb868" o={0.55 + 0.1 * Math.sin(t * 9)} />
         <pointLight color="#ffb868" intensity={4.5} distance={6} decay={1.8} position={[0.95, 0.5, 0.9]} />
       </group>
