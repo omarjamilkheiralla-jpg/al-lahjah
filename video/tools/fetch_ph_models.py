@@ -3,6 +3,8 @@ import json, sys, pathlib, subprocess, urllib.request
 OUT = pathlib.Path(__file__).resolve().parent.parent / "public" / "ph_models"
 WANT = {"office":6,"shelves":6,"books":3,"potted plants":6,"vases":6,"dishes":6,"food":8,"lighting":8,"containers":10,"table":6,"seating":6,"wall decoration":6,"instrument":4,"flowers":6,"decorative":10,"electronics":6,"appliances":5,"tools":6,"structures":6,"rocks":6,"plants":8,"ships":3,"bed":2}
 CAP = float(sys.argv[1]) if len(sys.argv)>1 else 70
+if len(sys.argv)>2: WANT=json.loads(sys.argv[2])  # e.g. '{"buildings":10}'
+ALLOW_COLL = len(sys.argv)>3
 def R(u): return urllib.request.Request(u, headers={"User-Agent":"video-tool/1.0"})
 def J(u): return json.load(urllib.request.urlopen(R(u), timeout=40))
 def dl(u,p): p.write_bytes(urllib.request.urlopen(R(u), timeout=60).read())
@@ -15,7 +17,7 @@ def main():
         got=0
         for k,v in sorted(allm.items(), key=lambda kv:-kv[1].get("download_count",0)):
             if got>=n: break
-            if cat not in v["categories"] or any(c.startswith("collection") for c in v["categories"]) and cat not in ("rocks","plants"): continue
+            if cat not in v["categories"] or (not ALLOW_COLL and any(c.startswith("collection") for c in v["categories"]) and cat not in ("rocks","plants")): continue
             if k in taken: got+=1; continue
             try: fl=J("https://api.polyhaven.com/files/"+k)["gltf"]["1k"]["gltf"]
             except Exception: continue

@@ -355,5 +355,667 @@
    "Serhii Khromov"
   ],
   "src": "https://polyhaven.com/a/wooden_table_02"
+ },
+ "stone_fire_pit": {
+  "name": "Stone Fire Pit",
+  "cat": "buildings",
+  "by": [
+   "Sebastian Platen"
+  ],
+  "src": "https://polyhaven.com/a/stone_fire_pit"
+ },
+ "rollershutter_window_01": {
+  "name": "Rollershutter Window 01",
+  "cat": "buildings",
+  "by": [
+   "MP"
+  ],
+  "src": "https://polyhaven.com/a/rollershutter_window_01"
+ },
+ "large_castle_door": {
+  "name": "Large Castle Door",
+  "cat": "buildings",
+  "by": [
+   "Tina"
+  ],
+  "src": "https://polyhaven.com/a/large_castle_door"
+ },
+ "rollershutter_window_02": {
+  "name": "Rollershutter Window 02",
+  "cat": "buildings",
+  "by": [
+   "MP"
+  ],
+  "src": "https://polyhaven.com/a/rollershutter_window_02"
+ },
+ "modular_metal_gutter": {
+  "name": "Modular Metal Gutter",
+  "cat": "buildings",
+  "by": [
+   "Maxim Domnin"
+  ],
+  "src": "https://polyhaven.com/a/modular_metal_gutter"
+ },
+ "rollershutter_window_03": {
+  "name": "Rollershutter Window 03",
+  "cat": "buildings",
+  "by": [
+   "MP"
+  ],
+  "src": "https://polyhaven.com/a/rollershutter_window_03"
+ },
+ "large_iron_gate": {
+  "name": "Large Iron Gate",
+  "cat": "buildings",
+  "by": [
+   "Josh Dean"
+  ],
+  "src": "https://polyhaven.com/a/large_iron_gate"
+ },
+ "rollershutter_door": {
+  "name": "Rollershutter Door",
+  "cat": "buildings",
+  "by": [
+   "MP"
+  ],
+  "src": "https://polyhaven.com/a/rollershutter_door"
+ },
+ "gate_latch_01": {
+  "name": "Gate Latch 01",
+  "cat": "buildings",
+  "by": [
+   "Desktoy"
+  ],
+  "src": "https://polyhaven.com/a/gate_latch_01"
+ },
+ "modular_industrial_pipes_01": {
+  "name": "Modular Industrial Pipes 01",
+  "cat": "structures",
+  "by": [
+   "Jorge Camacho"
+  ],
+  "src": "https://polyhaven.com/a/modular_industrial_pipes_01"
+ },
+ "utility_box_02": {
+  "name": "Utility Box 02",
+  "cat": "structures",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/utility_box_02"
+ },
+ "concrete_road_barrier": {
+  "name": "Concrete Road Barrier",
+  "cat": "structures",
+  "by": [
+   "Amal Kumar"
+  ],
+  "src": "https://polyhaven.com/a/concrete_road_barrier"
+ },
+ "utility_box_01": {
+  "name": "Utility Box 01",
+  "cat": "structures",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/utility_box_01"
+ },
+ "modular_fire_escape": {
+  "name": "Modular Fire Escape",
+  "cat": "structures",
+  "by": [
+   "Juniix"
+  ],
+  "src": "https://polyhaven.com/a/modular_fire_escape"
+ },
+ "concrete_road_barrier_02": {
+  "name": "Concrete Road Barrier 02",
+  "cat": "structures",
+  "by": [
+   "Amal Kumar"
+  ],
+  "src": "https://polyhaven.com/a/concrete_road_barrier_02"
+ },
+ "fire_hydrant": {
+  "name": "Fire Hydrant",
+  "cat": "structures",
+  "by": [
+   "Gon\u00e7alo Fel\u00edcio"
+  ],
+  "src": "https://polyhaven.com/a/fire_hydrant"
+ },
+ "modular_pipes": {
+  "name": "Modular Pipes",
+  "cat": "structures",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/modular_pipes"
+ },
+ "water_manhole_cover": {
+  "name": "Water Manhole Cover",
+  "cat": "structures",
+  "by": [
+   "Raunox"
+  ],
+  "src": "https://polyhaven.com/a/water_manhole_cover"
+ },
+ "sofa_02": {
+  "name": "Sofa 02",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/sofa_02"
+ },
+ "sofa_03": {
+  "name": "Sofa 03",
+  "cat": "furniture",
+  "by": [
+   "Fran Calvente"
+  ],
+  "src": "https://polyhaven.com/a/sofa_03"
+ },
+ "Sofa_01": {
+  "name": "Sofa 01",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/Sofa_01"
+ },
+ "round_wooden_table_01": {
+  "name": "Round Wooden Table 01",
+  "cat": "furniture",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/round_wooden_table_01"
+ },
+ "outdoor_table_chair_set_01": {
+  "name": "Outdoor Table Chair Set 01",
+  "cat": "furniture",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/outdoor_table_chair_set_01"
+ },
+ "GreenChair_01": {
+  "name": "Green Chair 01",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/GreenChair_01"
+ },
+ "ClassicConsole_01": {
+  "name": "Classic Console 01",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/ClassicConsole_01"
+ },
+ "GothicBed_01": {
+  "name": "Gothic Bed 01",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/GothicBed_01"
+ },
+ "Ottoman_01": {
+  "name": "Ottoman 01",
+  "cat": "furniture",
+  "by": [
+   "Caspian Fortune"
+  ],
+  "src": "https://polyhaven.com/a/Ottoman_01"
+ },
+ "WoodenTable_01": {
+  "name": "Wooden Table 01",
+  "cat": "furniture",
+  "by": [
+   "Ethan Place"
+  ],
+  "src": "https://polyhaven.com/a/WoodenTable_01"
+ },
+ "plastic_monobloc_chair_01": {
+  "name": "Plastic Monobloc Chair 01",
+  "cat": "furniture",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/plastic_monobloc_chair_01"
+ },
+ "ornate_mirror_01": {
+  "name": "Ornate Mirror 01",
+  "cat": "furniture",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/ornate_mirror_01"
+ },
+ "ArmChair_01": {
+  "name": "Arm Chair 01",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/ArmChair_01"
+ },
+ "steel_frame_shelves_01": {
+  "name": "Steel Frame Shelves 01",
+  "cat": "furniture",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/steel_frame_shelves_01"
+ },
+ "wooden_picnic_table": {
+  "name": "Wooden Picnic Table",
+  "cat": "furniture",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/wooden_picnic_table"
+ },
+ "Rockingchair_01": {
+  "name": "Rockingchair 01",
+  "cat": "furniture",
+  "by": [
+   "Jorge Camacho"
+  ],
+  "src": "https://polyhaven.com/a/Rockingchair_01"
+ },
+ "SchoolChair_01": {
+  "name": "School Chair 01",
+  "cat": "furniture",
+  "by": [
+   "Ethan Place"
+  ],
+  "src": "https://polyhaven.com/a/SchoolChair_01"
+ },
+ "coffee_table_round_01": {
+  "name": "Coffee Table Round 01",
+  "cat": "table",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/coffee_table_round_01"
+ },
+ "WoodenTable_02": {
+  "name": "Wooden Table 02",
+  "cat": "table",
+  "by": [
+   "Fran Calvente"
+  ],
+  "src": "https://polyhaven.com/a/WoodenTable_02"
+ },
+ "CoffeeTable_01": {
+  "name": "Coffee Table 01",
+  "cat": "table",
+  "by": [
+   "Fernando Quinn"
+  ],
+  "src": "https://polyhaven.com/a/CoffeeTable_01"
+ },
+ "side_table_01": {
+  "name": "Side Table 01",
+  "cat": "table",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/side_table_01"
+ },
+ "ClassicNightstand_01": {
+  "name": "Classic Nightstand 01",
+  "cat": "table",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/ClassicNightstand_01"
+ },
+ "boombox": {
+  "name": "Boombox",
+  "cat": "appliances",
+  "by": [
+   "Thomas Paul Mouilleron"
+  ],
+  "src": "https://polyhaven.com/a/boombox"
+ },
+ "vintage_grandfather_clock_01": {
+  "name": "Vintage Grandfather Clock 01",
+  "cat": "appliances",
+  "by": [
+   "Yann Kervran",
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/vintage_grandfather_clock_01"
+ },
+ "security_camera_01": {
+  "name": "Security Camera 01",
+  "cat": "appliances",
+  "by": [
+   "Alexander Otterbeck",
+   "Yann Kervran"
+  ],
+  "src": "https://polyhaven.com/a/security_camera_01"
+ },
+ "mantel_clock_01": {
+  "name": "Mantel Clock 01",
+  "cat": "appliances",
+  "by": [
+   "Yann Kervran",
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/mantel_clock_01"
+ },
+ "CashRegister_01": {
+  "name": "Cash Register 01",
+  "cat": "appliances",
+  "by": [
+   "Joe Seabuhr"
+  ],
+  "src": "https://polyhaven.com/a/CashRegister_01"
+ },
+ "security_camera_02": {
+  "name": "Security Camera 02",
+  "cat": "appliances",
+  "by": [
+   "Garrison Gager",
+   "Yann Kervran"
+  ],
+  "src": "https://polyhaven.com/a/security_camera_02"
+ },
+ "electric_stove": {
+  "name": "Electric Stove",
+  "cat": "appliances",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/electric_stove"
+ },
+ "Camera_01": {
+  "name": "Camera 01",
+  "cat": "electronics",
+  "by": [
+   "Rajil Jose Macatangay"
+  ],
+  "src": "https://polyhaven.com/a/Camera_01"
+ },
+ "Television_01": {
+  "name": "Television 01",
+  "cat": "electronics",
+  "by": [
+   "Gabriel Radi\u0107"
+  ],
+  "src": "https://polyhaven.com/a/Television_01"
+ },
+ "power_box_01": {
+  "name": "Power Box 01",
+  "cat": "electronics",
+  "by": [
+   "Rico Cilliers",
+   "Yann Kervran"
+  ],
+  "src": "https://polyhaven.com/a/power_box_01"
+ },
+ "cassette_player": {
+  "name": "Cassette Player",
+  "cat": "electronics",
+  "by": [
+   "Oday Abuzaeed"
+  ],
+  "src": "https://polyhaven.com/a/cassette_player"
+ },
+ "Drill_01": {
+  "name": "Drill 01",
+  "cat": "electronics",
+  "by": [
+   "Fernando Quinn"
+  ],
+  "src": "https://polyhaven.com/a/Drill_01"
+ },
+ "Megaphone_01": {
+  "name": "Megaphone 01",
+  "cat": "electronics",
+  "by": [
+   "Ethan Simon-Law"
+  ],
+  "src": "https://polyhaven.com/a/Megaphone_01"
+ },
+ "street_lamp_01": {
+  "name": "Street Lamp 01",
+  "cat": "lighting",
+  "by": [
+   "Josh Dean"
+  ],
+  "src": "https://polyhaven.com/a/street_lamp_01"
+ },
+ "lightbulb_01": {
+  "name": "Lightbulb 01",
+  "cat": "lighting",
+  "by": [
+   "Josh Dean"
+  ],
+  "src": "https://polyhaven.com/a/lightbulb_01"
+ },
+ "desk_lamp_arm_01": {
+  "name": "Desk Lamp Arm 01",
+  "cat": "lighting",
+  "by": [
+   "Yann Kervran",
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/desk_lamp_arm_01"
+ },
+ "street_lamp_02": {
+  "name": "Street Lamp 02",
+  "cat": "lighting",
+  "by": [
+   "Josh Dean"
+  ],
+  "src": "https://polyhaven.com/a/street_lamp_02"
+ },
+ "wooden_lantern_01": {
+  "name": "Wooden Lantern 01",
+  "cat": "lighting",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/wooden_lantern_01"
+ },
+ "marble_bust_01": {
+  "name": "Marble Bust 01",
+  "cat": "decorative",
+  "by": [
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/marble_bust_01"
+ },
+ "concrete_cat_statue": {
+  "name": "Concrete Cat Statue",
+  "cat": "decorative",
+  "by": [
+   "Rico Cilliers",
+   "Riley Queen"
+  ],
+  "src": "https://polyhaven.com/a/concrete_cat_statue"
+ },
+ "horse_statue_01": {
+  "name": "Horse Statue 01",
+  "cat": "decorative",
+  "by": [
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/horse_statue_01"
+ },
+ "rubber_duck_toy": {
+  "name": "Rubber Duck Toy",
+  "cat": "decorative",
+  "by": [
+   "Plat251"
+  ],
+  "src": "https://polyhaven.com/a/rubber_duck_toy"
+ },
+ "fancy_picture_frame_01": {
+  "name": "Fancy Picture Frame 01",
+  "cat": "decorative",
+  "by": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/fancy_picture_frame_01"
+ },
+ "alarm_clock_01": {
+  "name": "Alarm Clock 01",
+  "cat": "decorative",
+  "by": [
+   "Yann Kervran",
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/alarm_clock_01"
+ },
+ "treasure_chest": {
+  "name": "Treasure Chest",
+  "cat": "decorative",
+  "by": [
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/treasure_chest"
+ },
+ "vintage_day_bed": {
+  "name": "Vintage Day Bed",
+  "cat": "bed",
+  "by": [
+   "Aron \u0141yczek"
+  ],
+  "src": "https://polyhaven.com/a/vintage_day_bed"
+ },
+ "old_bed_frame": {
+  "name": "Old Bed Frame",
+  "cat": "bed",
+  "by": [
+   "Luca B"
+  ],
+  "src": "https://polyhaven.com/a/old_bed_frame"
+ },
+ "metal_tool_chest": {
+  "name": "Metal Tool Chest",
+  "cat": "tools",
+  "by": [
+   "Yann Kervran",
+   "John Hutcheson"
+  ],
+  "src": "https://polyhaven.com/a/metal_tool_chest"
+ },
+ "wooden_hammer_01": {
+  "name": "Wooden Hammer 01",
+  "cat": "tools",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/wooden_hammer_01"
+ },
+ "watering_can_metal_01": {
+  "name": "Watering Can Metal 01",
+  "cat": "tools",
+  "by": [
+   "Charles Nderitu"
+  ],
+  "src": "https://polyhaven.com/a/watering_can_metal_01"
+ },
+ "spray_paint_bottles_02": {
+  "name": "Spray Paint Bottles 02",
+  "cat": "tools",
+  "by": [
+   "Riley Queen"
+  ],
+  "src": "https://polyhaven.com/a/spray_paint_bottles_02"
+ },
+ "rusted_spade_01": {
+  "name": "Rusted Spade 01",
+  "cat": "tools",
+  "by": [
+   "Blemonade"
+  ],
+  "src": "https://polyhaven.com/a/rusted_spade_01"
+ },
+ "painted_wooden_cabinet": {
+  "name": "Painted Wooden Cabinet",
+  "cat": "shelves",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/painted_wooden_cabinet"
+ },
+ "cardboard_box_01": {
+  "name": "Cardboard Box 01",
+  "cat": "containers",
+  "by": [
+   "Rahul Chaudhary"
+  ],
+  "src": "https://polyhaven.com/a/cardboard_box_01"
+ },
+ "metal_trash_can": {
+  "name": "Metal Trash Can",
+  "cat": "containers",
+  "by": [
+   "GurJas Studios"
+  ],
+  "src": "https://polyhaven.com/a/metal_trash_can"
+ },
+ "Barrel_02": {
+  "name": "Barrel 02",
+  "cat": "containers",
+  "by": [
+   "Jorge Camacho"
+  ],
+  "src": "https://polyhaven.com/a/Barrel_02"
+ },
+ "dead_tree_trunk_02": {
+  "name": "Dead Tree Trunk 02",
+  "cat": "trees",
+  "by": [
+   "Jenelle van Heerden",
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/dead_tree_trunk_02"
+ },
+ "tree_stump_01": {
+  "name": "Tree Stump 01",
+  "cat": "trees",
+  "by": [
+   "Rob Tuytel"
+  ],
+  "src": "https://polyhaven.com/a/tree_stump_01"
+ },
+ "quiver_tree_02": {
+  "name": "Quiver Tree 02",
+  "cat": "trees",
+  "by": [
+   "Dario Barresi",
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/quiver_tree_02"
+ },
+ "tree_stump_02": {
+  "name": "Tree Stump 02",
+  "cat": "trees",
+  "by": [
+   "Rob Tuytel"
+  ],
+  "src": "https://polyhaven.com/a/tree_stump_02"
+ },
+ "dead_quiver_trunk": {
+  "name": "Dead Quiver Trunk",
+  "cat": "trees",
+  "by": [
+   "James Ray Cock",
+   "Dario Barresi",
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/dead_quiver_trunk"
  }
 }

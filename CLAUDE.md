@@ -177,3 +177,8 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 44. No z-fighting discs behind faces (clock had a swirling moire): offset >= 0.05. No loose props lying half-hidden (magnifier: lens + joined handle, lying on the desk, away from paper).
 45. No random vertical dotted star columns or hanging wires through people. Houses sit IN snow (drifts, apron), never on blank ground.
 46. After this video the user wants MORE downloaded realistic assets (windows, houses, tables like the office chair/desk that looked great). Do it AFTER the Svalbard video: Poly Haven/Quaternius, see `tools/fetch_ph_models.py`.
+
+## USER FEEDBACK 2026-12-08 (3rd): Svalbard video praised ("magnificent"); quality bar for ALL future videos
+47. The user LOVED: the Poly Haven armchair/desk in the office (textured, shiny, real). Rule: fill every scene with real PBR props like these (`video/ASSET_CATALOG.md`, ~130 models in `video/public/ph_models`, load with `<Ph id=.../>` from `src/showcase/ph.tsx`). Keep downloading more with `tools/fetch_ph_models.py <capMB> '<json {category: count}>' coll` (categories: buildings, structures, furniture, seating, table, appliances, electronics, lighting, decorative, bed, tools, shelves, containers, trees, rocks, plants).
+48. Everything the user praised in Svalbard stays the recipe: Cosmos sky, rich cutaways with surroundings, signs above roofs, snow drifts, lit rubble, clear thermometer-style props with printed scales, new sound design. Reuse `src/svalbard/*` pieces.
+49. Svalbard video: rendered 2026-12-08c, release `video-svalbard-vault`, QA gates pass, user approved the look. NOT yet scheduled in Buffer (waiting for the user to say which day).
