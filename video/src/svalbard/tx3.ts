@@ -38,5 +38,3 @@ const icon = (kind: string) => () => cv(256, 256, (g, w, h) => {
   if (kind === "x") { g.strokeStyle = "#d82a2a"; g.lineWidth = 34; g.beginPath(); g.moveTo(50, 50); g.lineTo(206, 206); g.moveTo(206, 50); g.lineTo(50, 206); g.stroke(); }
 }, false);
 T.iconFlood = icon("flood"); T.iconFire = icon("fire"); T.iconWar = icon("war"); T.iconX = icon("x");
-// height map for rocks: every stone is a soft dome, edges dark, so a bump map makes them pop out
-T.frostBump = () => cv(1024, 1024, (g, w, h) => { g.fillStyle = "#303030"; g.fillRect(0, 0, w, h); const r = rnd(33); for (let i = 0; i < 900; i++) { const x = r() * w, y = r() * h, s = 14 + r() * 46; const gr = g.createRadialGradient(x, y, 1, x, y, s); const hi = 150 + r() * 100 | 0; gr.addColorStop(0, `rgb(${hi},${hi},${hi})`); gr.addColorStop(0.7, `rgb(${hi * 0.55 | 0},${hi * 0.55 | 0},${hi * 0.55 | 0})`); gr.addColorStop(1, "rgba(30,30,30,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, s, s * 0.62, r() * 3, 0, 7); g.fill(); } for (let i = 0; i < 6000; i++) { g.fillStyle = r() < 0.5 ? "rgba(0,0,0,.18)" : "rgba(255,255,255,.12)"; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3); } }, true);
