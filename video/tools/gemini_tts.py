@@ -11,7 +11,8 @@ ap.add_argument("--force", action="store_true"); ap.add_argument("--say", action
 V = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 lines = json.load(open(os.path.join(a.proj, "script_lines.json")))
 raw = os.path.join(a.proj, "gemini_raw.wav")
-spoken = [l for l in lines]
+tp = os.path.join(a.proj, "script_tagged.json")
+spoken = json.load(open(tp)) if os.path.exists(tp) else [l for l in lines]  # tagged lines carry <laugh> style tags; captions/alignment use the clean lines
 for pair in a.say:
     k, v = pair.split("="); spoken = [s.replace(k, v) for s in spoken]
 if a.force or not os.path.exists(raw):
