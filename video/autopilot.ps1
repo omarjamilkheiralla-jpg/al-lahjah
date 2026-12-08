@@ -34,6 +34,25 @@ function Sync-Repo {
     }
   }
 }
+function Send-Heartbeat($q) {
+  try {
+    $f = Join-Path (Get-Location) "autopilot-status.txt"
+    $lines = @("time: " + (Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz"), "git HEAD: " + (git rev-parse --short HEAD), "autopilot: v2")
+    foreach ($v in $q.videos) {
+      $d = ($v.project -replace '/', '\'); $fin = Join-Path $d "final.mp4"; $dn = Join-Path $d ".rerender_done"; $rs = Join-Path $d "RERENDER"
+      $w = if (Test-Path $fin) { (Get-Item $fin).LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss") } else { "none" }
+      $a = if (Test-Path $dn) { (Get-Content $dn -Raw).Trim() } else { "-" }; $b = if (Test-Path $rs) { (Get-Content $rs -Raw).Trim() } else { "-" }
+      $lines += ("video {0}: final.mp4 {1} | stamp wanted {2} done {3}" -f $v.id, $w, $b, $a)
+    }
+    $lines += "--- last log lines ---"
+    if (Test-Path $log) { $lines += (Get-Content $log -Tail 12) }
+    Set-Content -Path $f -Value $lines
+    gh release view autopilot-status 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) { gh release create autopilot-status $f --title "autopilot status" --notes "Written by the autopilot every minute so Claude can see it is alive." 2>&1 | Out-Null }
+    else { gh release upload autopilot-status $f --clobber 2>&1 | Out-Null }
+  } catch { }
+}
+
 while ($true) {
   try {
     Sync-Repo
@@ -88,5 +107,6 @@ while ($true) {
     git diff --cached --quiet engine/queue.json
     if ($LASTEXITCODE -ne 0) { git commit -m "Queue update (autopilot)" 2>&1 | Out-Null; git push origin $branch 2>&1 | Out-Null }
   } catch { Log "autopilot problem: $($_.Exception.Message)" }
+  try { Send-Heartbeat $q } catch { }
   Start-Sleep -Seconds $pollSeconds
 }
