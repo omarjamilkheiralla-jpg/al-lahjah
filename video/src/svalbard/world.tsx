@@ -26,7 +26,7 @@ const Terrain: React.FC = () => {
     for (let i = 0; i < p.count; i++) { const steep = 1 - nrm.getY(i); const y = p.getY(i); const rockK = sstep(0.18, 0.4, steep) * 0.85; const snow = new THREE.Color("#e4edf8"); const rock = new THREE.Color("#7a8494"); const c = snow.clone().lerp(rock, rockK); const sh = 0.9 + 0.1 * Math.sin(p.getX(i) * 0.7 + p.getZ(i) * 0.5); c.multiplyScalar(sh * (0.92 + 0.08 * Math.min(1, y / 20))); col.push(c.r, c.g, c.b); }
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); return g;
   }, []);
-  return <mesh geometry={geo} receiveShadow castShadow><meshStandardMaterial vertexColors map={sx3("snow", 40, 30)} roughness={0.92} /></mesh>;
+  return <mesh geometry={geo} receiveShadow castShadow><meshStandardMaterial vertexColors map={sx3("snow", 40, 30)} bumpMap={sx3("frostBump", 60, 45)} bumpScale={2.5} roughness={0.92} /></mesh>;
 };
 export const ArcticHill: React.FC<{ t: number; night?: boolean }> = ({ t, night = true }) => {
   const r = rnd(4); const concrete = M("#ffffff", sx3("concrete", 2, 1), 0.7);
@@ -54,7 +54,7 @@ export const ArcticHill: React.FC<{ t: number; night?: boolean }> = ({ t, night 
       {/* service road, snow poles, fence, drifts and rocks so the hillside is never empty */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 6]}><planeGeometry args={[3.4, 40]} /><meshStandardMaterial map={stx2("asphalt", 2, 8)} roughness={0.9} /></mesh>
       {Array.from({ length: 12 }, (_, i) => <group key={i} position={[-2.4, 0.05, 20 - i * 3.6]}><Cy r={0.04} h={1.6} p={[0, 0.8, 0]} m={M("#c82a2a", null, 0.6)} s={6} /><Bx g={[0.2, 0.34, 0.03]} p={[0, 1.55, 0]} m={M("#f6f6f0", null, 0.5)} /></group>)}
-      {Array.from({ length: 80 }, (_, i) => { const x = (r() - 0.5) * 70, z = -2 + r() * 16 - (i % 3) * 4; const s = 0.3 + r() * 0.9; return <mesh key={i} position={[x, ridge(x, z) + s * 0.25, z]} rotation={[r() * 2, r() * 6, 0]} scale={[1, 0.6, 1]} castShadow receiveShadow><dodecahedronGeometry args={[s, 0]} /><meshStandardMaterial map={sx3("frostRock", 1, 1)} color={i % 3 ? "#cfd8e4" : "#7a808c"} roughness={0.95} flatShading /></mesh>; })}
+      {Array.from({ length: 240 }, (_, i) => { const x = (r() - 0.5) * 80, z = -4 + r() * 22 - (i % 3) * 5; const s = 0.18 + Math.pow(r(), 2) * 1.1; return <mesh key={i} position={[x, ridge(x, z) + s * 0.25, z]} rotation={[r() * 2, r() * 6, 0]} scale={[1, 0.6, 1]} castShadow receiveShadow><dodecahedronGeometry args={[s, 0]} /><meshStandardMaterial bumpMap={sx3("frostBump", 1, 1)} bumpScale={5} color={["#e4ecf6", "#a8b0bc", "#c4bcae", "#b4bece"][i % 4]} emissive="#141c30" emissiveIntensity={0.5} roughness={0.9} flatShading /></mesh>; })}
       {Array.from({ length: 30 }, (_, i) => { const x = (r() - 0.5) * 60, z = r() * 20 - 8; return <mesh key={`d${i}`} position={[x, ridge(x, z) + 0.05, z]} scale={[3 + r() * 3, 0.5, 1.4 + r() * 1.4]}><sphereGeometry args={[0.9, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#f4f8ff" roughness={0.9} /></mesh>; })}
       {/* distant town lights down in the valley */}
       {Array.from({ length: 40 }, (_, i) => <group key={i} position={[-26 + (i % 20) * 2.8 + r() * 0.8, 0.5, 52 + Math.floor(i / 20) * 4 + r() * 2]}><Bx g={[1.6, 1.0 + r() * 0.8, 1.4]} p={[0, 0.7, 0]} m={M(["#c8d4e8", "#e8c8a8", "#b8c8e0", "#e0e4ec"][i % 4], null, 0.8)} /><mesh position={[0, 1.55 + r() * 0.3, 0]} rotation={[0, 0, Math.PI / 4]} scale={[1, 1, 1.5]}><boxGeometry args={[1.0, 1.0, 1]} /><meshStandardMaterial color="#f2f6ff" roughness={0.9} /></mesh><Bx g={[0.3, 0.3, 0.04]} p={[0.2, 0.8, 0.72]} m={M("#ffcf78", null, 0.4, "#ffcf78", 2)} cast={false} /></group>)}
@@ -69,12 +69,29 @@ export const ArcticHill: React.FC<{ t: number; night?: boolean }> = ({ t, night 
   );
 };
 
+
+/** real 3D stones: flattened low-poly boulders that stand out of a surface, with varied grey/brown/blue tones and a bump-mapped skin */
+export const Stones: React.FC<{ n: number; x0: number; x1: number; y0: number; y1: number; z: number; smin?: number; smax?: number; seed?: number; skip?: number[][]; depth?: number }> = ({ n, x0, x1, y0, y1, z, smin = 0.12, smax = 0.4, seed = 1, skip = [], depth = 0.6 }) => {
+  const ref = React.useRef<THREE.InstancedMesh>(null);
+  const items = React.useMemo(() => {
+    const r = rnd(seed); const out: { p: V3; s: V3; rot: V3; c: THREE.Color }[] = []; let tries = 0;
+    while (out.length < n && tries < n * 6) { tries++; const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0); if (skip.some(([a, b, c, d]) => x > a && x < b && y > c && y < d)) continue;
+      const sz = smin + Math.pow(r(), 1.6) * (smax - smin); const tone = 0.62 + r() * 0.5; const hue = r(); const c = new THREE.Color().setRGB(tone * (0.9 + 0.1 * hue), tone * (0.88 + 0.08 * hue), tone * (0.86 + 0.12 * (1 - hue))); c.convertSRGBToLinear();
+      out.push({ p: [x, y, z + (r() - 0.3) * 0.08], s: [sz * (0.9 + r() * 0.5), sz * (0.55 + r() * 0.35), sz * depth], rot: [r() * 0.5, r() * 0.5, r() * 6.3], c }); }
+    return out;
+  }, [n, x0, x1, y0, y1, z, smin, smax, seed, depth, JSON.stringify(skip)]);
+  React.useLayoutEffect(() => { const m = ref.current; if (!m) return; const mat = new THREE.Matrix4(); const q = new THREE.Quaternion(); const e = new THREE.Euler(); items.forEach((it, i) => { e.set(...it.rot); q.setFromEuler(e); mat.compose(new THREE.Vector3(...it.p), q, new THREE.Vector3(...it.s)); m.setMatrixAt(i, mat); m.setColorAt(i, it.c); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }, [items]);
+  return <instancedMesh ref={ref} args={[undefined, undefined, items.length]} castShadow receiveShadow><icosahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#d6d2cc" bumpMap={sx3("frostBump", 1, 1)} bumpScale={6} roughness={0.85} emissive="#202024" emissiveIntensity={0.5} flatShading /></instancedMesh>;
+};
+
 /* ============================================================ 2. cutaway of the mountain: permafrost layers, tunnel, chambers, thermometer */
 export const MountainCutaway: React.FC<{ t: number; reveal?: number }> = ({ t, reveal = 1 }) => {
   const r = rnd(8);
   return (
     <group>
-      <mesh position={[0, -2.9, 0]} castShadow receiveShadow><boxGeometry args={[16, 6.4, 1.6]} /><meshStandardMaterial map={sx3("frostRock", 3, 2)} color="#b6c4d4" roughness={0.95} /></mesh>
+      <mesh position={[0, -2.9, 0]} castShadow receiveShadow><boxGeometry args={[16, 6.4, 1.6]} /><meshStandardMaterial map={sx3("frostRock", 3, 2)} bumpMap={sx3("frostBump", 3, 2)} bumpScale={5} color="#b6c4d4" roughness={0.95} /></mesh>
+      <Stones n={380} x0={-7.9} x1={7.9} y0={-5.9} y1={-0.2} z={0.84} smin={0.14} smax={0.36} seed={5} skip={[[-7.0, -0.2, -2.1, -0.5], [0.0, 5.4, -4.9, -0.5], [-1.4, 0.2, -4.7, -0.5], [-7.7, -6.3, -3.7, -0.3]]} />
+      <Stones n={160} x0={-7.9} x1={7.9} y0={-5.9} y1={-0.2} z={0.9} smin={0.08} smax={0.2} seed={9} skip={[[-7.0, -0.2, -2.1, -0.5], [0.0, 5.4, -4.9, -0.5], [-1.4, 0.2, -4.7, -0.5], [-7.7, -6.3, -3.7, -0.3]]} />
       {/* permafrost band + snow cap */}
       <mesh position={[0, -2.2, 0.82]}><planeGeometry args={[16, 2.6]} /><meshStandardMaterial color="#a8d4f0" transparent opacity={0.28} roughness={0.2} /></mesh>
       {Array.from({ length: 70 }, (_, i) => <mesh key={i} position={[-7.5 + r() * 15, -4 + r() * 4, 0.83]} rotation={[0, 0, r() * 3]}><planeGeometry args={[0.1 + r() * 0.3, 0.02 + r() * 0.04]} /><meshBasicMaterial color="#e8f6ff" transparent opacity={0.8} /></mesh>)}
