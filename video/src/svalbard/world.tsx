@@ -125,7 +125,6 @@ export const VaultHall: React.FC<{ t: number; racks?: boolean; len?: number }> =
         {[0.3, 0.8, 1.3, 1.8, 2.3, 2.8].map((y, i) => <Bx key={i} g={[0.9, 0.05, len + 2]} p={[s * 2.45, y, -len / 2 + 3]} m={M("#7a8694", null, 0.4, undefined, 1, { metalness: 0.7 })} />)}
       </group>)}
         {COUNTRY_KEYS.map((k) => <Boxes key={k} mats={meshes[k]} k={k} />)}</> : null}
-      <fog attach="fog" args={["#cfe4f6", 4, 30]} />
       <hemisphereLight args={["#cfe4ff", "#3a4658", 0.8]} />
     </group>
   );
