@@ -1,0 +1,133 @@
+import * as THREE from "three";
+import React, { useLayoutEffect } from "react";
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, useDelayRender } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
+import { PostFX } from "../hotel/PostFX";
+import { loadFonts } from "../full/fonts";
+import { OUT, LOOKS } from "../full/paint";
+import { loadModels } from "../japan/models";
+import { loadPh, Ph } from "../showcase/ph";
+import { Char, ShotAge, Bx, Cy, Sp, M, Glow, type V3 } from "../eiffel/kit";
+import { facePerf, type FaceKey } from "../full/face";
+import { stx } from "../showcase/tx";
+import { Env } from "../jar/pot";
+import { sfx } from "../sfx";
+import { ArcticHill, MountainCutaway, VaultHall, SeedTable, NumBoard, WreckedBank, SproutField, ThreatMap, NewspaperDesk, JarPair, ridge } from "./world";
+import "./tx3";
+import timing from "../svalbard-vault/timing.json";
+
+export const FPS = 30;
+export const SV_TOTAL = (timing as any).total as number;
+const SENT = (timing as any).sentences as { text: string; start: number; end: number; words: { w: string; t0: number; t1: number }[] }[];
+const ST = SENT.map((s) => s.start);
+
+// extra characters (toon looks cloned from the existing kit)
+const mk = (name: string, base: string, o: any) => { if (!LOOKS[name]) LOOKS[name] = { ...(LOOKS as any)[base], ...o, toon: true }; };
+mk("engA", "jo", { hat: "cap", hatColor: "#f08a1a", shirt: "#e8782a", shirtShade: "#a84a14", shirtHi: "#ffa860", pattern: "stripes" });
+mk("engB", "coupon", { hat: "cap", hatColor: "#f2d030", shirt: "#3a6ab8", shirtShade: "#24448a", shirtHi: "#7aa0e0" });
+mk("sciA", "granny", { shirt: "#f2f4f6", shirtShade: "#c8ccd4", shirtHi: "#ffffff", pattern: undefined });
+mk("sciB", "sam", { shirt: "#f2f4f6", shirtShade: "#c8ccd4", shirtHi: "#ffffff", pattern: undefined, glasses: true });
+mk("guard", "honestC", { hat: "cap", hatColor: "#2a3a5a", shirt: "#3a4a6a", shirtShade: "#24304a", shirtHi: "#6a7aa0" });
+
+type Cam = { p: V3; l: V3; fov: number; roll?: number };
+const lv = (a: number[], b: number[], k: number) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k] as V3;
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sm = (x: number) => x * x * (3 - 2 * x);
+const ez = (u: number) => { const k = clamp(u); return 0.55 * k + 0.45 * sm(k); };
+const K = (l: [number, string][]): FaceKey[] => l.map(([t, e]) => ({ t, e }));
+const TINT = "#e8f0ff"; const TINTW = "#fff0dc";
+const ch = (id: string, look: string, t: number, p: V3, c: V3, seed: number, keys: FaceKey[], extra: Partial<React.ComponentProps<typeof Char>> = {}) =>
+  <Char key={id} look={look} t={t} p={p} cam={c} scale={1.15} tint={TINT} seed={seed} face={facePerf(keys, t, seed)} {...extra} />;
+
+const O = { hill: 0, cut: 200, hall: 400, table: 600, map: 800, news: 1000, syr: 1200, field: 1400, jars: 1600, count: 1800 };
+const bg = (c: string, fogc: string, n = 40, f = 160) => <><color attach="background" args={[c]} /><fog attach="fog" args={[fogc, n, f]} /></>;
+type Shot = { id: string; at: number; off: number; cam: (u: number, t: number) => Cam; render: (t: number, c: V3) => React.ReactNode; fx?: { range?: number; bokeh?: number; sat?: number; contrast?: number } };
+
+const HILL = (t: number, c: V3, extra?: React.ReactNode) => <>{bg("#070d22", "#0e1838", 60, 240)}<ArcticHill t={t} />{extra}</>;
+const SHOTS: Shot[] = [
+  { id: "estab", at: 0, off: O.hill, cam: (u) => ({ p: lv([-16, 13, 30], [-6, 6.4, 17], ez(u)), l: lv([0, 4.4, -9], [0, 4.0, -9], u), fov: 54 }), render: (t) => HILL(t, [0, 0, 0]) },
+  { id: "cutaway", at: 3.3, off: O.cut, cam: (u) => ({ p: lv([-3, -2.4, 13], [1.5, -2.4, 11], ez(u)), l: lv([-1, -2.6, 0], [2, -2.6, 0], u), fov: 54 }), render: (t) => <>{bg("#0d1630", "#16224a", 20, 60)}<MountainCutaway t={t} /><Env dusk={1} /></> },
+  { id: "door", at: 7.0, off: O.hill, cam: (u) => ({ p: lv([2.5, 4.4, 4], [0.8, 4.3, 0.6], ez(u)), l: [0, 4.6, -6.4], fov: 56 }), render: (t) => HILL(t, [0, 0, 0], ch("engA", "engA", t, [-2.6, 3.2, -3.6], [2, 4.4, 3], 3, K([[0, "grin"]]), { scale: 1.2 })) },
+  { id: "map", at: ST[1] + 3.6, off: O.map, cam: (u) => ({ p: lv([0, 0.5, 11], [0, 0.3, 8.8], ez(u)), l: [0, 0, 0], fov: 50 }), render: (t) => <>{bg("#2a1c10", "#2a1c10", 30, 80)}<ThreatMap k={0} /><NumBoard value={2008} digits={4} p={[0, -4.4, 0.4]} s={1.1} /><hemisphereLight args={["#fff0d8", "#4a3020", 1.1]} /><pointLight color="#ffe6b0" intensity={80} distance={30} decay={1.5} position={[2, 3, 9]} /></> },
+  { id: "hall", at: ST[2], off: O.hall, cam: (u) => ({ p: lv([0.4, 1.7, 7.6], [0.2, 1.6, 1.6], ez(u)), l: lv([0, 1.6, -8], [0, 1.6, -9], u), fov: 62 }), render: (t) => <>{bg("#b8d4ea", "#cfe4f6", 4, 30)}<VaultHall t={t} /></> },
+  { id: "seeds", at: ST[2] + 3.4, off: O.table, cam: (u) => ({ p: lv([-0.4, 1.9, 4.2], [1.0, 1.7, 3.4], ez(u)), l: lv([-0.2, 1.0, 0.1], [1.3, 1.0, 0.1], u), fov: 52 }), render: (t, c) => <>{bg("#2a3a46", "#2a3a46", 12, 50)}<SeedTable />{ch("engA", "engA", t, [-0.6, 0, -1.6], c, 11, K([[0, "neutral"], [ST[2] + 4.9, "laugh"]]), { tint: TINTW, face: facePerf(K([[0, "neutral"], [ST[2] + 4.9, "laugh"]]), t, 11) })}<Ph id="wooden_display_shelves_01" p={[-3.8, 0, -2.6]} h={2.8} /><Ph id="vintage_cabinet_01" p={[3.8, 0, -2.6]} h={2.4} /><hemisphereLight args={["#e8f0ff", "#3a4658", 0.9]} /><pointLight color="#ffe6b0" intensity={60} distance={20} decay={1.5} position={[0, 4, 3]} /></> },
+  { id: "threats", at: ST[3], off: O.map, cam: (u) => ({ p: lv([0, 0.2, 11.5], [0, 0.4, 9.4], ez(u)), l: [0, 0, 0], fov: 50 }), render: (t) => { const k = clamp((t - ST[3] - 0.8) / 4.6); return <>{bg("#2a1c10", "#2a1c10", 30, 80)}<ThreatMap k={k} /><hemisphereLight args={["#fff0d8", "#4a3020", 1.1]} /><pointLight color="#ffe6b0" intensity={80} distance={30} decay={1.5} position={[2, 3, 9]} /></>; } },
+  { id: "jars", at: ST[3] + 4.0, off: O.jars, cam: (u) => ({ p: lv([0.5, 2.2, 5.2], [0.2, 1.8, 3.9], ez(u)), l: [0, 1.1, 0], fov: 50 }), render: (t, c) => <>{bg("#2a3a46", "#2a3a46", 12, 50)}<JarPair />{ch("sciB", "sciB", t, [0, 0, -1.2], c, 21, K([[0, "worried"], [ST[3] + 5.5, "relieved"]]), { tint: TINTW })}<Ph id="wooden_display_shelves_01" p={[-3.6, 0, -2.4]} h={2.8} /><hemisphereLight args={["#e8f0ff", "#3a4658", 0.9]} /><pointLight color="#ffe6b0" intensity={70} distance={20} decay={1.5} position={[0, 4, 3]} /></> },
+  { id: "rock", at: ST[4], off: O.hill, cam: (u) => ({ p: lv([-12, 5.6, -0.5], [-8, 5.4, 1.5], ez(u)), l: [0, 4.0, -8], fov: 56 }), render: (t, c) => HILL(t, c, <>{ch("engA", "engA", t, [-4.0, 3.2, -4.6], c, 3, K([[0, "grin"]]))}{ch("engB", "engB", t, [-2.5, 3.2, -4.4], c, 4, K([[0, "smug"]]))}</>) },
+  { id: "frost", at: ST[4] + 3.4, off: O.cut, cam: (u) => ({ p: lv([-6, -2.4, 9], [-6.6, -2.2, 6.6], ez(u)), l: [-6.6, -2.2, 0], fov: 50 }), render: (t) => <>{bg("#0d1630", "#16224a", 20, 60)}<MountainCutaway t={t} reveal={clamp((t - ST[4] - 3.4) / 2.4)} /><Env dusk={1} /></> },
+  { id: "boxes", at: ST[5], off: O.hall, cam: (u) => ({ p: lv([-0.4, 1.5, 3.2], [-0.2, 1.4, 1.8], ez(u)), l: [-2.45, 1.3, -1.0], fov: 54 }), render: (t, c) => <>{bg("#b8d4ea", "#cfe4f6", 4, 30)}<VaultHall t={t} />{ch("engB", "engB", t, [0.3, 0, -0.8], c, 31, K([[0, "smile"]]), { tint: TINTW })}</> },
+  { id: "safe", at: ST[5] + 3.4, off: O.hall, cam: (u) => ({ p: lv([2.2, 1.6, 2.6], [1.2, 1.6, 1.0], ez(u)), l: [-2.3, 1.6, -3.0], fov: 56 }), render: (t, c) => <>{bg("#b8d4ea", "#cfe4f6", 4, 30)}<VaultHall t={t} />{ch("guard", "guard", t, [1.2, 0, -1.2], c, 33, K([[0, "deadpan"], [ST[5] + 4.2, "smug"]]), { tint: TINTW })}</> },
+  { id: "yawn", at: ST[6], off: O.hall, cam: (u) => ({ p: lv([0.6, 1.6, 5.4], [0.3, 1.5, 4.2], ez(u)), l: [0, 1.4, -1.0], fov: 54 }), render: (t, c) => <>{bg("#b8d4ea", "#cfe4f6", 4, 30)}<VaultHall t={t} racks={false} len={20} /><Ph id="modern_arm_chair_01" p={[0.2, 0, 0.0]} h={1.2} r={Math.PI} />{ch("guard", "guard", t, [0.2, 0, -0.7], c, 41, K([[0, "sleepy"], [ST[6] + 1.2, "laugh"]]), { tint: TINTW })}<mesh position={[2.9, 2.4, -1.5]} rotation={[0, -Math.PI / 2, 0]}><circleGeometry args={[0.5, 32]} /><meshStandardMaterial map={stx("clock")} roughness={0.4} /></mesh></> },
+  { id: "year", at: ST[7], off: O.count, cam: (u) => ({ p: lv([0, 0.2, 9], [0, 0.1, 6.6], ez(u)), l: [0, 0, 0], fov: 50 }), render: (t) => { const k = clamp((t - ST[7] - 1.0) / 0.6); const v = k < 0.5 ? 2008 : 2015; return <>{bg("#10141e", "#10141e", 20, 60)}<NumBoard value={v} digits={4} s={1.5} /><spotLight color="#ffe6b0" intensity={260} position={[0, 4, 6]} angle={0.6} penumbra={0.5} decay={1.4} /><hemisphereLight args={["#6a78a8", "#1a1a26", 0.5]} /></>; } },
+  { id: "bank", at: ST[8], off: O.syr, cam: (u) => ({ p: lv([-1.0, 2.4, 7.4], [0.4, 2.0, 5.6], ez(u)), l: [0.4, 1.6, -3], fov: 58 }), render: (t, c) => <>{bg("#8a7a62", "#a89878", 8, 36)}<WreckedBank t={t} />{ch("sciA", "sciA", t, [-0.9, 0, -0.6], c, 51, K([[0, "worried"], [ST[8] + 2.8, "sad"]]), { tint: TINTW })}{ch("sciB", "sciB", t, [1.3, 0, -1.2], c, 52, K([[0, "worried"], [ST[8] + 3.2, "sad"]]), { tint: TINTW })}</> },
+  { id: "ask", at: ST[8] + 4.6, off: O.syr, cam: (u) => ({ p: lv([-0.4, 1.9, 4.2], [0.2, 1.7, 3.4], ez(u)), l: [0, 1.6, -0.8], fov: 50 }), render: (t, c) => <>{bg("#8a7a62", "#a89878", 8, 36)}<WreckedBank t={t} />{ch("sciA", "sciA", t, [0, 0, -0.8], c, 51, K([[0, "hopeful"]]), { tint: TINTW, pose: "hold" })}</> },
+  { id: "carry", at: ST[9], off: O.hall, cam: (u) => ({ p: lv([1.4, 1.5, 6.2], [0.4, 1.5, 4.0], ez(u)), l: lv([0, 1.4, -3], [0, 1.4, -2], u), fov: 56 }), render: (t, c) => { const x = clamp((t - ST[9]) / 4.2); return <>{bg("#b8d4ea", "#cfe4f6", 4, 30)}<VaultHall t={t} />{ch("engA", "engA", t, [-0.6, 0, 3.0 - x * 8], c, 61, K([[0, "determined"]]), { tint: TINTW, pose: "walk", handR: <Bx g={[0.46, 0.3, 0.36]} p={[0, -0.1, 0.1]} m={M("#24272e", null, 0.6)} /> })}</>; } },
+  { id: "plant", at: ST[9] + 2.9, off: O.field, cam: (u) => ({ p: lv([-4, 2.6, 7], [-2, 2.2, 5.2], ez(u)), l: [0, 0.6, -1], fov: 58 }), render: (t, c) => <>{bg("#b8dcf4", "#d8ecf8", 30, 120)}<SproutField t={t} />{ch("sciA", "sciA", t, [-1.2, 0, 0.6], c, 71, K([[0, "happy"]]), { tint: TINTW, pose: "point" })}{ch("sciB", "sciB", t, [1.0, 0, 0.2], c, 72, K([[0, "grin"]]), { tint: TINTW })}<Env /></> },
+  { id: "first", at: ST[10], off: O.count, cam: (u) => ({ p: lv([0, 0.1, 9], [0, 0.0, 6.4], ez(u)), l: [0, 0, 0], fov: 50 }), render: (t) => <>{bg("#10141e", "#10141e", 20, 60)}<NumBoard value={clamp((t - ST[10] - 1.3) / 0.3) > 0.5 ? 1 : 0} digits={1} s={2.2} /><spotLight color="#ffe6b0" intensity={300} position={[0, 4, 6]} angle={0.6} penumbra={0.5} decay={1.4} /><hemisphereLight args={["#6a78a8", "#1a1a26", 0.5]} /></> },
+  { id: "news", at: ST[11], off: O.news, cam: (u) => ({ p: lv([0.4, 3.2, 3.6], [0.1, 2.5, 2.4], ez(u)), l: [0, 0.95, 0.1], fov: 46 }), render: (t) => <>{bg("#1a1814", "#1a1814", 12, 50)}<NewspaperDesk /><spotLight color="#ffe6b0" intensity={220} position={[0, 5, 3]} angle={0.7} penumbra={0.5} decay={1.4} castShadow /><hemisphereLight args={["#6a7088", "#2a2418", 0.5]} /></> },
+  { id: "calm", at: ST[11] + 3.0, off: O.hill, cam: (u) => ({ p: lv([6, 4.6, 5.4], [3.4, 4.5, 2.6], ez(u)), l: [-0.5, 4.4, -7], fov: 54 }), render: (t, c) => HILL(t, c, <>{ch("engA", "engA", t, [3.2, 3.2, -4.2], c, 3, K([[0, "smile"]]))}{ch("engB", "engB", t, [1.6, 3.2, -4.4], c, 4, K([[0, "smug"]]))}</>) },
+  { id: "spare", at: ST[12], off: O.hall, cam: (u) => ({ p: lv([0, 1.8, 2.6], [0, 1.9, 7.6], ez(u)), l: lv([0, 1.6, -8], [0, 1.6, -3], u), fov: 62 }), render: (t) => <>{bg("#b8d4ea", "#cfe4f6", 4, 30)}<VaultHall t={t} /></> },
+  { id: "cutwide", at: ST[12] + 3.8, off: O.cut, cam: (u) => ({ p: lv([0, -2.4, 12], [0, -2.4, 17], ez(u)), l: [0, -2.6, 0], fov: 54 }), render: (t) => <>{bg("#0d1630", "#16224a", 20, 60)}<MountainCutaway t={t} /><Env dusk={1} /></> },
+  { id: "end", at: ST[12] + 7.4, off: O.hill, cam: (u) => ({ p: lv([-6, 6.4, 17], [-16, 13, 30], ez(u)), l: [0, 4.2, -9], fov: 54 }), render: (t) => HILL(t, [0, 0, 0]) },
+];
+const shotIdx = (t: number) => { let k = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i].at) k = i; return k; };
+const Rig: React.FC<{ p: number[]; l: number[]; fov: number; roll: number }> = ({ p, l, fov, roll }) => { const c = useThree((s) => s.camera) as THREE.PerspectiveCamera; useLayoutEffect(() => { c.fov = fov; c.near = 0.1; c.far = 600; c.updateProjectionMatrix(); c.position.set(p[0], p[1], p[2]); c.up.set(0, 1, 0); c.lookAt(l[0], l[1], l[2]); c.rotateZ(roll); c.updateMatrixWorld(); }); return null; };
+const chunks = (() => { const out: { t0: number; t1: number; words: { w: string; t0: number }[] }[] = []; SENT.forEach((s) => { let cur: { w: string; t0: number; t1: number }[] = []; s.words.forEach((w, i) => { cur.push(w); const end = /[.,!?:]$/.test(w.w) || cur.length >= 3 || i === s.words.length - 1; if (end) { out.push({ t0: cur[0].t0, t1: w.t1, words: cur.map((c) => ({ w: c.w, t0: c.t0 })) }); cur = []; } }); }); return out; })();
+const Captions: React.FC<{ t: number }> = ({ t }) => {
+  let ci = -1; for (let i = 0; i < chunks.length; i++) if (chunks[i].t0 <= t + 0.02) ci = i;
+  if (ci < 0) return null; const c = chunks[ci]; const nxt = chunks[ci + 1]; if (t > c.t1 + 0.28 && !(nxt && nxt.t0 - c.t1 < 0.1)) return null;
+  const cur = c.words.reduce((a, w, i) => (w.t0 <= t + 0.02 ? i : a), 0);
+  return (
+    <div style={{ position: "absolute", left: 40, right: 40, bottom: 330, textAlign: "center", fontFamily: "'Lilita One', sans-serif", fontSize: 88, lineHeight: 1.05, color: "#fff", WebkitTextStroke: "11px #1a1014", paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(0,0,0,.4)" }}>
+      {c.words.map((w, i) => <span key={i} style={{ display: "inline-block", marginRight: 20, color: i === cur ? "#ffd84a" : "#fff", transform: i === cur ? `scale(${1 + 0.1 * Math.max(0, 1 - (t - w.t0) / 0.18)})` : "none" }}>{w.w.replace(/[“”"]/g, "")}</span>)}
+    </div>
+  );
+};
+export const useAssets = () => {
+  const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
+  React.useEffect(() => { const h = delayRender("assets"); Promise.all([loadFonts(), loadModels(), loadPh(["wooden_display_shelves_01", "vintage_cabinet_01", "modern_arm_chair_01", "brass_pan_01", "jug_01", "tea_set_01", "wooden_bowl_01", "potted_plant_02", "potted_plant_04"])]).then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
+  return ok;
+};
+const SND = (cat: string, i: number, at: number, vol: number) => <Sequence key={`${cat}${i}${at}`} from={Math.max(0, Math.round(at * FPS))} layout="none"><Audio src={staticFile(sfx(cat, i))} volume={vol} /></Sequence>;
+export const SvalbardVideo: React.FC = () => {
+  OUT.k = 1.35;
+  const f = useCurrentFrame(); const { width, height } = useVideoConfig(); const t = f / FPS; const ok = useAssets();
+  if (!ok) return <AbsoluteFill style={{ background: "#070d22" }} />;
+  const si = shotIdx(t); const S = SHOTS[si]; const d = (SHOTS[si + 1]?.at ?? SV_TOTAL) - S.at; const s = t - S.at; const u = clamp(s / d);
+  const cam = S.cam(u, t); const ox = S.off; const jit = (a: number) => Math.sin(t * 0.9 + a) * 0.012;
+  const p: V3 = [cam.p[0] + ox + jit(0), cam.p[1] + jit(1), cam.p[2] + jit(2)]; const l: V3 = [cam.l[0] + ox, cam.l[1] + jit(3) * 0.5, cam.l[2]];
+  const focus = new THREE.Vector3(...p).distanceTo(new THREE.Vector3(...l)); const local: V3 = [p[0] - ox, p[1], p[2]];
+  const duck = (fr: number) => { const tt = fr / FPS; for (const x of SENT) if (tt > x.start - 0.25 && tt < x.end + 0.35) return 0.05; return 0.1; };
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: cam.fov, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={cam.fov} roll={(cam.roll ?? 0) + Math.sin(t * 0.6) * 0.004} />
+        <ShotAge.Provider value={s}><group position={[ox, 0, 0]} key={S.id}>{S.render(t, local)}</group></ShotAge.Provider>
+        <PostFX focus={Math.min(focus, 60)} range={Math.max(2.2, focus * 0.7)} bokeh={1.8} frame={f} grain={0.16} contrast={0.12} sat={0.16} />
+      </ThreeCanvas>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 52%, rgba(4,6,14,.42) 100%)" }} />
+      <Captions t={t} />
+      <Audio src={staticFile("svalbard-vault/narration.wav")} volume={1} />
+      <Audio src={staticFile("music_cc0/snowfall.mp3")} volume={duck} />
+      <Audio src={staticFile(sfx("wind_howl", 0))} volume={0.18} loop />
+      {SHOTS.slice(1).map((x, i) => SND("whoosh", i, x.at - 0.12, 0.22))}
+      {SND("clock_tick", 0, ST[6] + 0.2, 0.3)}{SND("paper_page", 0, ST[11] + 0.1, 0.35)}{SND("pop_click_ui", 0, ST[7] + 1.0, 0.4)}{SND("pop_click_ui", 1, ST[10] + 1.3, 0.4)}{SND("impact_hit", 0, ST[4] + 0.2, 0.3)}
+    </AbsoluteFill>
+  );
+};
+export const SvalbardThumb: React.FC = () => {
+  OUT.k = 1.35; const { width, height } = useVideoConfig(); const ok = useAssets();
+  if (!ok) return <AbsoluteFill style={{ background: "#070d22" }} />;
+  const t = 2; const p: V3 = [-5, 5.2, 14]; const l: V3 = [0, 4.0, -9]; const c = p;
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 54, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={54} roll={0} />
+        {HILL(t, c, <>{ch("engA", "engA", t, [-2.4, 3.2, -3.2], c, 3, K([[0, "grin"]]), { scale: 1.25 })}{ch("engB", "engB", t, [-0.6, 3.2, -3.0], c, 4, K([[0, "smug"]]), { scale: 1.2 })}</>)}
+        <PostFX focus={19} range={14} bokeh={1.4} frame={0} grain={0.14} contrast={0.12} sat={0.18} />
+      </ThreeCanvas>
+    </AbsoluteFill>
+  );
+};
+export { ridge };
