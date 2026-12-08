@@ -172,7 +172,7 @@ export const NumBoard: React.FC<{ value: number; digits?: number; p?: V3; s?: nu
     <group position={p} scale={s}>
       <Bx g={[digits * 0.95 + 0.5, 1.5, 0.3]} p={[0, 0, 0]} m={M("#3a2a1a", stx("planks", 0.6, 0.3), 0.5)} />
       <Bx g={[digits * 0.95 + 0.3, 1.3, 0.1]} p={[0, 0, 0.16]} m={M("#c8a050", null, 0.35, undefined, 1, { metalness: 0.7 })} />
-      {str.split("").map((d, i) => <mesh key={i} position={[(i - (digits - 1) / 2) * 0.95, 0, 0.23]}><planeGeometry args={[0.85, 1.15]} /><meshStandardMaterial map={sx3("dig" + d)} roughness={0.4} emissive="#222" emissiveIntensity={0.2} /></mesh>)}
+      {str.split("").map((d, i) => <mesh key={i} position={[(i - (digits - 1) / 2) * 0.95, 0, 0.23]}><planeGeometry args={[0.85, 1.15]} /><meshStandardMaterial map={sx3("dig" + d)} roughness={0.4} emissive="#ffffff" emissiveMap={sx3("dig" + d)} emissiveIntensity={0.7} /></mesh>)}
       {label ? <Bx g={[digits * 0.95, 0.3, 0.04]} p={[0, -0.95, 0.2]} m={M("#f4efe0", null, 0.7)} /> : null}
     </group>
   );
@@ -211,7 +211,7 @@ const Leaf = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurve
 export const SproutField: React.FC<{ t: number }> = ({ t }) => {
   const r = rnd(7);
   const ref = React.useRef<THREE.InstancedMesh>(null); const N = 900;
-  React.useLayoutEffect(() => { const m = ref.current; if (!m) return; const mat = new THREE.Matrix4(); const q = new THREE.Quaternion(); const e = new THREE.Euler(); const rr = rnd(2); for (let i = 0; i < N; i++) { const row = i % 18, col = Math.floor(i / 18); e.set(-0.6 + rr() * 0.3, rr() * 6.3, 0.2 * (rr() - 0.5)); q.setFromEuler(e); const sc = 0.7 + rr() * 0.7; mat.compose(new THREE.Vector3(-8 + col * 0.34 + (rr() - 0.5) * 0.08, 0.04, -6 + row * 0.9 + (rr() - 0.5) * 0.06), q, new THREE.Vector3(sc, sc, sc)); m.setMatrixAt(i, mat); } m.instanceMatrix.needsUpdate = true; }, []);
+  React.useLayoutEffect(() => { const m = ref.current; if (!m) return; const mat = new THREE.Matrix4(); const q = new THREE.Quaternion(); const e = new THREE.Euler(); const rr = rnd(2); for (let i = 0; i < N; i++) { const row = i % 18, col = Math.floor(i / 18); e.set(-0.6 + rr() * 0.3, rr() * 6.3, 0.2 * (rr() - 0.5)); q.setFromEuler(e); const sc = 0.7 + rr() * 0.7; mat.compose(new THREE.Vector3(-8 + col * 0.34 + (rr() - 0.5) * 0.08, 0.04, -6 + row * 0.9 + (rr() - 0.5) * 0.06), q, new THREE.Vector3(sc * 0.55, sc * 0.55, sc * 0.55)); m.setMatrixAt(i, mat); } m.instanceMatrix.needsUpdate = true; }, []);
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[80, 60]} /><meshStandardMaterial map={sx3("fieldDirt", 14, 10)} roughness={0.95} /></mesh>
