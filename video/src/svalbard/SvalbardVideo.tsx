@@ -119,10 +119,27 @@ export const SvalbardVideo: React.FC = () => {
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 52%, rgba(4,6,14,.42) 100%)" }} />
       <Captions t={t} />
       <Audio src={staticFile("svalbard-vault/narration.wav")} volume={1} />
-      <Audio src={staticFile("music_cc0/snowfall.mp3")} volume={duck} />
-      <Audio src={staticFile(sfx("wind_howl", 0))} volume={0.18} loop />
-      {SHOTS.slice(1).map((x, i) => SND("whoosh", i, x.at - 0.12, 0.22))}
-      {SND("clock_tick", 0, ST[6] + 0.2, 0.3)}{SND("paper_page", 0, ST[11] + 0.1, 0.35)}{SND("pop_click_ui", 0, ST[7] + 1.0, 0.4)}{SND("pop_click_ui", 1, ST[10] + 1.3, 0.4)}{SND("impact_hit", 0, ST[4] + 0.2, 0.3)}
+      {/* music bed, looped so it never ends early; ducks under the voice */}
+      <Audio src={staticFile("music_cc0/snowfall.mp3")} volume={duck} loop />
+      {/* wind and blowing snow over the whole film, stronger outside */}
+      <Audio src={staticFile(sfx("wind_howl", 0))} volume={(fr) => { const tt = fr / FPS; const out = SHOTS[shotIdx(tt)].off === O.hill; return out ? 0.34 : 0.1; }} loop />
+      <Audio src={staticFile(sfx("wind_howl", 1))} volume={(fr) => (SHOTS[shotIdx(fr / FPS)].off === O.hill ? 0.2 : 0.04)} loop />
+      {SHOTS.slice(1).map((x, i) => SND("whoosh", i, x.at - 0.12, 0.2))}
+      {SND("whoosh", 3, 0.4, 0.25)}{SND("whoosh", 5, ST[4] + 0.1, 0.22)}
+      {/* door thunk and steel creak at the vault entrance, frost crackle in the cold shots */}
+      {SND("door_creak_slam", 0, 8.2, 0.45)}{SND("impact_hit", 1, 8.6, 0.3)}
+      {SND("metal_clang_soft", 0, ST[5] + 0.6, 0.18)}{SND("metal_clang_soft", 1, ST[5] + 4.2, 0.16)}
+      {/* seeds: rattle and rustle as the bowls come into view */}
+      {SND("cloth_rustle", 0, ST[2] + 3.5, 0.3)}{SND("cloth_rustle", 1, ST[2] + 5.0, 0.3)}{SND("pop_click_ui", 2, ST[2] + 5.4, 0.2)}
+      {/* clock ticks while the guard sleeps, counter clicks on the numbers, page turn for the paper */}
+      {[0, 1, 2, 3, 4].map((i) => SND("clock_tick", i, ST[6] + 0.2 + i * 1.0, 0.28))}
+      {SND("pop_click_ui", 0, ST[7] + 1.0, 0.4)}{SND("pop_click_ui", 1, ST[10] + 1.3, 0.4)}{SND("paper_page", 0, ST[11] + 0.1, 0.4)}
+      {/* distant rumble for the war in Syria */}
+      {SND("rumble_earthquake", 0, ST[8] + 0.1, 0.22)}{SND("heartbeat", 0, ST[8] + 3.0, 0.2)}
+      {/* footsteps in the snow while the box is carried, birds in the field, a soft chime at the end */}
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => <Sequence key={`fs${i}`} from={Math.round((ST[9] + 0.3 + i * 0.55) * FPS)} layout="none"><Audio src={staticFile(`japan/real_sfx/footsteps_snow_${i % 2 ? "432285" : "384423"}.mp3`)} volume={0.22} /></Sequence>)}
+      <Sequence from={Math.round((ST[9] + 2.9) * FPS)} durationInFrames={Math.round(3.0 * FPS)} layout="none"><Audio src={staticFile("japan/real_sfx/birds_morning_874864.mp3")} volume={0.3} /></Sequence>
+      {SND("impact_hit", 2, ST[4] + 0.2, 0.25)}{SND("chime_bell_small", 0, ST[12] + 9.5, 0.3)}
     </AbsoluteFill>
   );
 };
