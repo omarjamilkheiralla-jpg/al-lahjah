@@ -61,7 +61,7 @@ const Frame: React.FC<{ p: V3; w: number; h: number; tex: string; rot?: number }
 );
 
 /** the accounting office: warm wallpaper over teal wainscot, tall window with venetian blinds throwing real stripes of light, packed shelves, desk covered in props */
-export const DetailedOffice: React.FC<{ t: number }> = ({ t }) => {
+export const DetailedOffice: React.FC<{ t: number; char?: boolean; desk?: boolean }> = ({ t, char = true, desk = true }) => {
   const wallM = M("#ffffff", stx("wallpaper", 4, 1.4), 0.9); const wain = M("#ffffff", stx("wainscot", 6, 1), 0.7); const trim = M("#4a2c14", null, 0.5);
   const deskM = M("#ffffff", stx("planks", 1.2, 0.5), 0.45);
   const slats = Array.from({ length: 30 }, (_, i) => i);
@@ -98,7 +98,7 @@ export const DetailedOffice: React.FC<{ t: number }> = ({ t }) => {
       {/* ceiling light panels */}
       {[-3, 3].map((x) => [-3, 1].map((z) => <Bx key={`${x}${z}`} g={[1.8, 0.05, 0.8]} p={[x, 5.15, z]} m={M("#fffbe8", null, 0.3, "#fffbe8", 1.1)} cast={false} />))}
       {/* the desk */}
-      <group position={[0, 0, -2.1]}>
+      {desk ? <group position={[0, 0, -2.1]}>
         <Bx g={[4.8, 0.12, 1.9]} p={[0, 0.84, 0]} m={deskM} /><Bx g={[4.9, 0.05, 2.0]} p={[0, 0.79, 0]} m={trim} />
         <Bx g={[0.1, 0.78, 1.7]} p={[-2.3, 0.39, 0]} m={trim} /><Bx g={[0.1, 0.78, 1.7]} p={[2.3, 0.39, 0]} m={trim} /><Bx g={[4.5, 0.78, 0.08]} p={[0, 0.39, 0.85]} m={deskM} />
         {[-1.55, 1.55].map((x) => <group key={x} position={[x, 0, 0.86]}>{[0, 1, 2].map((k) => <group key={k} position={[0, 0.2 + k * 0.23, 0]}><Bx g={[1.2, 0.2, 0.04]} p={[0, 0, 0.0]} m={M("#7a4a26", stx("planks", 0.4, 0.2), 0.5)} /><Bx g={[0.28, 0.04, 0.05]} p={[0, 0, 0.04]} m={M("#d8b050", null, 0.3, undefined, 1, { metalness: 0.8 })} /></group>)}</group>)}
@@ -116,7 +116,7 @@ export const DetailedOffice: React.FC<{ t: number }> = ({ t }) => {
           <mesh position={[0.18, 0.26, 0.2]} rotation={[-Math.PI / 2 + 0.55, 0, 0]}><circleGeometry args={[0.285, 36]} /><meshStandardMaterial color="#d8f0ff" transparent opacity={0.28} roughness={0.02} metalness={0.1} /></mesh>
           <Cy r={0.028} h={0.55} p={[-0.2, 0.2, 0.46]} m={M("#4a2a14", null, 0.4)} rot={[0.9, 0, 0.5]} s={10} />
         </group>
-      </group>
+      </group> : null}
 
       {/* chairs: the clerk's chair casts its own shadow on the wall, a visitor chair waits in front */}
       <Ph id="modern_arm_chair_01" p={[0.15, 0, -3.75]} h={1.5} r={0} />
@@ -131,8 +131,10 @@ export const DetailedOffice: React.FC<{ t: number }> = ({ t }) => {
       <group position={[3.6, 0, 1.2]}><Cy r={0.2} h={0.06} p={[0, 0.03, 0]} m={M("#3a3a42", null, 0.4, undefined, 1, { metalness: 0.6 })} s={20} /><Cy r={0.018} h={1.7} p={[0, 0.9, 0]} m={M("#3a3a42", null, 0.4, undefined, 1, { metalness: 0.6 })} s={8} /><Cy r={0.26} rb={0.18} h={0.34} p={[0, 1.8, 0]} m={M("#f2e2b0", null, 0.8, "#ffe9a0", 0.9)} s={20} /><pointLight color="#ffdc98" intensity={9} distance={5} decay={1.7} position={[0, 1.7, 0]} /></group>
       <group position={[-3.2, 0.0, 1.8]}>{[0, 1, 2, 3].map((i) => <Cy key={i} r={0.015} h={0.9} p={[(i - 1.5) * 0.07, 0.45, 0]} m={M(["#2a3a6a", "#7a2a2a", "#2a2a2a", "#3a6a4a"][i], null, 0.5)} s={6} rot={[0, 0, (i - 1.5) * 0.04]} />)}<Cy r={0.14} rb={0.11} h={0.45} p={[0, 0.22, 0]} m={M("#6a4a8a", null, 0.45)} s={16} /></group>
       {/* the clerk, a visitor, shadow blobs */}
+      {char ? <>
       <Blob p={[0.1, 0.02, -3.0]} s={1.8} o={0.8} />
       <Char look="sam" t={t} p={[0.15, 0, -3.15]} cam={[1.7, 1.62, 0.7]} scale={1.2} tint="#fff0dc" seed={12} face={face("worried", t, 12)} pose="idle" handR={<group />} />
+      </> : null}
     </group>
   );
 };
