@@ -30,4 +30,4 @@ Would you trust a vault in a frozen mountain with the world's food? Sources: reg
 Vertical 1080x1920, NO TEXT (SvalbardThumb).
 
 ## Schedule
-NOT scheduled. Waiting for the user to see stills and the final video.
+SCHEDULED 2026-12-08 in Buffer: post id 6b1809570b5bd3b24d65afda, due 2026-12-08 16:00 US Eastern (= 2026-12-09 01:00 Dubai). Do NOT schedule again.
