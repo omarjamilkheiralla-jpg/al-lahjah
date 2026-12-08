@@ -39,6 +39,14 @@
       "status": "queued",
       "approved": {},
       "youtube_id": null
+    },
+    {
+      "id": "svalbard-vault",
+      "project": "projects/svalbard-vault",
+      "date": "2026-12-12",
+      "status": "queued",
+      "approved": {},
+      "youtube_id": null
     }
   ]
 }
