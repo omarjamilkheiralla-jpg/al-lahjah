@@ -4,9 +4,9 @@ import { sx5 } from "./tx5";
 import type { V3 } from "../eiffel/kit";
 
 /** a majestic night sky: equirect milky way + galaxies + nebulae, a ringed gas giant and a cratered moon, all unlit and fog-free */
-export const Cosmos: React.FC<{ r?: number; planets?: boolean; rot?: number; giant?: V3; moon?: V3; giantR?: number; moonR?: number }> = ({ r = 300, planets = true, rot = 0.6, giant = [-0.3 * 300, 0.32 * 300, -0.9 * 300], moon = [0.35 * 300, -0.12 * 300, -0.9 * 300], giantR = 26, moonR = 9 }) => (
+export const Cosmos: React.FC<{ r?: number; planets?: boolean; rot?: number; giant?: V3; moon?: V3; giantR?: number; moonR?: number; sphere?: boolean }> = ({ r = 300, planets = true, rot = 0.6, giant = [-0.3 * 300, 0.32 * 300, -0.9 * 300], moon = [0.35 * 300, -0.12 * 300, -0.9 * 300], giantR = 26, moonR = 9, sphere = true }) => (
   <group>
-    <mesh rotation={[0, rot, 0]}><sphereGeometry args={[r, 48, 28]} /><meshBasicMaterial map={sx5("cosmos")} side={THREE.BackSide} fog={false} depthWrite={false} /></mesh>
+    {sphere ? <mesh rotation={[0, rot, 0]}><sphereGeometry args={[r, 48, 28]} /><meshBasicMaterial map={sx5("cosmos")} side={THREE.BackSide} fog={false} depthWrite={false} /></mesh> : null}
     {planets ? <>
       <group position={giant} rotation={[0.25, 0, -0.3]}>
         <mesh><sphereGeometry args={[giantR, 48, 32]} /><meshBasicMaterial map={sx5("planetBands")} fog={false} /></mesh>
