@@ -53,7 +53,7 @@ export const Briefcase: React.FC<{ p: V3; r?: V3; s?: number; chain?: number }> 
   const piping = mat("#3a2010", null, 0.45);
   const links = React.useMemo(() => {
     const out: { pos: THREE.Vector3; rot: THREE.Euler }[] = []; const pts: THREE.Vector3[] = [new THREE.Vector3(0.33, 0.3, 0.0), new THREE.Vector3(0.42, 0.24, 0.03), new THREE.Vector3(0.5, 0.1, 0.07), new THREE.Vector3(0.58, 0.02, 0.12), new THREE.Vector3(0.7, 0.015, 0.2), new THREE.Vector3(0.84, 0.015, 0.16), new THREE.Vector3(0.98, 0.015, 0.24), new THREE.Vector3(1.1, 0.015, 0.3)];
-    const c = new THREE.CatmullRomCurve3(pts); const n = 34; for (let i = 0; i <= n; i++) { const u = i / n; const q = c.getPoint(u); const tg = c.getTangent(u); const e = new THREE.Euler(); const m = new THREE.Matrix4().lookAt(new THREE.Vector3(), tg, new THREE.Vector3(0, 1, 0)); e.setFromRotationMatrix(m); if (i % 2) e.z += Math.PI / 2; out.push({ pos: q, rot: e }); } return out;
+    const c = new THREE.CatmullRomCurve3(pts); const n = 22; for (let i = 0; i <= n; i++) { const u = i / n; const q = c.getPoint(u); const tg = c.getTangent(u); const e = new THREE.Euler(); const m = new THREE.Matrix4().lookAt(new THREE.Vector3(), tg, new THREE.Vector3(0, 1, 0)); e.setFromRotationMatrix(m); if (i % 2) e.z += Math.PI / 2; out.push({ pos: q, rot: e }); } return out;
   }, []);
   return (
     <group position={p} rotation={r} scale={s}>
@@ -74,7 +74,7 @@ export const Briefcase: React.FC<{ p: V3; r?: V3; s?: number; chain?: number }> 
       {/* the chain: a ring plate on the side, then dense links running down and across the surface to a leather wrist cuff */}
       {chain ? <>
         <mesh position={[0.318, 0.3, 0.0]} geometry={RB(0.02, 0.07, 0.07, 0.008)} material={brass} />
-        {links.map((l, i) => <mesh key={i} position={l.pos} rotation={l.rot} castShadow><torusGeometry args={[0.021, 0.0062, 8, 16]} /><meshStandardMaterial color="#8a6a34" roughness={0.3} metalness={0.95} /></mesh>)}
+        {links.map((l, i) => <mesh key={i} position={l.pos} rotation={l.rot} castShadow><torusGeometry args={[0.027, 0.007, 8, 16]} /><meshStandardMaterial color="#8a6a34" roughness={0.3} metalness={0.95} /></mesh>)}
         <group position={[1.13, 0.03, 0.31]} rotation={[PI / 2, 0, 0.4]}><mesh><torusGeometry args={[0.05, 0.016, 10, 28]} /><meshStandardMaterial color="#4a2a14" roughness={0.5} /></mesh><mesh position={[0.05, 0, 0]} geometry={RB(0.03, 0.026, 0.026, 0.006)} material={brass} /></group>
       </> : null}
     </group>
