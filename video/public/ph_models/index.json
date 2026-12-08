@@ -1017,5 +1017,964 @@
    "Rico Cilliers"
   ],
   "src": "https://polyhaven.com/a/dead_quiver_trunk"
+ },
+ "covered_car": {
+  "name": "Covered Car",
+  "cat": "props",
+  "by": [
+   "MP"
+  ],
+  "src": "https://polyhaven.com/a/covered_car"
+ },
+ "fancy_picture_frame_02": {
+  "name": "Fancy Picture Frame 02",
+  "cat": "decorative",
+  "by": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/fancy_picture_frame_02"
+ },
+ "modular_chainlink_fence": {
+  "name": "Modular Chainlink Fence",
+  "cat": "structures",
+  "by": [
+   "James Ray Cock",
+   "Amal Kumar"
+  ],
+  "src": "https://polyhaven.com/a/modular_chainlink_fence"
+ },
+ "wooden_crate_01": {
+  "name": "Wooden Crate 01",
+  "cat": "containers",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/wooden_crate_01"
+ },
+ "hanging_picture_frame_02": {
+  "name": "Hanging Picture Frame 02",
+  "cat": "decorative",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/hanging_picture_frame_02"
+ },
+ "mid_century_lounge_chair": {
+  "name": "Mid Century Lounge Chair",
+  "cat": "furniture",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/mid_century_lounge_chair"
+ },
+ "carved_wooden_elephant": {
+  "name": "Carved Wooden Elephant",
+  "cat": "props",
+  "by": [
+   "Greg Zaal"
+  ],
+  "src": "https://polyhaven.com/a/carved_wooden_elephant"
+ },
+ "WoodenTable_03": {
+  "name": "Wooden Table 03",
+  "cat": "furniture",
+  "by": [
+   "Gabriel Radi\u0107"
+  ],
+  "src": "https://polyhaven.com/a/WoodenTable_03"
+ },
+ "BarberShopChair_01": {
+  "name": "Barber Shop Chair 01",
+  "cat": "furniture",
+  "by": [
+   "Fernando Quinn"
+  ],
+  "src": "https://polyhaven.com/a/BarberShopChair_01"
+ },
+ "standing_picture_frame_01": {
+  "name": "Standing Picture Frame 01",
+  "cat": "decorative",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/standing_picture_frame_01"
+ },
+ "WoodenChair_01": {
+  "name": "Wooden Chair 01",
+  "cat": "furniture",
+  "by": [
+   "Jake Mobley"
+  ],
+  "src": "https://polyhaven.com/a/WoodenChair_01"
+ },
+ "painted_wooden_chair_01": {
+  "name": "Painted Wooden Chair 01",
+  "cat": "furniture",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/painted_wooden_chair_01"
+ },
+ "dead_tree_trunk": {
+  "name": "Dead Tree Trunk",
+  "cat": "nature",
+  "by": [
+   "Rob Tuytel"
+  ],
+  "src": "https://polyhaven.com/a/dead_tree_trunk"
+ },
+ "wooden_stool_02": {
+  "name": "Wooden Stool 02",
+  "cat": "seating",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/wooden_stool_02"
+ },
+ "gallinera_table": {
+  "name": "Gallinera Table",
+  "cat": "furniture",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/gallinera_table"
+ },
+ "modern_coffee_table_01": {
+  "name": "Modern Coffee Table 01",
+  "cat": "furniture",
+  "by": [
+   "Amin"
+  ],
+  "src": "https://polyhaven.com/a/modern_coffee_table_01"
+ },
+ "steel_frame_shelves_02": {
+  "name": "Steel Frame Shelves 02",
+  "cat": "furniture",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/steel_frame_shelves_02"
+ },
+ "modern_wooden_cabinet": {
+  "name": "Modern Wooden Cabinet",
+  "cat": "furniture",
+  "by": [
+   "Patrik Pangerl"
+  ],
+  "src": "https://polyhaven.com/a/modern_wooden_cabinet"
+ },
+ "wooden_bucket_02": {
+  "name": "Wooden Bucket 02",
+  "cat": "props",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/wooden_bucket_02"
+ },
+ "barrel_stove": {
+  "name": "Barrel Stove",
+  "cat": "industrial",
+  "by": [
+   "MP"
+  ],
+  "src": "https://polyhaven.com/a/barrel_stove"
+ },
+ "dining_chair_02": {
+  "name": "Dining Chair 02",
+  "cat": "furniture",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/dining_chair_02"
+ },
+ "standing_picture_frame_02": {
+  "name": "Standing Picture Frame 02",
+  "cat": "decorative",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/standing_picture_frame_02"
+ },
+ "drawer_cabinet": {
+  "name": "Drawer Cabinet",
+  "cat": "furniture",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/drawer_cabinet"
+ },
+ "hanging_picture_frame_03": {
+  "name": "Hanging Picture Frame 03",
+  "cat": "wall decoration",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/hanging_picture_frame_03"
+ },
+ "chinese_tea_table": {
+  "name": "Chinese Tea Table",
+  "cat": "table",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/chinese_tea_table"
+ },
+ "side_table_tall_01": {
+  "name": "Side Table Tall 01",
+  "cat": "furniture",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/side_table_tall_01"
+ },
+ "small_wooden_table_01": {
+  "name": "Small Wooden Table 01",
+  "cat": "furniture",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/small_wooden_table_01"
+ },
+ "dutch_ship_medium": {
+  "name": "Dutch Ship Medium",
+  "cat": "ships",
+  "by": [
+   "James Ray Cock",
+   "Rico Cilliers",
+   "Nicol\u00f2 Zubbini"
+  ],
+  "src": "https://polyhaven.com/a/dutch_ship_medium"
+ },
+ "wooden_bucket_01": {
+  "name": "Wooden Bucket 01",
+  "cat": "props",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/wooden_bucket_01"
+ },
+ "wooden_barrels_01": {
+  "name": "Wooden Barrels 01",
+  "cat": "containers",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/wooden_barrels_01"
+ },
+ "painted_wooden_chair_02": {
+  "name": "Painted Wooden Chair 02",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/painted_wooden_chair_02"
+ },
+ "wheelchair_01": {
+  "name": "Wheelchair 01",
+  "cat": "props",
+  "by": [
+   "Garreth Dean"
+  ],
+  "src": "https://polyhaven.com/a/wheelchair_01"
+ },
+ "CheeseBox_01": {
+  "name": "CheeseBox_01",
+  "cat": "props",
+  "by": [
+   "Gabriel Radi\u0107"
+  ],
+  "src": "https://polyhaven.com/a/CheeseBox_01"
+ },
+ "korean_fire_extinguisher_01": {
+  "name": "Korean Fire Extinguisher 01",
+  "cat": "industrial",
+  "by": [
+   "UM JOORIN"
+  ],
+  "src": "https://polyhaven.com/a/korean_fire_extinguisher_01"
+ },
+ "wooden_crate_02": {
+  "name": "Wooden Crate 02",
+  "cat": "containers",
+  "by": [
+   "James Ray Cock",
+   "Jurita Burger"
+  ],
+  "src": "https://polyhaven.com/a/wooden_crate_02"
+ },
+ "painted_wooden_stool": {
+  "name": "Painted Wooden Stool",
+  "cat": "seating",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/painted_wooden_stool"
+ },
+ "wooden_stool_01": {
+  "name": "Wooden Stool 01",
+  "cat": "seating",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/wooden_stool_01"
+ },
+ "folding_wooden_stool": {
+  "name": "Folding Wooden Stool",
+  "cat": "seating",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/folding_wooden_stool"
+ },
+ "steel_frame_shelves_03": {
+  "name": "Steel Frame Shelves 03",
+  "cat": "shelves",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/steel_frame_shelves_03"
+ },
+ "garden_hose_wall_mounted_01": {
+  "name": "Garden Hose Wall Mounted 01",
+  "cat": "wall decoration",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/garden_hose_wall_mounted_01"
+ },
+ "vintage_suitcase": {
+  "name": "Vintage Suitcase",
+  "cat": "decorative",
+  "by": [
+   "Maximilian Schuster"
+  ],
+  "src": "https://polyhaven.com/a/vintage_suitcase"
+ },
+ "gothic_coffee_table": {
+  "name": "Gothic Coffee Table",
+  "cat": "furniture",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/gothic_coffee_table"
+ },
+ "wooden_bookshelf_worn": {
+  "name": "Wooden Bookshelf Worn",
+  "cat": "furniture",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/wooden_bookshelf_worn"
+ },
+ "round_wooden_table_02": {
+  "name": "Round Wooden Table 02",
+  "cat": "furniture",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/round_wooden_table_02"
+ },
+ "brass_vase_01": {
+  "name": "Brass Vase 01",
+  "cat": "decorative",
+  "by": [
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/brass_vase_01"
+ },
+ "spray_paint_bottles": {
+  "name": "Spray Paint Bottles",
+  "cat": "props",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/spray_paint_bottles"
+ },
+ "modern_coffee_table_02": {
+  "name": "Modern Coffee Table 02",
+  "cat": "furniture",
+  "by": [
+   "Amin"
+  ],
+  "src": "https://polyhaven.com/a/modern_coffee_table_02"
+ },
+ "bar_chair_round_01": {
+  "name": "Bar Chair Round 01",
+  "cat": "seating",
+  "by": [
+   "Dairon Sanchez"
+  ],
+  "src": "https://polyhaven.com/a/bar_chair_round_01"
+ },
+ "magnifying_glass_01": {
+  "name": "Magnifying Glass 01",
+  "cat": "props",
+  "by": [
+   "Nazar Borodavka"
+  ],
+  "src": "https://polyhaven.com/a/magnifying_glass_01"
+ },
+ "planter_box_01": {
+  "name": "Planter Box 01",
+  "cat": "decorative",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/planter_box_01"
+ },
+ "industrial_wall_sconce": {
+  "name": "Industrial Wall Sconce",
+  "cat": "lighting",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/industrial_wall_sconce"
+ },
+ "painted_wooden_table": {
+  "name": "Painted Wooden Table",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/painted_wooden_table"
+ },
+ "painted_wooden_nightstand": {
+  "name": "Painted Wooden Nightstand",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/painted_wooden_nightstand"
+ },
+ "chinese_armchair": {
+  "name": "Chinese Armchair",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/chinese_armchair"
+ },
+ "brass_vase_04": {
+  "name": "Brass Vase 04",
+  "cat": "containers",
+  "by": [
+   "Rico Cilliers"
+  ],
+  "src": "https://polyhaven.com/a/brass_vase_04"
+ },
+ "hanging_picture_frame_01": {
+  "name": "Hanging Picture Frame 01",
+  "cat": "decorative",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/hanging_picture_frame_01"
+ },
+ "modular_pipes_plastic_01": {
+  "name": "Modular Pipes Plastic 01",
+  "cat": "industrial",
+  "by": [
+   "Amal Kumar"
+  ],
+  "src": "https://polyhaven.com/a/modular_pipes_plastic_01"
+ },
+ "wooden_candlestick": {
+  "name": "Wooden Candlestick",
+  "cat": "decorative",
+  "by": [
+   "Josh Dean"
+  ],
+  "src": "https://polyhaven.com/a/wooden_candlestick"
+ },
+ "ceramic_vase_03": {
+  "name": "Ceramic Vase 03",
+  "cat": "containers",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/ceramic_vase_03"
+ },
+ "ladder_sectioned_01": {
+  "name": "Ladder Sectioned 01",
+  "cat": "industrial",
+  "by": [
+   "MP"
+  ],
+  "src": "https://polyhaven.com/a/ladder_sectioned_01"
+ },
+ "postcard_set_01": {
+  "name": "Postcard Set 01",
+  "cat": "props",
+  "by": [
+   "James Ray Cock",
+   "Jurita Burger"
+  ],
+  "src": "https://polyhaven.com/a/postcard_set_01"
+ },
+ "bench_vice_01": {
+  "name": "Bench Vice 01",
+  "cat": "tools",
+  "by": [
+   "Yann Kervran",
+   "Antanas Kep"
+  ],
+  "src": "https://polyhaven.com/a/bench_vice_01"
+ },
+ "rusted_wheel_rim_02": {
+  "name": "Rusted Wheel Rim 02",
+  "cat": "industrial",
+  "by": [
+   "John Hutcheson"
+  ],
+  "src": "https://polyhaven.com/a/rusted_wheel_rim_02"
+ },
+ "pipe_wrench": {
+  "name": "Pipe Wrench",
+  "cat": "industrial",
+  "by": [
+   "Will Evarts"
+  ],
+  "src": "https://polyhaven.com/a/pipe_wrench"
+ },
+ "planter_box_02": {
+  "name": "Planter Box 02",
+  "cat": "containers",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/planter_box_02"
+ },
+ "carved_wooden_plate": {
+  "name": "Carved Wooden Plate",
+  "cat": "props",
+  "by": [
+   "Jan Martens"
+  ],
+  "src": "https://polyhaven.com/a/carved_wooden_plate"
+ },
+ "rusted_wheel_rim_01": {
+  "name": "Rusted Wheel Rim 01",
+  "cat": "industrial",
+  "by": [
+   "John Hutcheson"
+  ],
+  "src": "https://polyhaven.com/a/rusted_wheel_rim_01"
+ },
+ "wall_clock": {
+  "name": "Wall Clock",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "PierreB3D"
+  ],
+  "src": "https://polyhaven.com/a/wall_clock"
+ },
+ "portable_generator": {
+  "name": "Portable Generator",
+  "cat": "industrial",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/portable_generator"
+ },
+ "chinese_cabinet": {
+  "name": "Chinese Cabinet",
+  "cat": "shelves",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/chinese_cabinet"
+ },
+ "spinning_wheel_01": {
+  "name": "Spinning Wheel 01",
+  "cat": "props",
+  "by": [
+   "Sofia Pahaoja"
+  ],
+  "src": "https://polyhaven.com/a/spinning_wheel_01"
+ },
+ "vintage_oil_lamp": {
+  "name": "Vintage Oil Lamp",
+  "cat": "lighting",
+  "by": [
+   "Monsta3D"
+  ],
+  "src": "https://polyhaven.com/a/vintage_oil_lamp"
+ },
+ "industrial_coffee_table": {
+  "name": "Industrial Coffee Table",
+  "cat": "furniture",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/industrial_coffee_table"
+ },
+ "plastic_bottle_gallon": {
+  "name": "Plastic Bottle Gallon",
+  "cat": "containers",
+  "by": [
+   "Rahul Chaudhary"
+  ],
+  "src": "https://polyhaven.com/a/plastic_bottle_gallon"
+ },
+ "chinese_console_table": {
+  "name": "Chinese Console Table",
+  "cat": "table",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/chinese_console_table"
+ },
+ "binder_notebook": {
+  "name": "Binder Notebook",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "DaDrood"
+  ],
+  "src": "https://polyhaven.com/a/binder_notebook"
+ },
+ "planter_box_03": {
+  "name": "Planter Box 03",
+  "cat": "containers",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/planter_box_03"
+ },
+ "industrial_pipe_lamp": {
+  "name": "Industrial Pipe Lamp",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Mateusz Sadek"
+  ],
+  "src": "https://polyhaven.com/a/industrial_pipe_lamp"
+ },
+ "painted_wooden_cabinet_02": {
+  "name": "Painted Wooden Cabinet 02",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/painted_wooden_cabinet_02"
+ },
+ "multi_cleaner_bottle": {
+  "name": "Multi Cleaner Bottle",
+  "cat": "containers",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/multi_cleaner_bottle"
+ },
+ "chinese_stool": {
+  "name": "Chinese Stool",
+  "cat": "seating",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/chinese_stool"
+ },
+ "gallinera_chair": {
+  "name": "Gallinera Chair",
+  "cat": "furniture",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/gallinera_chair"
+ },
+ "hanging_industrial_lamp": {
+  "name": "Hanging Industrial Lamp",
+  "cat": "lighting",
+  "by": [
+   "Kuutti Siitonen"
+  ],
+  "src": "https://polyhaven.com/a/hanging_industrial_lamp"
+ },
+ "painted_wooden_bench": {
+  "name": "Painted Wooden Bench",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/painted_wooden_bench"
+ },
+ "hand_plane_no4": {
+  "name": "Hand Plane No4",
+  "cat": "tools",
+  "by": [
+   "Satyaki Mandal"
+  ],
+  "src": "https://polyhaven.com/a/hand_plane_no4"
+ },
+ "dining_table": {
+  "name": "Dining Table",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Aron \u0141yczek"
+  ],
+  "src": "https://polyhaven.com/a/dining_table"
+ },
+ "plastic_crate_02": {
+  "name": "Plastic Crate 02",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Fabi_G"
+  ],
+  "src": "https://polyhaven.com/a/plastic_crate_02"
+ },
+ "tool_cart": {
+  "name": "Tool Cart",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Savva Zakharov"
+  ],
+  "src": "https://polyhaven.com/a/tool_cart"
+ },
+ "chinese_sofa": {
+  "name": "Chinese Sofa",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/chinese_sofa"
+ },
+ "gothic_statue": {
+  "name": "Gothic Statue",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Benny Weimer"
+  ],
+  "src": "https://polyhaven.com/a/gothic_statue"
+ },
+ "painted_wooden_sofa": {
+  "name": "Painted Wooden Sofa",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/painted_wooden_sofa"
+ },
+ "bleach_bottle": {
+  "name": "Bleach Bottle",
+  "cat": "props",
+  "by": [
+   "James Ray Cock"
+  ],
+  "src": "https://polyhaven.com/a/bleach_bottle"
+ },
+ "vintage_radio_transceiver": {
+  "name": "Vintage Radio Transceiver",
+  "cat": "appliances",
+  "by": [
+   "Mateusz Sadek"
+  ],
+  "src": "https://polyhaven.com/a/vintage_radio_transceiver"
+ },
+ "painted_wooden_shelves": {
+  "name": "Painted Wooden Shelves",
+  "cat": "furniture",
+  "by": [
+   "Kirill Sannikov"
+  ],
+  "src": "https://polyhaven.com/a/painted_wooden_shelves"
+ },
+ "portable_cassette_player": {
+  "name": "Portable Cassette Player",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Mateusz Sadek"
+  ],
+  "src": "https://polyhaven.com/a/portable_cassette_player"
+ },
+ "bronze_shark_statue": {
+  "name": "Bronze Shark Statue",
+  "cat": "decorative",
+  "by": [
+   "Tina"
+  ],
+  "src": "https://polyhaven.com/a/bronze_shark_statue"
+ },
+ "wooden_ladder": {
+  "name": "Wooden Ladder",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Miroslav Turura"
+  ],
+  "src": "https://polyhaven.com/a/wooden_ladder"
+ },
+ "old_military_crate": {
+  "name": "Old Military Crate",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Jack Mava"
+  ],
+  "src": "https://polyhaven.com/a/old_military_crate"
+ },
+ "industrial_caged_sconce": {
+  "name": "Industrial Caged Sconce",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/industrial_caged_sconce"
+ },
+ "industrial_storage_cart": {
+  "name": "Industrial Storage Cart",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Jule Bielitz"
+  ],
+  "src": "https://polyhaven.com/a/industrial_storage_cart"
+ },
+ "plastic_crate_03": {
+  "name": "Plastic Crate 03",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Pacific Penguin"
+  ],
+  "src": "https://polyhaven.com/a/plastic_crate_03"
+ },
+ "plastic_crate_01": {
+  "name": "Plastic Crate 01",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "PierreB3D"
+  ],
+  "src": "https://polyhaven.com/a/plastic_crate_01"
+ },
+ "bronze_whale_statue": {
+  "name": "Bronze Whale Statue",
+  "cat": "decorative",
+  "by": [
+   "Tina"
+  ],
+  "src": "https://polyhaven.com/a/bronze_whale_statue"
+ },
+ "metal_toolbox": {
+  "name": "Metal Toolbox",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Mateusz Sadek"
+  ],
+  "src": "https://polyhaven.com/a/metal_toolbox"
+ },
+ "fire_alarm": {
+  "name": "Fire Alarm",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Slinc"
+  ],
+  "src": "https://polyhaven.com/a/fire_alarm"
+ },
+ "hand_truck": {
+  "name": "Hand Truck",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Mutanzom3D"
+  ],
+  "src": "https://polyhaven.com/a/hand_truck"
+ },
+ "portable_searchlight": {
+  "name": "Portable Searchlight",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Elijah Cragg"
+  ],
+  "src": "https://polyhaven.com/a/portable_searchlight"
+ },
+ "wooden_military_crate": {
+  "name": "Wooden Military Crate",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Prabhjinder Singh"
+  ],
+  "src": "https://polyhaven.com/a/wooden_military_crate"
+ },
+ "metal_stool_02": {
+  "name": "Metal Stool 02",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/metal_stool_02"
+ },
+ "metal_stool_01": {
+  "name": "Metal Stool 01",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/metal_stool_01"
+ },
+ "ammo_box": {
+  "name": "Ammo Box",
+  "cat": "industrial",
+  "by": [
+   "DanKit"
+  ],
+  "src": "https://polyhaven.com/a/ammo_box"
+ },
+ "wooden_ladder_02": {
+  "name": "Wooden Ladder 02",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "JN_3DPRINTINGNERD"
+  ],
+  "src": "https://polyhaven.com/a/wooden_ladder_02"
+ },
+ "portable_welding_cart": {
+  "name": "Portable Welding Cart",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Georgii Gorbunov"
+  ],
+  "src": "https://polyhaven.com/a/portable_welding_cart"
+ },
+ "vintage_telephone_wall_clock": {
+  "name": "Vintage Telephone Wall Clock",
+  "cat": "props",
+  "by": [
+   "Adrian C"
+  ],
+  "src": "https://polyhaven.com/a/vintage_telephone_wall_clock"
+ },
+ "bronze_ray_statue": {
+  "name": "Bronze Ray Statue",
+  "cat": "decorative",
+  "by": [
+   "Tina"
+  ],
+  "src": "https://polyhaven.com/a/bronze_ray_statue"
+ },
+ "adjustable_wrench": {
+  "name": "Adjustable Wrench",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Mateusz Sadek"
+  ],
+  "src": "https://polyhaven.com/a/adjustable_wrench"
+ },
+ "metal_stool_03": {
+  "name": "Metal Stool 03",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Flo Tasser"
+  ],
+  "src": "https://polyhaven.com/a/metal_stool_03"
+ },
+ "medical_box": {
+  "name": "Medical Box",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Ulan Cabanilla"
+  ],
+  "src": "https://polyhaven.com/a/medical_box"
+ },
+ "signal_flashlight": {
+  "name": "Signal Flashlight",
+  "cat": "collection: project_lighthouse",
+  "by": [
+   "Ji\u0159\u00ed Pt\u00e1\u010dek"
+  ],
+  "src": "https://polyhaven.com/a/signal_flashlight"
  }
 }
