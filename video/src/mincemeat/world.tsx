@@ -22,7 +22,7 @@ export const ChartArrow: React.FC<{ from: [number, number]; to: [number, number]
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   return (<group>
     <mesh geometry={geo}><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.75} roughness={0.4} /></mesh>
-    {kk > 0.02 ? <mesh position={tip} quaternion={q}><coneGeometry args={[0.1 * W / 4.2, 0.26 * W / 4.2, 14]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} roughness={0.4} /></mesh> : null}
+    {kk > 0.02 ? <mesh position={tip} quaternion={q}><coneGeometry args={[0.07 * W / 4.2, 0.18 * W / 4.2, 14]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} roughness={0.4} /></mesh> : null}
   </group>);
 };
 export const Pin: React.FC<{ p: V3; color: string; t: number; s?: number; pulse?: boolean }> = ({ p, color, t, s = 1, pulse = true }) => {
@@ -194,7 +194,7 @@ export const Room: React.FC<{ kind: RoomKind; t: number; chart?: boolean; desk?:
         <Ph id="binder_notebook" p={[-1.0, 0.95, 0.1]} h={0.06} r={0.4} /><Ph id="vintage_oil_lamp" p={[-1.5, 0.95, -0.2]} h={0.32} />
         <Ph id="WoodenChair_01" p={[0.2, 0, -1.4]} h={1.0} r={0.15} />
       </group> : null}
-      <Ph id="hanging_industrial_lamp" p={[0, 3.55, -2.6]} h={0.9} emissive={1.2} />
+      {desk ? <Ph id="hanging_industrial_lamp" p={[0, 3.55, -2.6]} h={0.9} emissive={1.2} /> : null}
       <hemisphereLight args={[kind === "berlin" ? "#c8d4e0" : "#ffe9c8", "#5a4a38", 0.3]} />
       <pointLight color={C.lamp} intensity={26} distance={16} decay={1.6} position={[0, 3.2, -2.4]} />
       <pointLight color={C.lamp} intensity={9} distance={10} decay={1.7} position={[1.6, 2.2, -4.8]} />
@@ -205,7 +205,7 @@ export const Room: React.FC<{ kind: RoomKind; t: number; chart?: boolean; desk?:
 
 /* ============================================================ sea, sky, submarine */
 export const Sea: React.FC<{ t: number; y?: number; size?: number; tint?: string; z?: number }> = ({ t, y = 0, size = 400, tint = "#9ab8d0", z = 0 }) => {
-  const m = React.useMemo(() => { const tx = sx6("seaWaves", 60, 60).clone(); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return new THREE.MeshStandardMaterial({ map: tx, color: tint, roughness: 0.3, metalness: 0.12, envMapIntensity: 1.2 }); }, [tint]);
+  const m = React.useMemo(() => { const tx = sx6("seaWaves", 60, 60).clone(); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return new THREE.MeshStandardMaterial({ map: tx, color: tint, roughness: 0.3, metalness: 0.12, envMapIntensity: 0.55 }); }, [tint]);
   if (m.map) { (m.map as THREE.Texture).repeat.set(60, 60); (m.map as THREE.Texture).offset.set(t * 0.012, t * 0.008); }
   return <mesh rotation={[-PI / 2, 0, 0]} position={[0, y, z]} receiveShadow><planeGeometry args={[size, size]} /><primitive object={m} attach="material" /></mesh>;
 };
@@ -261,7 +261,7 @@ export const HuelvaBeach: React.FC<{ t: number; floating?: boolean }> = ({ t, fl
       {houses.map((h, i) => <group key={i} position={[h.x, 0, h.z]}><Bx g={[h.w, h.h, h.d]} p={[0, h.h / 2, 0]} m={wallM} /><mesh position={[0, h.h + 0.5, 0]} rotation={[0, 0, PI / 4]} scale={[1, 1, h.d / h.w]}><boxGeometry args={[h.w * 0.72, h.w * 0.72, h.w]} /><primitive object={roofM} attach="material" /></mesh><Bx g={[0.5, 0.8, 0.05]} p={[0.4, 0.9, h.d / 2 + 0.03]} m={mat("#3a5a7a", null, 0.6)} /></group>)}
       <group position={[8, 0, -64]}><Bx g={[3, 12, 3]} p={[0, 6, 0]} m={wallM} /><Bx g={[2.2, 2.2, 2.2]} p={[0, 13, 0]} m={wallM} /><mesh position={[0, 15.4, 0]}><coneGeometry args={[1.8, 2.8, 4]} /><primitive object={roofM} attach="material" /></mesh><Bx g={[0.8, 1.2, 0.1]} p={[0, 13, 1.15]} m={mat("#1a1612", null, 0.8)} /></group>
       {/* the sunrise glow at the horizon */}
-      <Glow p={[-30, 6, -150]} s={160} c="#ffcf9a" o={0.55} /><Glow p={[-30, 6, -150]} s={60} c="#fff0d0" o={0.7} />
+      <Glow p={[-30, 6, -150]} s={160} c="#ffcf9a" o={0.3} /><Glow p={[-30, 6, -150]} s={60} c="#fff0d0" o={0.35} />
       {/* a small wooden rowing boat pulled up on the sand, with nets, oars and a lantern */}
       <group position={[7.5, 0, 0.5]} rotation={[0, -0.5, 0.04]}>
         <mesh position={[0, 0.5, 0]} scale={[2.6, 0.9, 1.05]} castShadow><sphereGeometry args={[1, 28, 14, 0, PI * 2, PI / 2, PI / 2]} /><meshStandardMaterial map={sx6("whitewash", 1, 1)} color="#4a7a9a" roughness={0.6} side={THREE.DoubleSide} /></mesh>
@@ -299,7 +299,7 @@ export const Cemetery: React.FC<{ t: number; plate?: number }> = ({ t, plate = 0
         <mesh position={[0, 1.18, 0]} castShadow><boxGeometry args={[1.4, 1.6, 0.3]} /><meshStandardMaterial map={sx6("headstoneFace")} roughness={0.55} /></mesh>
         <mesh position={[0, 2.0, 0]} scale={[1, 0.28, 0.2]}><sphereGeometry args={[0.7, 24, 12]} /><primitive object={stone} attach="material" /></mesh>
         <mesh position={[0, 0.78, 0.17]}><planeGeometry args={[1.0, 0.31]} /><meshStandardMaterial map={sx6("namePlate")} metalness={0.7} roughness={0.35} transparent opacity={plate} emissive="#a07820" emissiveIntensity={0.25 * plate} /></mesh>
-        {Array.from({ length: 11 }, (_, i) => <Tree key={i} name={["Flower_3_Clump", "Flower_4_Clump"][i % 2]} h={0.4 + (i % 3) * 0.08} p={[-0.7 + (i % 6) * 0.28, 0.2, 0.7 + Math.floor(i / 6) * 0.25]} ry={i} tint="#e8b84a" />)}
+        {Array.from({ length: 11 }, (_, i) => <Tree key={i} name={["Flower_3_Clump", "Flower_4_Clump"][i % 2]} h={0.3 + (i % 3) * 0.05} p={[-0.7 + (i % 6) * 0.28, 0.2, 0.7 + Math.floor(i / 6) * 0.25]} ry={i} tint="#e8b84a" />)}
         <Cy r={0.07} h={0.24} p={[0.95, 0.12, 0.7]} m={mat("#f0e8d0", null, 0.6)} s={14} /><Sp r={0.035} p={[0.95, 0.28, 0.7]} m={mat("#ffcf70", null, 0.3, { emissive: "#ffb040", emissiveIntensity: 2.4 })} /><Glow p={[0.95, 0.3, 0.7]} s={1.3} c="#ffb868" o={0.55 + 0.1 * Math.sin(t * 9)} />
         <pointLight color="#ffb868" intensity={4.5} distance={6} decay={1.8} position={[0.95, 0.5, 0.9]} />
       </group>
