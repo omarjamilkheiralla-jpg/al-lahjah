@@ -77,10 +77,11 @@ const Arc: React.FC<{ a: THREE.Vector3; b: THREE.Vector3; k: number; color: stri
   const total = (geo.index?.count ?? 0); geo.setDrawRange(0, Math.floor(total * Math.min(1, Math.max(0, k))));
   return <mesh geometry={geo}><meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} roughness={0.3} /></mesh>;
 };
+let EARTH: { earth: THREE.Texture; nrm: THREE.Texture; clouds: THREE.Texture } | null = null;
+/** preload the globe textures before the first frame (called from the asset loader, so the globe is never black) */
+export const loadEarth = async () => { if (EARTH) return; const l = new THREE.TextureLoader(); const [earth, nrm, clouds] = await Promise.all([l.loadAsync(staticFile("svalbard-vault/earth.jpg")), l.loadAsync(staticFile("svalbard-vault/earth_normal.jpg")), l.loadAsync(staticFile("svalbard-vault/earth_clouds.png"))]); earth.colorSpace = THREE.SRGBColorSpace; earth.anisotropy = 8; EARTH = { earth, nrm, clouds }; };
 export const Globe: React.FC<{ t: number; arcs?: number; labelK?: number }> = ({ t, arcs = 0 }) => {
-  const earth = React.useMemo(() => { const l = new THREE.TextureLoader(); const m = l.load(staticFile("svalbard-vault/earth.jpg")); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = 8; return m; }, []);
-  const nrm = React.useMemo(() => new THREE.TextureLoader().load(staticFile("svalbard-vault/earth_normal.jpg")), []);
-  const clouds = React.useMemo(() => new THREE.TextureLoader().load(staticFile("svalbard-vault/earth_clouds.png")), []);
+  const earth = EARTH!.earth; const nrm = EARTH!.nrm; const clouds = EARTH!.clouds;
   const pin = ll(78.2, 15.6, 3); const spots = [{ p: ll(30.4, 70.0, 3), c: "#4ab0ff", icon: "iconFlood" }, { p: ll(38.0, 24.0, 3), c: "#ff8a2a", icon: "iconFire" }, { p: ll(36.2, 37.2, 3), c: "#ff4a3a", icon: "iconWar" }];
   const q = React.useMemo(() => new THREE.Quaternion().setFromUnitVectors(pin.clone().normalize(), new THREE.Vector3(0.08, 0.5, 1).normalize()), []);
   const pulse = 1 + 0.25 * Math.sin(t * 4);
