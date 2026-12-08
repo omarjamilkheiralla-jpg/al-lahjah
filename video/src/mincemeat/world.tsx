@@ -248,7 +248,7 @@ export const HuelvaBeach: React.FC<{ t: number; floating?: boolean }> = ({ t, fl
       <Sea t={t} y={-0.03} size={600} z={303} tint="#8fb2c8" />
       {/* beach: ripple sand, a darker wet band, foam lines that slide in and out */}
       <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0, -30]} receiveShadow><planeGeometry args={[240, 70]} /><meshStandardMaterial map={sx6("sandRipples", 30, 10)} bumpMap={sx6("sandRipples", 30, 10)} bumpScale={1.2} roughness={0.95} /></mesh>
-      <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.012, 3.4]}><planeGeometry args={[240, 3.4]} /><meshStandardMaterial color="#8a7650" roughness={0.45} metalness={0.1} /></mesh>
+      <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.012, 3.4]}><planeGeometry args={[240, 3.4]} /><meshStandardMaterial color="#8a7650" roughness={0.85} metalness={0} /></mesh>
       {[0, 1, 2].map((i) => <mesh key={i} rotation={[-PI / 2, 0, 0]} position={[0, 0.02 + i * 0.002, 5.2 + Math.sin(t * 0.7 + i * 2) * 0.7 + i * 2.2]}><planeGeometry args={[240, 1.6]} /><meshBasicMaterial map={sx6("foam", 12, 1)} transparent opacity={0.8 - i * 0.2} depthWrite={false} /></mesh>)}
       {/* dunes with real grass, bushes, pines and rocks */}
       {Array.from({ length: 14 }, (_, i) => <mesh key={i} position={[-60 + i * 9 + r() * 4, 0, -34 - r() * 8]} scale={[7 + r() * 5, 1.4 + r() * 1.4, 5 + r() * 3]}><sphereGeometry args={[1, 24, 10, 0, PI * 2, 0, PI / 2]} /><meshStandardMaterial map={sx6("sandRipples", 3, 2)} roughness={1} /></mesh>)}
