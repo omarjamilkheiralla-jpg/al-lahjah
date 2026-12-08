@@ -28,4 +28,4 @@ Would you have believed a briefcase from the sea? Sources: en.wikipedia.org/wiki
 Vertical 1080x1920, NO TEXT (MincemeatThumb).
 
 ## Schedule
-NOT scheduled. Waiting for the user to see stills and the final video.
+SCHEDULED 2026-12-08 in Buffer: post id 6b18373f6bbfb290aee5b343, due 2026-12-11 16:00 US Eastern (= 2026-12-12 01:00 Dubai). Do NOT schedule again.
