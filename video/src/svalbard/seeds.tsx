@@ -2,6 +2,7 @@ import * as THREE from "three";
 import React from "react";
 import { staticFile } from "remotion";
 import { Bx, Cy, Sp, Glow, M, type V3 } from "../eiffel/kit";
+import { Cosmos } from "./cosmos";
 import { sx3 } from "./tx3";
 import { stx } from "../showcase/tx";
 import { T } from "../showcase/tx";
@@ -87,7 +88,7 @@ export const Globe: React.FC<{ t: number; arcs?: number; labelK?: number }> = ({
   const pulse = 1 + 0.25 * Math.sin(t * 4);
   return (
     <group>
-      {Array.from({ length: 420 }, (_, i) => { const a = (i * 2.399) % 6.283, b = Math.acos(1 - 2 * ((i * 0.618) % 1)); const r = 36 + (i % 5) * 3; return <mesh key={i} position={[r * Math.sin(b) * Math.cos(a), r * Math.cos(b) * 0.7, -Math.abs(r * Math.sin(b) * Math.sin(a)) - 8]}><sphereGeometry args={[0.06 + (i % 4) * 0.03, 5, 4]} /><meshBasicMaterial color="#e8f0ff" /></mesh>; })}
+      <Cosmos r={140} giant={[-34, 40, -100]} giantR={13} moon={[30, -32, -105]} moonR={5.5} rot={2.2} />
       <group quaternion={q} rotation-y={0}>
         <mesh castShadow><sphereGeometry args={[3, 96, 64]} /><meshStandardMaterial map={earth} normalMap={nrm} normalScale={new THREE.Vector2(1.2, 1.2)} roughness={0.75} metalness={0.05} /></mesh>
         <mesh scale={1.012} rotation={[0, t * 0.01, 0]}><sphereGeometry args={[3, 64, 48]} /><meshStandardMaterial map={clouds} transparent opacity={0.55} depthWrite={false} roughness={1} /></mesh>

@@ -92,7 +92,7 @@ export const DetailedOffice: React.FC<{ t: number; char?: boolean; desk?: boolea
       <Frame p={[-0.1, 3.4, -4.93]} w={1.0} h={1.3} tex="poster" />
       <Frame p={[1.45, 3.7, -4.93]} w={1.1} h={0.82} tex="cert" rot={0.02} /><Frame p={[3.0, 3.85, -4.93]} w={0.9} h={0.68} tex="cert" rot={-0.03} />
       <mesh position={[-6.3, 3.5, -4.93]}><planeGeometry args={[1.3, 0.98]} /><meshStandardMaterial map={stx("cork")} roughness={0.95} /></mesh><Bx g={[1.44, 1.12, 0.05]} p={[-6.3, 3.5, -4.96]} m={M("#5a3a1a", null, 0.5)} cast={false} />
-      <group position={[-1.0, 3.2, -4.9]}><mesh><circleGeometry args={[0.42, 36]} /><meshStandardMaterial map={stx("clock")} roughness={0.35} /></mesh><Cy r={0.46} h={0.08} p={[0, 0, -0.04]} m={M("#3a2412", null, 0.5)} rot={[Math.PI / 2, 0, 0]} s={30} /></group>
+      <group position={[-1.0, 3.2, -4.9]}><mesh><circleGeometry args={[0.42, 36]} /><meshStandardMaterial map={stx("clock")} roughness={0.35} /></mesh><Cy r={0.46} h={0.08} p={[0, 0, -0.07]} m={M("#3a2412", null, 0.5)} rot={[Math.PI / 2, 0, 0]} s={30} /></group>
       <Ph id="potted_plant_02" p={[6.2, 0, -3.2]} h={1.9} /><Ph id="potted_plant_04" p={[-6.4, 0, -3.9]} h={1.5} />
       <Ph id="modern_ceiling_lamp_01" p={[0.2, 4.3, -1.6]} h={0.9} emissive={0.8} />
       {/* ceiling light panels */}
@@ -111,10 +111,14 @@ export const DetailedOffice: React.FC<{ t: number; char?: boolean; desk?: boolea
         <group position={[-1.15, 0.9, 0.78]}><Bx g={[0.9, 0.03, 0.2]} p={[0, 0.02, 0]} m={M("#c8962a", null, 0.3, undefined, 1, { metalness: 0.5 })} /><mesh position={[0, 0.14, 0.012]}><planeGeometry args={[0.8, 0.14]} /><meshStandardMaterial map={stx("nameplate")} roughness={0.3} metalness={0.4} /></mesh></group>
         <group position={[1.1, 0.9, 0.5]}><Cy r={0.07} h={0.13} p={[0, 0.065, 0]} m={M("#f4efe0", null, 0.4)} s={14} /><Cy r={0.06} h={0.012} p={[0, 0.125, 0]} m={M("#4a2a14", null, 0.2)} s={14} /></group>
         <group position={[2.0, 0.9, 0.35]}>{[0, 1, 2, 3].map((k) => <Cy key={k} r={0.012} h={0.2} p={[(k - 1.5) * 0.026, 0.12, 0]} m={M(["#2a4a8a", "#c7312a", "#2a2a2a", "#2f8f6a"][k], null, 0.4)} s={5} rot={[0, 0, (k - 1.5) * 0.12]} />)}<Cy r={0.07} h={0.15} p={[0, 0.075, 0]} m={M("#6a4a8a", null, 0.4)} s={12} /></group>
-        <group position={[0.1, 0.9, 0.27]} rotation={[0, 0.1, 0]}>
-          <mesh position={[0.18, 0.26, 0.2]} rotation={[-Math.PI / 2 + 0.55, 0, 0]}><torusGeometry args={[0.3, 0.035, 14, 40]} /><meshStandardMaterial color="#c8962a" metalness={0.85} roughness={0.25} /></mesh>
-          <mesh position={[0.18, 0.26, 0.2]} rotation={[-Math.PI / 2 + 0.55, 0, 0]}><circleGeometry args={[0.285, 36]} /><meshStandardMaterial color="#d8f0ff" transparent opacity={0.28} roughness={0.02} metalness={0.1} /></mesh>
-          <Cy r={0.028} h={0.55} p={[-0.2, 0.2, 0.46]} m={M("#4a2a14", null, 0.4)} rot={[0.9, 0, 0.5]} s={10} />
+        {/* magnifier lying flat on the desk: gold rim, clear glass, handle joined to the rim */}
+        <group position={[1.15, 0.915, 0.85]} rotation={[0, 2.5, 0]}>
+          <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[0.24, 0.03, 16, 48]} /><meshStandardMaterial color="#c8962a" metalness={0.85} roughness={0.25} /></mesh>
+          <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.235, 40]} /><meshPhysicalMaterial color="#e6f6ff" transparent opacity={0.22} roughness={0.02} metalness={0} clearcoat={1} /></mesh>
+          <mesh position={[-0.07, 0.036, -0.07]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.2, 0.03]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.45} /></mesh>
+          <Cy r={0.035} h={0.1} p={[0.3, 0.03, 0]} m={M("#c8962a", null, 0.25, undefined, 1, { metalness: 0.85 })} rot={[0, 0, Math.PI / 2]} s={14} />
+          <Cy r={0.028} h={0.36} p={[0.51, 0.03, 0]} m={M("#4a2a14", null, 0.4)} rot={[0, 0, Math.PI / 2]} s={14} />
+          <Cy r={0.03} h={0.04} p={[0.7, 0.03, 0]} m={M("#c8962a", null, 0.25, undefined, 1, { metalness: 0.85 })} rot={[0, 0, Math.PI / 2]} s={14} />
         </group>
       </group> : null}
 

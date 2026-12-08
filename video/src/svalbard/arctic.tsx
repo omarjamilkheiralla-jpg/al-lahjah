@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import React from "react";
 import { Bx, Cy, Sp, Glow, M, type V3 } from "../eiffel/kit";
+import { Cosmos } from "./cosmos";
 import { sx3 } from "./tx3";
 import { sx4 } from "./tx4";
 import { bake, texOf } from "../japan/models";
@@ -68,14 +69,21 @@ const Entrance: React.FC<{ t: number }> = ({ t }) => {
       {Array.from({ length: 24 }, (_, i) => <mesh key={i} position={[-4.6 + i * 0.4, 3.35 + Math.sin(i) * 0.015, 3.6]} rotation={[0.36, 0, 0]}><boxGeometry args={[0.07, 0.16, 3.6]} /><meshStandardMaterial color={["#bff4ff", "#ffe9a8", "#cfe8ff", "#ffffff"][i % 4]} emissive={["#6adfff", "#ffd36a", "#9ad0ff", "#ffffff"][i % 4]} emissiveIntensity={1.0 * flick} metalness={0.85} roughness={0.12} /></mesh>)}
       {/* icicles hanging from the roof edge */}
       {Array.from({ length: 34 }, (_, i) => { const len = 0.18 + hash(i, 2) * 0.5; return <mesh key={i} position={[-4.7 + i * 0.28, 3.0 - len / 2, 3.75 + 0.2]}><cylinderGeometry args={[0.035, 0.004, len, 6]} /><meshStandardMaterial color="#d8efff" transparent opacity={0.78} roughness={0.08} metalness={0.2} emissive="#6a9ac8" emissiveIntensity={0.3} /></mesh>; })}
+      {/* snow drifts banked against the walls and wings, so the house sits IN the snow */}
+      {Array.from({ length: 16 }, (_, i) => { const x = -9 + i * 1.2; return <mesh key={`d${i}`} position={[x, 0.18 + hash(i, 3) * 0.25, 2.9 + hash(i, 4) * 0.5]} scale={[1.3 + hash(i, 5) * 0.8, 0.45 + hash(i, 6) * 0.4, 1.1 + hash(i, 7) * 0.7]}><sphereGeometry args={[1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#d6e2f4" roughness={0.95} bumpMap={sx4("snowGrain", 3, 3)} bumpScale={1.5} /></mesh>; })}
       {/* steel door set in a deep frame, with glazing, handle, kick plate, frost */}
       <mesh position={[0, 1.3, 2.74]}><boxGeometry args={[2.7, 2.6, 0.34]} /><meshStandardMaterial map={sx4("steelBrush", 2, 2)} metalness={0.85} roughness={0.35} /></mesh>
       <mesh position={[0, 1.2, 2.93]}><boxGeometry args={[2.1, 2.3, 0.1]} /><meshStandardMaterial map={sx4("steelBrush", 1, 2)} color="#7f8794" metalness={0.9} roughness={0.28} /></mesh>
       <mesh position={[0, 1.9, 3.0]}><planeGeometry args={[1.0, 0.5]} /><meshStandardMaterial color="#10161e" metalness={0.9} roughness={0.05} /></mesh><mesh position={[0, 1.9, 3.01]}><planeGeometry args={[1.0, 0.5]} /><meshBasicMaterial map={sx4("glassGlare")} transparent opacity={0.8} /></mesh>
       <Bx g={[0.22, 0.08, 0.14]} p={[0.7, 1.15, 3.05]} m={M("#e8edf4", null, 0.2, undefined, 1, { metalness: 0.95 })} /><Bx g={[2.0, 0.3, 0.04]} p={[0, 0.2, 3.0]} m={M("#6a7482", null, 0.3, undefined, 1, { metalness: 0.9 })} />
       <mesh position={[0, 0.06, 3.2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[3.4, 1.8]} /><meshBasicMaterial color="#ffe6a8" transparent opacity={0.14} /></mesh>
-      {/* sign plate, readable and not squished (aspect 4:1) */}
-      <mesh position={[0, 3.18, 3.05]} rotation={[0.0, 0, 0]}><planeGeometry args={[3.2, 0.8]} /><meshStandardMaterial map={sx4("vaultSign")} roughness={0.45} metalness={0.2} /></mesh>
+      {/* sign board standing on the roof so no roof edge can cover it (aspect 4:1) */}
+      <group position={[0, 4.55, 0.4]}>
+        <Bx g={[3.5, 1.08, 0.12]} p={[0, 0, -0.08]} m={M("#2a3444", null, 0.5, undefined, 1, { metalness: 0.5 })} />
+        <mesh position={[0, 0, 0.0]}><planeGeometry args={[3.2, 0.8]} /><meshStandardMaterial map={sx4("vaultSign")} roughness={0.45} metalness={0.2} /></mesh>
+        {[-1.4, 1.4].map((x) => <Cy key={x} r={0.05} h={0.9} p={[x, -0.9, -0.08]} m={M("#6a7482", null, 0.4, undefined, 1, { metalness: 0.8 })} s={8} />)}
+        {[-1.55, 1.55].map((x) => <group key={x} position={[x, 0.7, 0.2]}><Bx g={[0.2, 0.12, 0.2]} p={[0, 0, 0]} m={M("#4a5260", null, 0.3, undefined, 1, { metalness: 0.7 })} /><Glow p={[0, 0, 0.2]} s={1.6} c="#ffe0a0" o={0.45} /></group>)}
+      </group>
       {/* wall lamps with glare, side vents, pipes and a handrail */}
       {[-1.9, 1.9].map((x) => <group key={x} position={[x, 2.1, 2.76]}><Bx g={[0.34, 0.5, 0.16]} p={[0, 0, 0]} m={M("#4a5260", null, 0.3, undefined, 1, { metalness: 0.7 })} /><Sp r={0.13} p={[0, 0, 0.14]} m={M("#fff0c8", null, 0.3, "#ffe090", 3)} /><Glow p={[0, 0, 0.35]} s={2.6} c="#ffd890" o={0.5 * flick} /></group>)}
       {[-3.4, 3.4].map((x) => <group key={x} position={[x, 1.7, 2.72]}><Bx g={[1.0, 0.7, 0.1]} p={[0, 0, 0]} m={M("#5a626e", null, 0.4, undefined, 1, { metalness: 0.7 })} />{Array.from({ length: 6 }, (_, k) => <Bx key={k} g={[0.9, 0.03, 0.06]} p={[0, -0.26 + k * 0.1, 0.07]} m={M("#2a3038", null, 0.5)} />)}</group>)}
@@ -93,7 +101,7 @@ const Site: React.FC<{ t: number }> = ({ t }) => {
   return (
     <group>
       {/* plowed apron + road with tire tracks and snow banks */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, PLAT + 0.04, 6]}><planeGeometry args={[18, 22]} /><meshStandardMaterial color="#b8c2d0" bumpMap={sx4("snowGrain", 8, 8)} bumpScale={1.4} roughness={0.85} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, PLAT + 0.04, 6]}><planeGeometry args={[18, 22]} /><meshStandardMaterial color="#8d9ab0" bumpMap={sx4("snowGrain", 8, 8)} bumpScale={1.4} roughness={0.85} /></mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, PLAT + 0.06, 10]}><planeGeometry args={[5.2, 30]} /><meshStandardMaterial color="#3e444e" bumpMap={sx4("snowGrain", 3, 12)} bumpScale={1.0} roughness={0.8} /></mesh>
       {[-1.5, 1.5].map((x) => <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, PLAT + 0.08, 12]}><planeGeometry args={[0.5, 30]} /><meshStandardMaterial color="#222830" roughness={0.6} /></mesh>)}
       {[-3.4, 3.4].map((x) => <mesh key={x} position={[x, PLAT + 0.2, 10]} scale={[0.9, 0.5, 15]}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial color="#e8f0fa" roughness={0.95} bumpMap={sx4("snowGrain", 3, 6)} bumpScale={2} /></mesh>)}
@@ -147,8 +155,7 @@ export const ArcticNight: React.FC<{ t: number }> = ({ t }) => (
     {/* town lights far down the valley */}
     {Array.from({ length: 36 }, (_, i) => { const x = -34 + (i % 18) * 3.9 + hash(i, 9) * 1.4, z = 88 + Math.floor(i / 18) * 6 + hash(i, 10) * 3; return <group key={i} position={[x, H(x, z), z]}><Bx g={[2.2, 1.5 + hash(i, 11), 1.8]} p={[0, 0.9, 0]} m={M(["#c8d4e8", "#e8c8a8", "#b8c8e0", "#e0e4ec"][i % 4], null, 0.8)} /><mesh position={[0, 2.1 + hash(i, 12) * 0.4, 0]} rotation={[0, 0, Math.PI / 4]} scale={[1, 1, 1.4]}><boxGeometry args={[1.3, 1.3, 1.5]} /><meshStandardMaterial color="#f2f6ff" roughness={0.9} /></mesh><Bx g={[0.4, 0.4, 0.04]} p={[0.3, 1.0, 0.92]} m={M("#ffcf78", null, 0.4, "#ffcf78", 2.4)} cast={false} /><Glow p={[0.3, 1.0, 1.3]} s={2.4} c="#ffb860" o={0.4} /></group>; })}
     {/* sky: aurora + stars; a moon; haze band at the horizon */}
-    <mesh rotation={[0, 0.6, 0]}><sphereGeometry args={[950, 48, 28]} /><meshBasicMaterial map={sx3("aurora")} side={THREE.BackSide} fog={false} depthWrite={false} /></mesh>
-    <Sp r={16} p={[-250, 200, -640]} m={M("#fff6dc", null, 0.5, "#fff1c8", 1.6)} /><Glow p={[-250, 200, -640]} s={190} c="#cfe0ff" o={0.45} />
+    <Cosmos r={950} giant={[-330, 360, -780]} giantR={90} moon={[300, 230, -760]} moonR={30} rot={0.6} />
     <hemisphereLight args={["#7a96e0", "#2a3452", 1.15]} />
     <directionalLight color="#a8c0ff" intensity={2.0} position={[-30, 52, 36]} castShadow shadow-mapSize-width={4096} shadow-mapSize-height={4096} shadow-camera-left={-34} shadow-camera-right={34} shadow-camera-top={34} shadow-camera-bottom={-34} shadow-camera-near={1} shadow-camera-far={140} shadow-bias={-0.0006} />
   </group>

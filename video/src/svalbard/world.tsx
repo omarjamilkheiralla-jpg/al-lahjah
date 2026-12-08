@@ -188,7 +188,10 @@ export const WreckedBank: React.FC<{ t: number }> = ({ t }) => {
       <mesh position={[8, 2.6, 0]}><boxGeometry args={[0.3, 5.2, 16]} /><meshStandardMaterial map={sx3("lab", 4, 2)} color="#a8a090" roughness={0.95} /></mesh>
       {/* a hole blown in the back wall with hazy daylight, broken window frames */}
       <mesh position={[3.4, 2.6, -5.8]}><planeGeometry args={[3.6, 3.2]} /><meshBasicMaterial color="#fff2d0" /></mesh><Glow p={[3.4, 2.6, -5.4]} s={9} c="#ffe9b0" o={0.55} />
-      {Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * 6.283; return <mesh key={i} position={[3.4 + Math.cos(a) * (1.8 + r() * 0.4), 2.6 + Math.sin(a) * (1.6 + r() * 0.4), -5.85]} rotation={[r() * 3, r() * 3, r() * 3]}><dodecahedronGeometry args={[0.28 + r() * 0.3, 0]} /><meshStandardMaterial map={sx3("lab", 1, 1)} color="#9a9282" roughness={1} flatShading /></mesh>; })}
+      {Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * 6.283; const rr = 1.0 + (i % 2 ? 0.35 : 0) + r() * 0.2; return <mesh key={i} position={[3.4 + Math.cos(a) * (1.8 + r() * 0.3), 2.6 + Math.sin(a) * (1.6 + r() * 0.3), -5.82]} rotation={[r() * 3, r() * 3, r() * 3]} scale={[rr, rr * 0.8, rr]}><dodecahedronGeometry args={[0.26 + r() * 0.22, 0]} /><meshStandardMaterial map={sx3("lab", 1, 1)} color={["#c8bea8", "#b8ae98", "#d4c8b0"][i % 3]} emissive="#4a4234" emissiveIntensity={0.7} roughness={0.95} flatShading /></mesh>; })}
+      {Array.from({ length: 9 }, (_, i) => <Cy key={`rb${i}`} r={0.012} h={0.7 + r() * 0.5} p={[3.4 + Math.cos(i * 0.7) * 1.9, 2.6 + Math.sin(i * 0.7) * 1.7, -5.55]} m={M("#7a4a2a", null, 0.5, undefined, 1, { metalness: 0.6 })} rot={[0.5, 0, i]} s={5} />)}
+      {[-4.2, -1.8, 0.6, 3.0].map((x) => <Bx key={`bm${x}`} g={[0.5, 0.45, 12]} p={[x, 5.0, -0.5]} m={M("#5a4a36", null, 0.8)} />)}
+      <Bx g={[16, 0.9, 0.12]} p={[0, 0.45, -5.84]} m={M("#7a6a52", sx3("lab", 6, 1) as any, 0.8)} /><Bx g={[16, 0.08, 0.2]} p={[0, 0.92, -5.8]} m={M("#4a3c2a", null, 0.7)} />
       {[-4.5, -1.2].map((x, i) => <group key={i} position={[x, 2.8, -5.8]}><Bx g={[2.2, 2.0, 0.2]} p={[0, 0, 0]} m={M("#3a3228", null, 0.9)} /><mesh position={[0, 0, 0.12]}><planeGeometry args={[1.9, 1.7]} /><meshBasicMaterial color="#e8e0c8" /></mesh><Bx g={[2.2, 0.1, 0.3]} p={[0, 0.0, 0.1]} m={M("#3a3228", null, 0.9)} /><Bx g={[0.1, 2.0, 0.3]} p={[0, 0, 0.1]} m={M("#3a3228", null, 0.9)} /></group>)}
       {/* shelves tipped over, scattered boxes and jars */}
       {[-5.5, 5.5].map((x, i) => <group key={i} position={[x, 0, -4.8]} rotation={[0, 0, i ? 0.16 : -0.1]}>{[0.4, 1.0, 1.6, 2.2].map((y) => <Bx key={y} g={[2.2, 0.06, 0.7]} p={[0, y, 0]} m={M("#6a6a70", null, 0.5, undefined, 1, { metalness: 0.6 })} />)}<Bx g={[0.06, 2.4, 0.7]} p={[-1.1, 1.2, 0]} m={M("#6a6a70", null, 0.5)} /><Bx g={[0.06, 2.4, 0.7]} p={[1.1, 1.2, 0]} m={M("#6a6a70", null, 0.5)} /></group>)}
@@ -197,10 +200,9 @@ export const WreckedBank: React.FC<{ t: number }> = ({ t }) => {
       {Array.from({ length: 60 }, (_, i) => <mesh key={`r${i}`} position={[-7 + r() * 14, 0.12 + r() * 0.2, -5 + r() * 9]} rotation={[r() * 3, r() * 3, r() * 3]} castShadow><dodecahedronGeometry args={[0.1 + r() * 0.35, 0]} /><meshStandardMaterial map={sx3("lab", 1, 1)} color="#a8a090" roughness={1} flatShading /></mesh>)}
       {/* overturned desk, hanging wires, sandbags, dust motes */}
       <Bx g={[2.6, 0.12, 1.2]} p={[2.4, 0.9, 1.0]} m={M("#6a4a2a", stx("planks", 1, 0.4), 0.7)} r={[0.5, 0.3, 0.7]} /><Bx g={[0.1, 1.0, 1.0]} p={[1.5, 0.45, 1.4]} m={M("#6a4a2a", null, 0.7)} r={[0.2, 0.3, 0.9]} />
-      {[-3, -1, 1.5].map((x, i) => <Cy key={i} r={0.012} h={1.4 + i * 0.3} p={[x, 4.4 - (1.4 + i * 0.3) / 2, -3.5]} m={M("#1a1a1a", null, 0.6)} s={5} />)}
       {Array.from({ length: 140 }, (_, i) => <mesh key={`m${i}`} position={[-7 + r() * 14, 0.3 + r() * 4, -6 + r() * 12]}><sphereGeometry args={[0.014 + r() * 0.012, 5, 4]} /><meshBasicMaterial color="#fff0d0" transparent opacity={0.55} /></mesh>)}
       <spotLight color="#ffe6b0" intensity={260} position={[3.4, 4.2, -7]} angle={0.6} penumbra={0.6} decay={1.4} distance={26} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
-      <hemisphereLight args={["#bda88a", "#4a4034", 0.7]} />
+      <hemisphereLight args={["#bda88a", "#4a4034", 1.2]} /><pointLight color="#ffe0b0" intensity={46} distance={16} decay={1.5} position={[0, 3, 3]} />
     </group>
   );
 };

@@ -169,3 +169,11 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 38. Seeds/beans/grain: real shaped seeds (rice, wheat with crease, kidney beans, tubers) with several colours per seed, shading, highlights; no popping/missing instances (set instance matrices in a ref callback, not a layout effect).
 39. Farmland scenes: rows, fences, barn, trees, bushes, flowers, tools, haze, birds, a rich ground, sprouts with variety.
 40. SOUND: wind and whooshing snow, a better music bed (loop it for the full video, it must never end early), footsteps in snow, door thunks, seed rattles, page turns, clock ticks, distant rumble for war, birdsong for the field. Mix softly.
+
+## USER FEEDBACK 2026-12-08 (2nd, on Svalbard render; rules for every video)
+41. Rock/wall faces must be FLAT layered stone (no pebble/bubble blobs). Icicles must grow out of a snow overhang, same colour, never float.
+42. Cutaway/section views need the surroundings: sky with real stars/galaxy/planets (`src/svalbard/cosmos.tsx`), far snowy ridges, slab wide and deep enough that no void or gap shows.
+43. Signs must never be covered by roofs: stand them above the roof or on posts. Text plates must never be overlapped by icicles, bays or props (check camera lines).
+44. No z-fighting discs behind faces (clock had a swirling moire): offset >= 0.05. No loose props lying half-hidden (magnifier: lens + joined handle, lying on the desk, away from paper).
+45. No random vertical dotted star columns or hanging wires through people. Houses sit IN snow (drifts, apron), never on blank ground.
+46. After this video the user wants MORE downloaded realistic assets (windows, houses, tables like the office chair/desk that looked great). Do it AFTER the Svalbard video: Poly Haven/Quaternius, see `tools/fetch_ph_models.py`.
