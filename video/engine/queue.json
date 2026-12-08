@@ -47,6 +47,14 @@
       "status": "queued",
       "approved": {},
       "youtube_id": null
+    },
+    {
+      "id": "operation-mincemeat",
+      "project": "projects/operation-mincemeat",
+      "date": "2026-12-13",
+      "status": "queued",
+      "approved": {},
+      "youtube_id": null
     }
   ]
 }
