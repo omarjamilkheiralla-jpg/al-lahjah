@@ -26,7 +26,7 @@ const E: React.FC<{ p: V3; s: V3; m: THREE.Material; line?: number; rot?: V3; no
 /** one limb: upper part, forearm bent by `bend`, paw with claws. Points down (-y) at rest; `swing` rotates the whole limb forward about x. */
 const Limb: React.FC<{ p: V3; swing: number; bend: number; L1: number; L2: number; w: number; mats: Mats; side?: number; hind?: boolean; sx?: number }> = ({ p, swing, bend, L1, L2, w, mats, side = 1, hind = false, sx = 0 }) => (
   <group position={p} rotation={[-swing, 0, sx]}>
-    <E p={[0, -L1 * 0.48, 0]} s={[w, L1 * 0.62, w * 0.95]} m={mats.fur} />
+    <E p={[0, -L1 * 0.48, 0]} s={[w, L1 * 0.62, w * 0.95]} m={mats.fur} noInk />
     <group position={[0, -L1, 0]} rotation={[-bend, 0, 0]}>
       <E p={[0, -L2 * 0.46, 0]} s={[w * 0.82, L2 * 0.6, w * 0.8]} m={mats.fur} />
       <group position={[0, -L2 * 0.98, hind ? 0.06 : 0.03]}>
@@ -67,10 +67,12 @@ export const Bear: React.FC<{
       {/* hind legs and rump */}
       {[-1, 1].map((sd) => <Limb key={sd} p={[sd * 0.24, hipY - 0.02, -0.3]} swing={sit ? seatLegs.s : (-0.12 - hindSw * sd)} bend={sit ? seatLegs.b : 0.22} L1={0.34} L2={0.34} w={0.17} mats={mats} hind side={sd} sx={sit ? sd * 0.22 : sd * 0.05} />)}
       <group position={H} rotation={[-th, 0, 0]} scale={[1, breathe, 1]}>
-        <E p={[0, 0.0, -0.1]} s={[0.4, 0.36, 0.4]} m={mats.fur} />
+        <E p={[0, 0.0, -0.1]} s={[0.4, 0.36, 0.4]} m={mats.fur} noInk />
         <E p={[0, 0.1, 0.36]} s={[0.46, 0.47, 0.66]} m={mats.fur} />
         <E p={[0, -0.04, 0.54]} s={[0.34, 0.3, 0.4]} m={mats.furL} noInk line={1.0} />
-        <E p={[0, 0.1, 0.62]} s={[0.5, 0.42, 0.34]} m={mats.fur} />
+        <E p={[0, 0.1, 0.62]} s={[0.5, 0.42, 0.34]} m={mats.fur} noInk />
+        <E p={[0, 0.22, 0.84]} s={[0.3, 0.27, 0.3]} m={mats.fur} noInk />
+        <E p={[0, 0.36, 0.4]} s={[0.36, 0.2, 0.46]} m={mats.fur} noInk />
         {/* shoulder hump and tail */}
         <E p={[0, 0.5, 0.52]} s={[0.3, 0.16, 0.3]} m={mats.furL} noInk />
         <E p={[0, 0.06, -0.48]} s={[0.09, 0.09, 0.07]} m={mats.fur} />

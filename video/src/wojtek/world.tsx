@@ -15,24 +15,42 @@ const mat = (c: string, map: THREE.Texture | null, rough = 0.6, extra: Partial<T
 const memoG = <T,>(k: string, f: () => T): T => { const c = ((memoG as any).c ??= {}) as Record<string, T>; return (c[k] ??= f()); };
 
 /* ============================================================ land: a displaced, vertex-coloured terrain */
-const nz = (x: number, z: number) => 0.5 + 0.5 * Math.sin(x * 0.11 + 1.3) * Math.cos(z * 0.09 - 0.4) + 0.25 * Math.sin(x * 0.31 + z * 0.23) + 0.12 * Math.sin(x * 0.9 - z * 0.7);
+const hs = (i: number, j: number) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+const vn = (x: number, z: number) => { const i = Math.floor(x), j = Math.floor(z); const fx = x - i, fz = z - j; const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); return (hs(i, j) * (1 - u) + hs(i + 1, j) * u) * (1 - v) + (hs(i, j + 1) * (1 - u) + hs(i + 1, j + 1) * u) * v; };
+const fbm = (x: number, z: number, o = 5) => { let a = 0.5, f = 1, s = 0, n = 0; for (let k = 0; k < o; k++) { s += a * vn(x * f + k * 17.3, z * f - k * 9.1); n += a; a *= 0.5; f *= 2.03; } return s / n; };
+const ridge = (x: number, z: number, o = 6) => { let a = 0.5, f = 1, s = 0, n = 0; for (let k = 0; k < o; k++) { let r = 1 - Math.abs(2 * vn(x * f + k * 7.7, z * f + k * 3.3) - 1); r *= r; s += a * r; n += a; a *= 0.5; f *= 2.1; } return s / n; };
+const sst = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export type LandKind = "iran" | "cassino" | "scotland" | "coast";
-const flat = (z: number) => Math.min(1, Math.max(0, (-z - 14) / 22));
+const flat = (z: number) => sst(-14, -34, z);
+const baseH = (k: LandKind, x: number, z: number): number => {
+  if (k === "iran") { const a = sst(-26, -150, z); return a * (14 + 95 * Math.pow(ridge(x * 0.011, z * 0.011, 7), 1.3)) + 1.4 * (fbm(x * 0.2, z * 0.2, 4) - 0.5) * flat(z) * 2; }
+  if (k === "cassino") { const a = sst(-8, -110, z); return a * (30 + 60 * Math.pow(ridge(x * 0.012, z * 0.012, 7), 1.2)) + 1.0 * (fbm(x * 0.25, z * 0.25, 3) - 0.5) * flat(z) * 2; }
+  if (k === "scotland") { const a = sst(-30, -140, z); return a * (6 + 26 * ridge(x * 0.012, z * 0.012, 6)) + 0.5 * (fbm(x * 0.2, z * 0.2, 3) - 0.5) * flat(z); }
+  return sst(-40, -110, z) * (6 + 10 * ridge(x * 0.02, z * 0.02, 5));
+};
 const landH = (k: LandKind, x: number, z: number): number => {
-  if (k === "iran") { const a = Math.min(1, Math.max(0, (-z - 26) / 80)); return a * a * (14 + 26 * nz(x * 0.6, z * 0.6)) + 0.35 * nz(x * 3, z * 3) * flat(z); }
-  if (k === "cassino") { const a = Math.min(1, Math.max(0, (-z - 8) / 90)); const base = a * (46 + 18 * nz(x * 0.5, z * 0.5)) + Math.sin(x * 0.12) * 3 * a; const plat = Math.max(0, 1 - Math.hypot(x, z + 92) / 26); return base + plat * 12 + 0.5 * nz(x * 4, z * 4) * flat(z); }
-  if (k === "scotland") { const a = Math.min(1, Math.max(0, (-z - 40) / 90)); return a * (10 + 14 * nz(x * 0.5, z * 0.5)) + 0.2 * nz(x * 3, z * 3) * flat(z); }
-  const a = Math.min(1, Math.max(0, (-z - 40) / 70)); return a * (6 + 6 * nz(x * 0.6, z * 0.6));
+  const h = baseH(k, x, z);
+  if (k === "cassino") { const hc = baseH(k, 0, -92) + 9; const w = 1 - sst(26, 44, Math.hypot(x, (z + 92) * 1.4)); return h + (hc - h) * w; }
+  return h;
 };
 export const landY = landH;
-const PAL: Record<LandKind, [string, string, string]> = { iran: ["#c8a86a", "#a8844e", "#8a7a68"], cassino: ["#8a7c64", "#6e6252", "#5a5248"], scotland: ["#6e8a4a", "#58733c", "#7a7868"], coast: ["#8aa05a", "#c8b078", "#8a8a78"] };
-export const Land: React.FC<{ kind: LandKind; w?: number; d?: number; z0?: number; seg?: number }> = ({ kind, w = 300, d = 220, z0 = -100, seg = 150 }) => {
+const PAL: Record<LandKind, [string, string, string]> = { iran: ["#e2c896", "#c8a46a", "#8a7a6a"], cassino: ["#b0a48a", "#8a7c64", "#6a6054"], scotland: ["#8aa862", "#6e8c4c", "#8a8878"], coast: ["#9ab068", "#d8c48a", "#9a9a88"] };
+const GROUND: Record<LandKind, string> = { iran: "dry_ground_rocks", cassino: "rocky_terrain", scotland: "grass_ground", coast: "coast_sand_05" };
+export const LAND_TEX = ["dry_ground_rocks", "rocky_terrain", "grass_ground", "coast_sand_05", "grey_stone_path", "rock_wall_08", "mossy_rock", "rock_face_03"];
+export const Land: React.FC<{ kind: LandKind; w?: number; d?: number; z0?: number; seg?: number }> = ({ kind, w = 300, d = 220, z0 = -100 }) => {
   const geo = React.useMemo(() => {
-    const g = new THREE.PlaneGeometry(w, d, seg, Math.round(seg * d / w)); g.rotateX(-PI / 2); const p = g.attributes.position; const col: number[] = []; const [c0, c1, c2] = PAL[kind].map((c) => new THREE.Color(c)); const r = rnd(5);
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) + z0; const h = landH(kind, x, z); p.setY(i, h); p.setZ(i, z); const e = 1.5; const slope = Math.abs(landH(kind, x + e, z) - landH(kind, x - e, z)) + Math.abs(landH(kind, x, z + e) - landH(kind, x, z - e)); const n = nz(x * 0.7, z * 0.7); const c = c0.clone().lerp(c1, Math.min(1, n)).lerp(c2, Math.min(1, slope * 0.45)); c.multiplyScalar(0.88 + 0.12 * r()); col.push(c.r, c.g, c.b); }
+    const sx = Math.min(420, Math.round(w / 1.2)), sz = Math.min(300, Math.round(d / 1.2));
+    const g = new THREE.PlaneGeometry(w, d, sx, sz); g.rotateX(-PI / 2); const p = g.attributes.position; const col: number[] = []; const [c0, c1, c2] = PAL[kind].map((c) => new THREE.Color(c));
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i) + z0; const h = landH(kind, x, z); p.setY(i, h); p.setZ(i, z);
+      const e = 1.2; const slope = (Math.abs(landH(kind, x + e, z) - landH(kind, x - e, z)) + Math.abs(landH(kind, x, z + e) - landH(kind, x, z - e))) / (2 * e);
+      const n = fbm(x * 0.08, z * 0.08, 4); const c = c0.clone().lerp(c1, n).lerp(c2, Math.min(1, Math.max(0, (slope - 0.35) * 1.3)));
+      const hi = Math.min(1, h / 80); c.lerp(new THREE.Color("#e8dcc8"), kind === "scotland" ? 0 : hi * 0.18); c.multiplyScalar(0.8 + 0.4 * fbm(x * 0.9, z * 0.9, 2)); col.push(c.r, c.g, c.b);
+    }
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
-  }, [kind, w, d, z0, seg]);
-  return <mesh geometry={geo} receiveShadow><meshStandardMaterial vertexColors roughness={0.98} map={kind === "scotland" ? sx7("moss", 40, 30) : sx6("sandFine", 60, 40)} /></mesh>;
+  }, [kind, w, d, z0]);
+  const m = React.useMemo(() => { const b = surf(GROUND[kind], w / 7, d / 7, "#ffffff", 0.95).clone(); b.vertexColors = true; return b; }, [kind, w, d]);
+  return <mesh geometry={geo} material={m} receiveShadow />;
 };
 
 /* ============================================================ props */
@@ -42,7 +60,8 @@ export const Tent: React.FC<{ p: V3; ry?: number; w?: number; h?: number; d?: nu
   return (
     <group position={p} rotation={[0, ry, 0]}>
       <group position={[0, 0, -d / 2]}><mesh geometry={geo} material={cloth} castShadow receiveShadow /></group>
-      {open ? <mesh position={[0, h * 0.34, d / 2 + 0.02]}><planeGeometry args={[w * 0.46, h * 0.62]} /><meshStandardMaterial color="#0c0a08" roughness={1} /></mesh> : null}
+      {open ? <><mesh position={[0, h * 0.36, d / 2 + 0.03]}><planeGeometry args={[w * 0.42, h * 0.66]} /><meshStandardMaterial map={sx7("tentDoor")} roughness={1} emissive="#3a2008" emissiveIntensity={0.5} /></mesh>
+        {[-1, 1].map((s) => <mesh key={s} position={[s * w * 0.27, h * 0.33, d / 2 + 0.08]} rotation={[0, s * -0.5, s * 0.08]}><planeGeometry args={[w * 0.26, h * 0.7]} /><primitive object={cloth} attach="material" /></mesh>)}</> : null}
       <Bx g={[0.05, h * 0.98, 0.05]} p={[0, h * 0.5, d / 2 + 0.03]} m={mat("#5a4a30", null, 0.8)} /><Bx g={[0.05, 0.05, d + 0.1]} p={[0, h + 0.02, 0]} m={mat("#5a4a30", null, 0.8)} />
       {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => <group key={i}><Cy r={0.012} h={w * 0.9} p={[sx * (w / 2 + 0.55), 0.55, sz * (d / 2 - 0.3)]} m={mat("#c8b890", null, 0.9)} rot={[0, 0, sx * -0.9]} s={6} cast={false} /><Cy r={0.025} h={0.3} p={[sx * (w / 2 + 1.0), 0.1, sz * (d / 2 - 0.3)]} m={mat("#7a5a30", null, 0.8)} rot={[0, 0, sx * 0.4]} s={6} /></group>)}
     </group>
@@ -68,15 +87,15 @@ export const Crate: React.FC<{ p: V3; ry?: number; h?: number; id?: string }> = 
 export const Sandbags: React.FC<{ p: V3; n?: number; ry?: number }> = ({ p, n = 6, ry = 0 }) => (
   <group position={p} rotation={[0, ry, 0]}>{Array.from({ length: n * 2 }, (_, i) => { const row = i >= n; const k = row ? i - n : i; return <mesh key={i} position={[k * 0.62 - n * 0.31 + (row ? 0.31 : 0), row ? 0.38 : 0.14, 0]} scale={[0.34, 0.15, 0.2]} rotation={[0, (k % 3) * 0.04, 0]} castShadow receiveShadow><sphereGeometry args={[1, 18, 12]} /><meshStandardMaterial map={sx7("burlap", 1, 1)} color={row ? "#9a8458" : "#a88e5e"} roughness={1} /></mesh>; })}</group>
 );
-export const Paybook: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) => (
+export const Paybook: React.FC<{ p: V3; ry?: number; mark?: number }> = ({ p, ry = 0, mark = 0 }) => (
   <group position={p} rotation={[0, ry, 0]}>
     <Bx g={[0.4, 0.016, 0.54]} p={[0, 0.008, 0]} m={mat("#3a5a2a", null, 0.7)} />
     <mesh position={[0, 0.0175, 0]} rotation={[-PI / 2, 0, 0]}><planeGeometry args={[0.37, 0.51]} /><meshStandardMaterial map={sx7("paybook")} roughness={0.85} /></mesh>
-    <mesh position={[0.06, 0.0185, 0.1]} rotation={[-PI / 2, 0, -0.14]}><planeGeometry args={[0.28, 0.14]} /><meshStandardMaterial map={sx7("stampOk")} transparent roughness={0.9} depthWrite={false} /></mesh>
+    <mesh position={[0.06, 0.0185, 0.1]} rotation={[-PI / 2, 0, -0.14]}><planeGeometry args={[0.28, 0.14]} /><meshStandardMaterial map={sx7("stampOk")} transparent opacity={mark} roughness={0.9} depthWrite={false} polygonOffset polygonOffsetFactor={-2} /></mesh>
   </group>
 );
 export const Stamp: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) => (
-  <group position={p} rotation={[0, ry, 0]}><Cy r={0.045} h={0.03} p={[0, 0.015, 0]} m={mat("#2a2a2a", null, 0.4, { metalness: 0.6 })} s={18} /><Cy r={0.035} h={0.09} p={[0, 0.075, 0]} m={mat("#7a4a22", null, 0.55)} s={18} /><Sp r={0.04} p={[0, 0.14, 0]} m={mat("#7a4a22", null, 0.5)} /></group>
+  <group position={p} rotation={[0, ry, 0]} scale={1.9}><Cy r={0.045} h={0.03} p={[0, 0.015, 0]} m={mat("#2a2a2a", null, 0.4, { metalness: 0.6 })} s={18} /><Cy r={0.035} h={0.09} p={[0, 0.075, 0]} m={mat("#7a4a22", null, 0.55)} s={18} /><Sp r={0.04} p={[0, 0.14, 0]} m={mat("#7a4a22", null, 0.5)} /></group>
 );
 export const Flag: React.FC<{ p: V3; t: number; s?: number }> = ({ p, t, s = 1 }) => {
   const geo = React.useMemo(() => new THREE.PlaneGeometry(1.5, 1.0, 24, 12), []);
@@ -91,7 +110,6 @@ export const Abbey: React.FC<{ t: number; at: V3 }> = ({ t, at }) => {
   const teeth = React.useMemo(() => Array.from({ length: 18 }, (_, i) => ({ x: -17 + i * 2 + r() * 0.6, h: 0.5 + r() * 2.8, w: 1.2 + r() * 1.2 })), []);
   return (
     <group position={at}>
-      <Bx g={[50, 22, 34]} p={[0, -10.9, -9]} m={surf("rustic_stone_wall_02", 10, 5, "#a89c86", 0.95)} />
       {/* long front wall with a broken top, windows and an arched gate */}
       <Bx g={[40, 9, 2.4]} p={[0, 4.5, 0]} m={m} />
       {teeth.map((q, i) => <Bx key={i} g={[q.w, q.h, 2.4]} p={[q.x, 9 + q.h / 2, 0]} m={m} />)}
@@ -146,7 +164,7 @@ export const CastleRock: React.FC<{ at: V3; s?: number }> = ({ at, s = 1 }) => {
   const stone = surf("rustic_stone_wall_02", 2, 2, "#b8b0a0", 0.95);
   return (
     <group position={at} scale={s}>
-      <mesh position={[0, 12, 0]} scale={[26, 14, 18]} castShadow><sphereGeometry args={[1, 28, 16, 0, PI * 2, 0, PI / 2]} /><meshStandardMaterial map={sx7("moss", 8, 6)} color="#8a8672" roughness={1} /></mesh>
+      <mesh position={[0, -2, 0]} scale={[34, 28, 20]} castShadow><sphereGeometry args={[1, 48, 24, 0, PI * 2, 0, PI / 2]} /><primitive object={surf("grass_ground", 10, 4, "#b8c8a0", 1)} attach="material" /></mesh>
       <Bx g={[30, 5, 10]} p={[0, 25, 0]} m={stone} /><Bx g={[8, 13, 8]} p={[-8, 31, -1]} m={stone} /><Bx g={[7, 9, 7]} p={[9, 29, 1]} m={stone} />
       {[-8, 9].map((x, i) => <mesh key={i} position={[x, i ? 36.5 : 41, i ? 1 : -1]}><coneGeometry args={[4.6, 6, 4]} /><meshStandardMaterial color="#5a5a64" roughness={0.7} /></mesh>)}
       {Array.from({ length: 12 }, (_, i) => <Bx key={i} g={[1.6, 1.4, 1.6]} p={[-13 + i * 2.4, 28, 5.2]} m={stone} />)}
@@ -167,9 +185,9 @@ export const Statue: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => {
       {/* the bear walking (bronze) */}
       <Bear t={t} p={[-0.7, 1.0, 0]} ry={PI / 2} up={0} walk={0} bronze seed={3} shadow={false} scale={0.9} />
       {/* the soldier (bronze toon figure) */}
-      <Char look="bronzeSol" t={t} p={[0.95, 1.0, 0.1]} cam={cam} scale={1.15} tint="#e0b070" seed={7} pose="walk" shadow={false} />
+      <Char look="bronzeSol" t={t} p={[0.95, 1.0, 0.1]} cam={cam} scale={1.15} tint="#e0b070" seed={7} pose="idle" shadow={false} />
       {/* flowers and candles left by visitors */}
-      {Array.from({ length: 12 }, (_, i) => <Tree key={i} name={["Flower_3_Clump", "Flower_4_Clump"][i % 2]} h={0.35} p={[-1.8 + (i % 6) * 0.7, 0.4, 1.5 + Math.floor(i / 6) * 0.4]} ry={i} tint={["#e0607a", "#f2d060", "#f2f2f2", "#9a6ad8"][i % 4]} />)}
+      {Array.from({ length: 12 }, (_, i) => <Tree key={i} name={["Flower_3_Clump", "Flower_4_Clump"][i % 2]} h={0.35} p={[-1.8 + (i % 6) * 0.7, 0.4, 1.5 + Math.floor(i / 6) * 0.4]} ry={i} tint={["#a8505e", "#c8b060", "#d8d4c4", "#7a6aa0"][i % 4]} />)}
     </group>
   );
 };
