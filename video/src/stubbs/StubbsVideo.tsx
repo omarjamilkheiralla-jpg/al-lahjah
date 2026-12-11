@@ -166,10 +166,10 @@ const SHOTS0: Shot[] = [
       <Snow t={t} t0={ST[9]} leaf n={70} />{t > ST[9] + 2.4 ? <Snow t={t} t0={ST[9] + 2.4} n={100} /> : null}
       <Ph id="Lantern_01" p={[1.5, 0, 7.4]} h={0.4} emissive={0.8} />{[[-1.1, 7.6], [-0.7, 7.8], [-1.4, 7.3]].map(([x, z], i) => <Tree key={i} name="Flower_4_Clump" h={0.45} p={[x, 0, z]} ry={i} tint={["#c8a0b8", "#d8c070", "#e0d8c8"][i]} />)}</> },
   { id: "vote", at: ST[10], off: O.town, views: [FR([-1.8, 1.2, 13.4], 1.6, 0.05, 0.12, 0.45), FR([-1.8, 1.2, 13.4], 1.6, -0.5, 0.15, 0.5)], cam: (u) => ({ p: lv([0.8, 1.9, 21.5], [-0.8, 1.7, 19.2], ez(u)), l: [-1.8, 1.15, 13.4], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} />
-      {ch("vA", "voterA", t, [-3.6, 0, 14.6], c, 71, K([[0, "grin"]]))}{ch("vB", "voterB", t, [0.7, 0, 15.2], c, 72, K([[0, "smile"]]))}{ch("vC", "voterC", t, [3.0, 0, 14.4], c, 73, K([[0, "happy"]]))}
-      <Ballot from={[-3.6, 1.2, 14.4]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 1.4} /><Ballot from={[0.7, 1.2, 15.0]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 2.6} /><Ballot from={[3.0, 1.2, 14.2]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 3.8} /></> },
+      {ch("vA", "voterA", t, [-3.2, 0, 11.6], c, 71, K([[0, "grin"]]))}{ch("vB", "voterB", t, [-1.8, 0, 10.9], c, 72, K([[0, "smile"]]))}{ch("vC", "voterC", t, [-0.4, 0, 11.6], c, 73, K([[0, "happy"]]))}
+      <Ballot from={[-3.2, 1.2, 11.8]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 1.4} /><Ballot from={[-1.8, 1.2, 11.1]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 2.6} /><Ballot from={[-0.4, 1.2, 11.8]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 3.8} /></> },
   { id: "myth", at: ST[11], off: O.town, views: [FR([-1.8, 1.3, 13.4], 1.4, 0.1, 0.12, 0.5), FR([-1.8, 1.3, 13.4], 1.4, 0.6, 0.1, 0.55)], cam: (u) => ({ p: lv([-0.4, 1.9, 18.2], [-1.2, 1.75, 17.0], ez(u)), l: [-1.8, 1.4, 13.4], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} mythT={ST[11] + 1.0} />
-      {ch("vA", "voterA", t, [-3.6, 0, 14.6], c, 71, K([[0, "shock"]]))}{ch("vB", "voterB", t, [0.7, 0, 15.2], c, 72, K([[0, "shock"], [ST[11] + 2.4, "embarrassed"]]), { pose: "shake" })}{ch("vC", "voterC", t, [3.0, 0, 14.4], c, 73, K([[0, "shock"]]))}</> },
+      {ch("vA", "voterA", t, [-3.2, 0, 11.6], c, 71, K([[0, "shock"]]))}{ch("vB", "voterB", t, [-1.8, 0, 10.9], c, 72, K([[0, "shock"], [ST[11] + 2.4, "embarrassed"]]), { pose: "shake" })}{ch("vC", "voterC", t, [-0.4, 0, 11.6], c, 73, K([[0, "shock"]]))}</> },
   { id: "end", at: ST[12], off: O.town, views: [FR([0, 1.2, 6.6], 1.7, 0.1, 0.06, 0.4, 40, 0.5), FR([0, 1.2, 6.6], 1.7, -0.5, 0.1, 0.3, 40, 0.1)], cam: (u) => ({ p: lv([-1.4, 1.5, 12.0], [1.3, 1.7, 11.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.7} /><Podium t={t} c={c} mood="happy" at={SP} /><Crowd t={t} c={c} pose="idle" street /></> },
 ];
 /** Rick's-style pacing: a new framing about every 2.5 s. Long static-world shots are split into pieces: same world, new framing (wide / closer / other side), one continuous camera path under each. */
@@ -243,13 +243,13 @@ export const StubbsVideo: React.FC = () => {
 export const StubbsThumb: React.FC = () => {
   OUT.k = 1.35; const { width, height } = useVideoConfig(); const ok = useAssets();
   if (!ok) return <AbsoluteFill style={{ background: "#2a1c14" }} />;
-  const t = 1; const p: V3 = [0.7, 1.45, 4.3]; const l: V3 = [PODIUM[0], 1.5, PODIUM[2]];
+  const t = 1; const p: V3 = [1.1, 1.7, 10.2]; const l: V3 = [0, 1.55, 6.6];
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 36, position: p }} gl={{ antialias: true }}>
-        <Rig p={p} l={l} fov={36} roll={0} /><color attach="background" args={["#cfe0ee"]} /><fog attach="fog" args={["#d8e4ec", 70, 700]} />
-        <Town t={t} /><Podium t={t} c={p} /><Crowd t={t} c={p} />
-        <PostFX focus={3.2} range={3} bokeh={1.3} frame={0} grain={0.12} contrast={0.14} sat={0.18} />
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 40, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={40} roll={0} /><color attach="background" args={["#cfe0ee"]} /><fog attach="fog" args={["#d8e4ec", 70, 700]} />
+        <Town t={t} /><Podium t={t} c={p} at={SP} /><Crowd t={t} c={p} street />
+        <PostFX focus={4} range={3} bokeh={1.3} frame={0} grain={0.12} contrast={0.14} sat={0.18} />
       </ThreeCanvas>
     </AbsoluteFill>
   );
