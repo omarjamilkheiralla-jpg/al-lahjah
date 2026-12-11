@@ -121,7 +121,7 @@ const CassinoScene: React.FC<{ t: number }> = ({ t }) => (
     <Scrub n={40} x0={-40} x1={40} z0={-40} z1={-6} seed={16} tints={["#6a5c34", "#58502c", "#7a6a3c"]} />
     <Sandbags p={[-9, 0, -6]} n={7} ry={0.4} /><Sandbags p={[9, 0, -8]} n={6} ry={-0.5} />
     {Array.from({ length: 5 }, (_, i) => <Ph key={i} id={i % 2 ? "wooden_military_crate" : "ammo_box"} p={[-6 + i * 0.1, i * 0.3, 4]} h={0.4} r={i * 0.3} />)}
-    <directionalLight color="#ffc080" intensity={2.6} position={[-16, 10, 14]} /><hemisphereLight args={["#c8b8b4", "#6a5a52", 2.6]} /><directionalLight color="#8aa0d0" intensity={1.0} position={[10, 14, 10]} />
+    <directionalLight color="#ffc080" intensity={2.6} position={[-16, 10, 14]} /><hemisphereLight args={["#d8c8c4", "#8a7a72", 3.4]} /><directionalLight color="#8aa0d0" intensity={1.0} position={[10, 14, 10]} />
   </>
 );
 const ZooScene: React.FC<{ t: number }> = ({ t }) => (
