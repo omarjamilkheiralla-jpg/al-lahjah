@@ -65,7 +65,7 @@ export const RealCat: React.FC<{
   const K = 0.108 * (kit ? 0.55 : 1); const ex = 0.27;
   const eyeY = 3.0, eyeX = 2.9;
   return (
-    <group position={p} rotation={[0, ry, tilt]} scale={scale}>
+    <group position={[p[0], p[1] + 0.04, p[2]]} rotation={[0, ry, tilt]} scale={scale}>
       {shadow ? <Blob p={[0, 0, 0]} s={1.5 * (kit ? 0.55 : 1)} o={0.7} /> : null}
       <group rotation={[0, -PI / 2, 0]} scale={K}>
         <primitive object={root} />

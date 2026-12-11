@@ -47,12 +47,27 @@ const sm = (x: number) => x * x * (3 - 2 * x);
 const ez = (u: number) => { const k = clamp(u); return 0.55 * k + 0.45 * sm(k); };
 const K = (l: [number, string][]): FaceKey[] => l.map(([t, e]) => ({ t, e }));
 const TINT = "#fff0dc";
+const PALETTE: Record<string, string[]> = { happy: ["happy", "grin", "smile", "laugh"], grin: ["grin", "laugh", "happy", "smug"], smile: ["smile", "happy", "hopeful", "smug"], worried: ["worried", "nervous", "sad", "hopeful"], shock: ["shock", "panic", "nervous", "worried"], relieved: ["relieved", "happy", "smile"], determined: ["determined", "smug", "angry"], sad: ["sad", "worried", "relieved"], embarrassed: ["embarrassed", "nervous", "smile"], laugh: ["laugh", "grin", "happy"] };
+/** expressions never sit still: a new face every ~1.1-2 s, different for every person */
+const alive = (keys: FaceKey[], seed: number): FaceKey[] => {
+  if (keys.length > 1) return keys; const base = keys[0].e; const pal = PALETTE[base] ?? [base, "smile", "deadpan"]; const out: FaceKey[] = []; let tt = 0; let i = 0; const r = rnd(seed * 13 + 5);
+  while (tt < 90) { out.push({ t: tt, e: i % 2 === 0 ? base : pal[Math.floor(r() * pal.length)] }); tt += 0.9 + r() * 1.1; i++; }
+  return out;
+};
 const ch = (id: string, look: string, t: number, p: V3, c: V3, seed: number, keys: FaceKey[], extra: Partial<React.ComponentProps<typeof Char>> = {}) =>
-  <Char key={id} look={look} t={t} p={[p[0], p[1] + 0.05, p[2]]} cam={c} scale={1.12} tint={TINT} seed={seed} face={facePerf(keys, t, seed)} {...extra} />;
+  <Char key={id} look={look} t={t} p={[p[0], p[1] + 0.05, p[2]]} cam={c} scale={1.12} tint={TINT} seed={seed} face={facePerf(alive(keys, seed), t, seed)} {...extra} />;
 const fc = (p: V3, c: V3) => Math.atan2(c[0] - p[0], c[2] - p[2]);
 const O = { town: 0, store: 300, kit: 600, vet: 900 };
 const PODIUM: V3 = [0, 0.28, 1.8];
-const FR = (subj: V3, h: number, az: number, el: number, frac = 0.4, fov = 40, drift = 0.18): ((u: number) => Cam) => (u) => { const dist = h / frac / (2 * Math.tan((fov * PI) / 360)) * (1 + drift * (1 - ez(u))); const ce = Math.cos(el); return { p: [subj[0] + Math.sin(az) * dist * ce, subj[1] + Math.sin(el) * dist, subj[2] + Math.cos(az) * dist * ce] as V3, l: [subj[0], subj[1] + h * 0.05, subj[2]] as V3, fov }; };
+const FR = (subj: V3, h: number, az: number, el: number, frac = 0.4, fov = 40, drift = 0.06): ((u: number) => Cam) => (u) => {
+  // move, land, hold: a fast push-in with a swing round the subject in the first half, then a slow creep while the beat plays
+  const s = az >= 0 ? 1 : -1; const land = 0.5; const m = ez(clamp(u / land)); const creep = drift * Math.max(0, u - land) / (1 - land);
+  const mm = Math.min(1.06, m + creep); const az0 = az - 0.42 * s; const el0 = el + 0.07; const f0 = frac * 0.58; const fv = fov + 5;
+  const A = az0 + (az - az0) * mm, E = el0 + (el - el0) * mm, F = f0 + (frac - f0) * mm, V = fv + (fov - fv) * mm;
+  const dist = h / F / (2 * Math.tan((V * PI) / 360)); const ce = Math.cos(E);
+  const shake = 0.012 * Math.sin(u * 23) + 0.008 * Math.sin(u * 41 + 1);
+  return { p: [subj[0] + Math.sin(A) * dist * ce + shake, subj[1] + Math.sin(E) * dist, subj[2] + Math.cos(A) * dist * ce] as V3, l: [subj[0], subj[1] + h * 0.05, subj[2]] as V3, fov: V, roll: 0.012 * (1 - mm) * s };
+};
 type Shot = { id: string; at: number; off: number; cam: (u: number, t: number) => Cam; render: (t: number, c: V3) => React.ReactNode; views?: ((u: number) => Cam)[]; keep?: boolean };
 
 /* ---- shared pieces ---- */
@@ -60,8 +75,8 @@ const SP: V3 = [0, 0, 6.6];
 const Podium: React.FC<{ t: number; c: V3; lie?: boolean; mood?: any; look?: number; sash?: boolean; bandage?: boolean; at?: V3 }> = ({ t, c, lie, mood = "happy", look = 0, sash = true, bandage, at = PODIUM }) => (
   <group>
     <Ph id="wooden_crate_02" p={at} h={0.55} r={0.1} />
-    <mesh position={[at[0], at[1] + 0.56, at[2]]} rotation={[-PI / 2, 0, 0]}><circleGeometry args={[0.38, 28]} /><meshStandardMaterial color="#a82a26" roughness={0.9} /></mesh>
-    <Cat t={t} p={[at[0], at[1] + 0.57, at[2]]} ry={fc(at, c) + look} scale={1.75} pose={lie ? "lie" : "sit"} mood={mood} sash={sash} bandage={bandage} seed={3} />
+    <Cy r={0.27} h={0.05} p={[at[0], at[1] + 0.575, at[2]]} m={M("#b02a26", null, 0.9)} s={28} />
+    <Cat t={t} p={[at[0], at[1] + 0.6, at[2]]} ry={fc(at, c) + look} scale={1.75} pose={lie ? "lie" : "sit"} mood={mood} sash={sash} bandage={bandage} seed={3} />
   </group>
 );
 const Crowd: React.FC<{ t: number; c: V3; pose?: any; street?: boolean }> = ({ t, c, pose = "cheer", street }) => street ? (
@@ -81,19 +96,32 @@ const Crowd: React.FC<{ t: number; c: V3; pose?: any; street?: boolean }> = ({ t
     {ch("mg", "mgr", t, [1.9, 0.28, 3.0], c, 25, K([[0, "smile"]]), { pose: "idle" })}
   </>
 );
+const KittenBox: React.FC<{ t: number; c: V3; stubbsLook?: boolean }> = ({ t, c, stubbsLook }) => (
+  <>
+    <Ph id="cardboard_box_01" p={[-12.6, 0, 2.5]} h={0.42} r={0.2} />
+    <Cat t={t} p={[-13.45, 0, 2.7]} ry={fc([-13.45, 0, 2.7], c) + 0.3} scale={1.3} kit pose="sit" tail mood="sleepy" seed={11} shadow={false} />
+    <Cat t={t} p={[-11.75, 0, 2.95]} ry={fc([-11.75, 0, 2.95], c) - 0.3} scale={1.3} kit pose="sit" tail mood="happy" seed={12} shadow={false} look={0.3} />
+    <Cat t={t} p={[-12.5, 0, 3.4]} ry={fc([-12.5, 0, 3.4], c)} scale={1.3} kit pose="lie" tail mood="calm" seed={13} shadow={false} />
+    <Cat t={t} p={[-12.6, 0.42, 2.5]} ry={fc([-12.6, 0, 2.5], c)} scale={1.3} kit pose="sit" mood={stubbsLook ? "happy" : "surprised"} seed={14} shadow={false} />
+  </>
+);
 const WALK0 = ST[1] + 2.3, WALKD = 1.8;
-const walkPath = (t: number) => { const u = clamp((t - WALK0) / WALKD); return { x: 6.2 + (11.3 - 6.2) * u, z: 4.8 - 0.8 * u, ph: ((t - WALK0) * 2.1) % 1, moving: u > 0 && u < 1 }; };
+const walkPath = (t: number) => { const u = clamp((t - WALK0) / WALKD); return { x: 6.2 + (11.5 - 6.2) * u, z: 4.8 - 0.8 * u, ph: ((t - WALK0) * 2.1) % 1, moving: u > 0 && u < 1 }; };
 const GunSpark: React.FC<{ p: V3; t: number; t0: number }> = ({ p, t, t0 }) => { const u = (t - t0); if (u < 0 || u > 0.35) return null; const s = 0.1 + u * 1.4; return <group position={p}><Glow p={[0, 0, 0]} s={0.5 * (1 - u * 2.5)} c="#fff0b0" o={0.9} />{[0, 1, 2, 3, 4, 5].map((i) => <mesh key={i} position={[Math.cos(i * 1.05) * s * 0.5, Math.sin(i * 1.7) * s * 0.4 + u * 0.3, Math.sin(i * 1.05) * s * 0.3]}><sphereGeometry args={[0.018, 6, 5]} /><meshBasicMaterial color="#ffe8a0" /></mesh>)}</group>; };
-const Ballot: React.FC<{ from: V3; to: V3; t: number; t0: number; dur?: number }> = ({ from, to, t, t0, dur = 1.1 }) => { const u = clamp((t - t0) / dur); if (u <= 0 || u >= 1) return null; const p = lv(from, to, u); p[1] += Math.sin(u * PI) * 0.5; return <mesh position={p} rotation={[-PI / 2 + u * 1.2, u * 3, 0.3]}><planeGeometry args={[0.2, 0.2]} /><meshStandardMaterial map={sx8("ballot")} side={THREE.DoubleSide} /></mesh>; };
+const Ballot: React.FC<{ from: V3; to: V3; t: number; t0: number; dur?: number; rot?: number }> = ({ from, to, t, t0, dur = 1.1, rot = 0 }) => {
+  const u = clamp((t - t0) / dur); if (u <= 0) return null;
+  if (u >= 1) return <mesh position={to} rotation={[-PI / 2, 0, rot]}><planeGeometry args={[0.2, 0.2]} /><meshStandardMaterial map={sx8("ballot")} side={THREE.DoubleSide} /></mesh>;
+  const p = lv(from, to, ez(u)); p[1] += Math.sin(u * PI) * 0.55; return <mesh position={p} rotation={[-PI / 2 * u - (1 - u) * 0.6, (1 - u) * 2.6, rot * u]}><planeGeometry args={[0.2, 0.2]} /><meshStandardMaterial map={sx8("ballot")} side={THREE.DoubleSide} /></mesh>;
+};
 const VoteStation: React.FC<{ t: number; c: V3; mythT?: number }> = ({ t, c, mythT = 1e9 }) => {
   const P: V3 = [-2, 0, 13.4];
   const slam = clamp((t - mythT) / 0.35); const sy = slam < 1 ? 3.2 * (1 - slam * slam) : 0; const bounce = t > mythT + 0.35 && t < mythT + 0.7 ? Math.sin((t - mythT - 0.35) * 18) * 0.05 * (1 - (t - mythT - 0.35) / 0.35) : 0;
   return (
     <group position={P}>
       <Bx g={[2.0, 0.07, 1.0]} p={[0, 0.95, 0]} m={surf("brown_planks_03", 2, 1, "#a07850", 0.7)} />{[[-0.9, -0.4], [0.9, -0.4], [-0.9, 0.4], [0.9, 0.4]].map(([x, z], i) => <Bx key={i} g={[0.08, 0.95, 0.08]} p={[x, 0.47, z]} m={surf("brown_planks_03", 0.4, 2, "#8a6040", 0.7)} />)}
-      <group position={[0.2, 1.0, 0]}><Bx g={[0.62, 0.5, 0.5]} p={[0, 0.25, 0]} m={surf("wood_floor_worn", 1, 1, "#e0c8a8", 0.6)} /><Bx g={[0.28, 0.02, 0.06]} p={[0, 0.51, 0]} m={M("#0a0806", null, 1)} /><Bx g={[0.66, 0.04, 0.54]} p={[0, 0.51, 0]} m={M("#6a4020", null, 0.5)} /></group>
+      <group position={[0.2, 1.0, 0]}><Bx g={[0.62, 0.5, 0.5]} p={[0, 0.25, 0]} m={surf("wood_floor_worn", 1, 1, "#e0c8a8", 0.6)} /><Bx g={[0.66, 0.04, 0.54]} p={[0, 0.51, 0]} m={M("#6a4020", null, 0.5)} /></group>
       <Cat t={t} p={[-0.55, 1.0, 0.0]} ry={fc(P, c) * 0 + 0.6} scale={1.1} pose="sit" mood="happy" sash seed={8} shadow={false} />
-      {t > mythT - 0.01 ? <group position={[0.2, 1.62 + sy + bounce, 0.0]} rotation={[-0.9 + slam * 0.9, 0.1, 0.12 * (1 - slam)]}><mesh><planeGeometry args={[1.25, 0.52]} /><meshStandardMaterial map={sx8("signMyth")} roughness={0.5} side={THREE.DoubleSide} /></mesh></group> : null}
+      {t > mythT - 0.01 ? <group position={[0.2, 1.8 + sy + bounce, -0.06]} rotation={[-0.9 + slam * 0.9, 0.04 * slam, 0.12 * (1 - slam)]}><mesh><planeGeometry args={[1.0, 0.42]} /><meshStandardMaterial map={sx8("signMyth")} roughness={0.5} side={THREE.DoubleSide} /></mesh></group> : null}
       {/* ballots drifting off in the wind once the myth stamp lands */}
       {t > mythT + 0.4 ? Array.from({ length: 14 }, (_, i) => { const u = (t - mythT - 0.4) * 0.5 + i * 0.07; return <mesh key={i} position={[0.2 + u * 5 + Math.sin(i) * 0.4, 1.6 + Math.sin(u * 5 + i) * 0.5 + u * 0.8, (i % 5 - 2) * 0.35]} rotation={[t * 3 + i, t * 2, i]}><planeGeometry args={[0.2, 0.2]} /><meshStandardMaterial map={sx8("ballot")} side={THREE.DoubleSide} /></mesh>; }) : null}
     </group>
@@ -121,22 +149,14 @@ const SHOTS0: Shot[] = [
   { id: "walk", at: WALK0, off: O.town, cam: (u, t) => { const w = walkPath(t); return { p: [w.x - 1.6, 1.0, 8.2], l: [w.x + 1.0, 0.8, w.z], fov: 44 }; }, keep: true, render: (t, c) => { const w = walkPath(t); return <><Town t={t} />
       <Cat t={t} p={[w.x, 0, w.z]} ry={PI / 2 - 0.1} scale={1.7} pose="walk" walk={w.ph} mood="happy" sash seed={3} />
       {ch("tA", "tourA", t, [3.6, 0, 4.4], c, 30, K([[0, "happy"]]))}{ch("tB", "tourB", t, [2.2, 0, 4.8], c, 31, K([[0, "grin"]]))}</>; } },
-  { id: "drink", at: WALK0 + WALKD, off: O.town, cam: (u) => ({ p: lv([10.2, 1.0, 6.9], [11.0, 0.9, 6.3], ez(u)), l: [12.2, 0.8, 4.0], fov: 36 }), keep: true, render: (t, c) => { const d = clamp((t - (WALK0 + WALKD)) / 0.5); const lap = Math.max(0, Math.sin((t - WALK0 - WALKD - 0.4) * 3)); return <><Town t={t} />
-      <Ph id="wooden_stool_01" p={[12.7, 0, 4.0]} h={0.55} /><WineGlass p={[12.7, 0.55, 4.0]} s={1.15} />
-      <Cat t={t} p={[11.5, 0, 4.0]} ry={PI / 2} scale={1.8} pose="sit" dip={0.5 * sm(d) + 0.25 * lap} mood="happy" sash seed={3} />
+  { id: "drink", at: WALK0 + WALKD, off: O.town, views: [FR([12.0, 0.8, 4.0], 1.1, 0.12, 0.1, 0.42), FR([12.1, 0.75, 4.0], 0.8, 0.25, 0.15, 0.5)], cam: (u) => ({ p: [11.8, 0.9, 7.5] as V3, l: [12.0, 0.8, 4.0] as V3, fov: 40 }), render: (t, c) => { const d = clamp((t - (WALK0 + WALKD)) / 0.6); const lap = Math.max(0, Math.sin((t - WALK0 - WALKD - 0.5) * 3)); return <><Town t={t} />
+      <Ph id="wooden_stool_01" p={[12.35, 0, 4.0]} h={0.55} /><WineGlass p={[12.35, 0.55, 4.0]} s={1.15} />
+      <Cat t={t} p={[11.5, 0, 4.0]} ry={PI / 2} scale={1.8} pose="sit" dip={0.5 * sm(d) + 0.5 * sm(d) * (0.7 + 0.3 * lap)} mood="happy" sash seed={3} />
       {ch("wt", "tourC", t, [16.0, 0, 5.6], c, 29, K([[0, "smile"]]))}</>; } },
-  { id: "box", at: ST[2], off: O.town, views: [FR([-12.6, 0.45, 2.5], 0.8, 0.15, 0.28, 0.4), FR([-12.6, 0.4, 2.5], 0.7, -0.6, 0.35, 0.5)], cam: (u) => ({ p: lv([-10.6, 0.95, 6.2], [-11.4, 0.85, 5.0], ez(u)), l: [-12.6, 0.4, 2.5], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} />
-      <Ph id="cardboard_box_01" p={[-12.6, 0, 2.5]} h={0.42} r={0.2} />
-      <Cat t={t} p={[-12.8, 0.04, 2.4]} ry={fc([-12.8, 0, 2.4], c) + 0.3} scale={1.3} kit pose="sit" tail mood="sleepy" seed={11} shadow={false} />
-      <Cat t={t} p={[-12.35, 0.04, 2.55]} ry={fc([-12.4, 0, 2.5], c) - 0.4} scale={1.3} kit pose="sit" tail mood="happy" seed={12} shadow={false} look={0.3} />
-      <Cat t={t} p={[-12.65, 0.04, 2.75]} ry={fc([-12.6, 0, 2.7], c)} scale={1.3} kit pose="lie" tail mood="calm" seed={13} shadow={false} />
-      <Cat t={t} p={[-12.95, 0.04, 2.7]} ry={fc([-12.9, 0, 2.7], c) + 0.6} scale={1.3} kit pose="sit" mood="surprised" seed={14} shadow={false} />
-      {ch("mg", "mgr", t, [-15.2, 0, 5.0], c, 25, K([[0, "worried"], [ST[2] + 3.0, "smile"]]))}</> },
-  { id: "pick", at: ST[3], off: O.town, views: [FR([-13.35, 1.0, 3.9], 1.0, 0.25, 0.1, 0.42), FR([-13.35, 1.05, 3.9], 0.5, -0.3, 0.1, 0.55)], cam: (u) => ({ p: lv([-10.6, 1.45, 7.0], [-12.0, 1.5, 6.0], ez(u)), l: [-13.2, 1.3, 3.3], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} />
-      <Ph id="cardboard_box_01" p={[-11.2, 0, 3.2]} h={0.42} r={0.2} />
-      <Cat t={t} p={[-11.3, 0.04, 3.1]} ry={fc([-11.3, 0, 3.1], c)} scale={1.3} kit pose="sit" tail mood="sleepy" seed={11} shadow={false} /><Cat t={t} p={[-10.95, 0.04, 3.3]} ry={fc([-11, 0, 3.3], c) - 0.4} scale={1.3} kit pose="sit" tail mood="happy" seed={12} shadow={false} />
-      {ch("mg", "mgr", t, [-13.4, 0, 3.4], c, 25, K([[0, "smile"], [ST[3] + 2.6, "happy"]]), { pose: "hold" })}
-      <Cat t={t} p={[-13.35, 1.02, 3.95]} ry={fc([-13.35, 0, 3.95], c)} scale={1.2} kit pose="sit" mood="surprised" seed={14} shadow={false} /></> },
+  { id: "box", at: ST[2], off: O.town, views: [FR([-12.6, 0.5, 2.7], 0.95, 0.3, 0.25, 0.42), FR([-12.6, 0.45, 2.7], 0.8, 0.9, 0.3, 0.5)], cam: (u) => ({ p: [-10.6, 0.95, 6.2] as V3, l: [-12.6, 0.4, 2.5] as V3, fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} /><KittenBox t={t} c={c} />
+      {ch("mg", "mgr", t, [-14.4, 0, 4.1], c, 25, K([[0, "worried"], [ST[2] + 3.0, "smile"]]))}</> },
+  { id: "pick", at: ST[3], off: O.town, views: [FR([-12.6, 0.55, 2.7], 0.9, 0.35, 0.2, 0.42), FR([-12.6, 0.6, 2.6], 0.55, 0.15, 0.2, 0.52)], cam: (u) => ({ p: [-10.6, 1.4, 6.2] as V3, l: [-12.6, 0.5, 2.6] as V3, fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} /><KittenBox t={t} c={c} stubbsLook />
+      {ch("mg", "mgr", t, [-14.4, 0, 4.1], c, 25, K([[0, "smile"], [ST[3] + 2.6, "happy"]]), { pose: "point" })}</> },
   { id: "named", at: ST[4], off: O.store, views: [FR([-1.7, 1.45, -1.1], 0.75, 0.12, 0.12, 0.42), FR([-1.7, 1.45, -1.1], 0.75, 0.6, 0.1, 0.5)], cam: (u) => ({ p: lv([0.9, 1.55, 3.0], [0.0, 1.5, 2.3], ez(u)), l: [-1.7, 1.45, -1.1], fov: 38 }), render: (t, c) => <><StoreInside t={t} />
       <Cat t={t} p={[-1.7, 1.11, -1.1]} ry={fc([-1.7, 0, -1.1], c)} scale={1.5} pose="sit" mood="happy" sash seed={3} />
       {ch("mg", "mgr", t, [-3.0, 0, -2.2], c, 25, K([[0, "smile"]]), { pose: "idle" })}</> },
@@ -147,8 +167,8 @@ const SHOTS0: Shot[] = [
       <Ph id="Barrel_01" p={[-4.7, 0, 4.1]} h={1.0} /><Ph id="wooden_crate_01" p={[-5.3, 0, 4.7]} h={0.6} r={0.3} /><Cat t={t} p={[-3.9, 0, 4.3]} ry={fc([-3.9, 0, 4.3], c) + 0.3} scale={1.6} pose="lie" mood="scared" seed={3} look={0.5} />
       {ch("teenA", "teenA", t, [-13.0, 0, 9.2], c, 41, K([[0, "grin"]]), { pose: "point" })}{ch("teenB", "teenB", t, [-11.4, 0, 9.6], c, 42, K([[0, "laugh"]]), { pose: "idle" })}
       <GunSpark p={[-4.8, 1.0, 4.4]} t={t} t0={ST[5] + 0.9} /><GunSpark p={[-4.6, 0.6, 4.6]} t={t} t0={ST[5] + 2.1} /><GunSpark p={[-5.0, 0.9, 4.0]} t={t} t0={ST[5] + 3.4} /></> },
-  { id: "fryer", at: ST[6], off: O.kit, views: [FR([1.2, 1.5, -2.3], 0.6, 0.15, 0.12, 0.42), FR([1.2, 1.5, -2.3], 0.6, -0.35, 0.15, 0.5)], cam: (u) => ({ p: lv([0.7, 1.9, 1.2], [1.0, 1.7, 0.6], ez(u)), l: [1.2, 1.25, -2.3], fov: 40 }), render: (t, c) => { const s = t - ST[6]; const mood = s < 1.6 ? "surprised" : "calm"; return <><Kitchen t={t} />
-      <Cat t={t} p={[1.2, 1.17, -2.3]} ry={fc([1.2, 0, -2.3], c)} scale={1.15} pose="sit" mood={mood as any} sash seed={3} /></>; } },
+  { id: "fryer", at: ST[6], off: O.kit, views: [FR([1.2, 1.75, -2.3], 0.75, 0.15, 0.15, 0.42), FR([1.2, 1.75, -2.3], 0.75, -0.4, 0.2, 0.5)], cam: (u) => ({ p: lv([0.7, 1.9, 1.2], [1.0, 1.7, 0.6], ez(u)), l: [1.2, 1.25, -2.3], fov: 40 }), render: (t, c) => { const s = t - ST[6]; const mood = s < 1.8 ? "surprised" : "calm"; return <><Kitchen t={t} />
+      <Cat t={t} p={[1.2, 1.5, -2.3]} ry={fc([1.2, 0, -2.3], c)} scale={0.95} pose="sit" mood={mood as any} sash seed={3} /></>; } },
   { id: "truck", at: ST[6] + 4.0, off: O.town, cam: (u, t) => { const tx = -6 + (t - (ST[6] + 4.0)) * 7.5; return { p: [tx + 3.6, 3.3, 12.4], l: [tx + 2.4, 2.7, 8.6], fov: 44 }; }, keep: true, render: (t, c) => { const tx = -6 + (t - (ST[6] + 4.0)) * 7.5; return <><Town t={t} tod={0.3} /><Truck p={[tx, 0, 8.6]} wheel={tx * 1.7} />
       <Cat t={t} p={[tx + 2.4, 2.35, 8.6]} ry={PI / 2} scale={1.7} pose="sit" mood="calm" sash seed={3} />
       {ch("wv", "tourD", t, [4.6, 0, 5.4], c, 51, K([[0, "shock"]]))}</>; } },
@@ -167,7 +187,7 @@ const SHOTS0: Shot[] = [
       <Ph id="Lantern_01" p={[1.5, 0, 7.4]} h={0.4} emissive={0.8} />{[[-1.1, 7.6], [-0.7, 7.8], [-1.4, 7.3]].map(([x, z], i) => <Tree key={i} name="Flower_4_Clump" h={0.45} p={[x, 0, z]} ry={i} tint={["#c8a0b8", "#d8c070", "#e0d8c8"][i]} />)}</> },
   { id: "vote", at: ST[10], off: O.town, views: [FR([-1.8, 1.2, 13.4], 1.6, 0.05, 0.12, 0.45), FR([-1.8, 1.2, 13.4], 1.6, -0.5, 0.15, 0.5)], cam: (u) => ({ p: lv([0.8, 1.9, 21.5], [-0.8, 1.7, 19.2], ez(u)), l: [-1.8, 1.15, 13.4], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} />
       {ch("vA", "voterA", t, [-3.2, 0, 11.6], c, 71, K([[0, "grin"]]))}{ch("vB", "voterB", t, [-1.8, 0, 10.9], c, 72, K([[0, "smile"]]))}{ch("vC", "voterC", t, [-0.4, 0, 11.6], c, 73, K([[0, "happy"]]))}
-      <Ballot from={[-3.2, 1.2, 11.8]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 1.4} /><Ballot from={[-1.8, 1.2, 11.1]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 2.6} /><Ballot from={[-0.4, 1.2, 11.8]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 3.8} /></> },
+      <Ballot from={[-3.2, 1.3, 11.8]} to={[-1.92, 1.0, 13.8]} t={t} t0={ST[10] + 1.4} rot={0.3} /><Ballot from={[-1.8, 1.3, 11.1]} to={[-1.84, 1.012, 13.82]} t={t} t0={ST[10] + 2.6} rot={-0.4} /><Ballot from={[-0.4, 1.3, 11.8]} to={[-1.76, 1.024, 13.78]} t={t} t0={ST[10] + 3.8} rot={0.9} /></> },
   { id: "myth", at: ST[11], off: O.town, views: [FR([-1.8, 1.3, 13.4], 1.4, 0.1, 0.12, 0.5), FR([-1.8, 1.3, 13.4], 1.4, 0.6, 0.1, 0.55)], cam: (u) => ({ p: lv([-0.4, 1.9, 18.2], [-1.2, 1.75, 17.0], ez(u)), l: [-1.8, 1.4, 13.4], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} mythT={ST[11] + 1.0} />
       {ch("vA", "voterA", t, [-3.2, 0, 11.6], c, 71, K([[0, "shock"]]))}{ch("vB", "voterB", t, [-1.8, 0, 10.9], c, 72, K([[0, "shock"], [ST[11] + 2.4, "embarrassed"]]), { pose: "shake" })}{ch("vC", "voterC", t, [-0.4, 0, 11.6], c, 73, K([[0, "shock"]]))}</> },
   { id: "end", at: ST[12], off: O.town, views: [FR([0, 1.2, 6.6], 1.7, 0.1, 0.06, 0.4, 40, 0.5), FR([0, 1.2, 6.6], 1.7, -0.5, 0.1, 0.3, 40, 0.1)], cam: (u) => ({ p: lv([-1.4, 1.5, 12.0], [1.3, 1.7, 11.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.7} /><Podium t={t} c={c} mood="happy" at={SP} /><Crowd t={t} c={c} pose="idle" street /></> },
@@ -178,10 +198,10 @@ const SHOTS: Shot[] = (() => {
   const out: Shot[] = [];
   SHOTS0.forEach((s, i) => {
     const end = SHOTS0[i + 1]?.at ?? ST_TOTAL; const d = end - s.at;
-    const vw = s.views; const n = s.keep || !vw ? 1 : Math.min(vw.length, d > 5.6 ? 3 : d > 3.3 ? 2 : 1);
+    const vw = s.views; const n = s.keep || !vw ? 1 : Math.min(vw.length, d > 7.4 ? 3 : d > 4.8 ? 2 : 1); const pl = d / n;
     for (let k = 0; k < n; k++) {
       const at = s.at + (k * d) / n;
-      const cam = vw ? (_u: number, t: number) => vw[Math.min(k, vw.length - 1)](clamp((t - s.at) / d)) : s.cam;
+      const cam = vw ? (_u: number, t: number) => vw[Math.min(k, vw.length - 1)](clamp((t - at) / pl)) : s.cam;
       out.push({ id: k ? `${s.id}${k}` : s.id, at, off: s.off, cam, render: s.render });
     }
   });
@@ -228,7 +248,7 @@ export const StubbsVideo: React.FC = () => {
       </ThreeCanvas>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 54%, rgba(10,6,4,.4) 100%)" }} />
       <Captions t={t} />
-      <Audio src={staticFile("stubbs/narration.wav")} volume={1.45} />
+      <Audio src={staticFile("stubbs/narration.wav")} volume={1.3} />
       <Audio src={staticFile("music_cc0/town_theme.mp3")} volume={duck} loop />
       <Audio src={staticFile("japan/real_sfx/birds_morning_874864.mp3")} volume={(fr) => (zone(fr / FPS) === O.town ? 0.12 : 0)} loop />
       <Audio src={staticFile("japan/real_sfx/wind_forest_854010.mp3")} volume={(fr) => (zone(fr / FPS) === O.town ? 0.08 : 0)} loop />

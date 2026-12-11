@@ -23,7 +23,8 @@ export const Tufts: React.FC<{ n: number; x0: number; x1: number; z0: number; z1
 const Win: React.FC<{ p: V3; w?: number; h?: number; lit?: boolean }> = ({ p, w = 1.3, h = 1.5, lit = true }) => (
   <group position={p}>
     <Bx g={[w + 0.24, h + 0.24, 0.12]} p={[0, 0, 0]} m={mat("#f2ead4", 0.6)} />
-    <mesh position={[0, 0, 0.07]}><planeGeometry args={[w, h]} /><meshStandardMaterial color={lit ? "#ffd89a" : "#2a3a4a"} emissive={lit ? "#ffb85a" : "#000"} emissiveIntensity={lit ? 0.7 : 0} roughness={0.15} metalness={0.2} /></mesh>
+    <mesh position={[0, 0, 0.07]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={sx8(lit ? "windowGlass" : "windowDark")} emissiveMap={sx8(lit ? "windowGlass" : "windowDark")} emissive={lit ? "#ff9a40" : "#000000"} emissiveIntensity={lit ? 0.42 : 0} roughness={0.12} metalness={0.15} /></mesh>
+    {lit ? <><Bx g={[w * 0.2, h * 0.92, 0.04]} p={[-w * 0.4, 0, 0.1]} m={mat("#c8483a", 0.9)} /><Bx g={[w * 0.2, h * 0.92, 0.04]} p={[w * 0.4, 0, 0.1]} m={mat("#c8483a", 0.9)} /></> : null}
     <Bx g={[0.07, h, 0.05]} p={[0, 0, 0.09]} m={mat("#f2ead4", 0.6)} /><Bx g={[w, 0.07, 0.05]} p={[0, 0, 0.09]} m={mat("#f2ead4", 0.6)} />
     <Bx g={[w + 0.4, 0.1, 0.22]} p={[0, -h / 2 - 0.16, 0.08]} m={mat("#d8ceb4", 0.6)} />
   </group>
@@ -50,8 +51,8 @@ export const Store: React.FC<{ t: number }> = ({ t }) => {
       <Bx g={[12.4, 0.08, 0.1]} p={[0, 1.1, 2.9]} m={mat("#e8e0cc", 0.6)} />
       <Bx g={[2.6, 0.2, 1.0]} p={[0, 0.1, 3.4]} m={deck} /><Bx g={[2.6, 0.2, 0.7]} p={[0, 0.0, 3.9]} m={deck} />
       {/* door + windows */}
-      <Bx g={[1.3, 2.5, 0.12]} p={[0, 1.55, 0.0]} m={surf("brown_planks_03", 1, 2, "#7a4a2a", 0.8)} />
-      <mesh position={[0, 2.2, 0.07]}><planeGeometry args={[0.7, 0.9]} /><meshStandardMaterial color="#ffd89a" emissive="#ffb85a" emissiveIntensity={0.6} /></mesh>
+      <Bx g={[1.7, 2.8, 0.1]} p={[0, 1.55, -0.02]} m={mat("#efe6cc", 0.6)} /><Bx g={[1.3, 2.5, 0.12]} p={[0, 1.55, 0.0]} m={surf("brown_planks_03", 1, 2, "#4a8a6a", 0.8)} />
+      <mesh position={[0, 2.2, 0.075]}><planeGeometry args={[0.7, 0.9]} /><meshStandardMaterial map={sx8("windowGlass")} emissiveMap={sx8("windowGlass")} emissive="#ff9a40" emissiveIntensity={0.4} roughness={0.12} /></mesh><Bx g={[0.8, 0.06, 0.05]} p={[0, 2.2, 0.09]} m={mat("#efe6cc", 0.6)} /><Cy r={0.04} h={0.04} p={[0.45, 1.5, 0.1]} m={mat("#d8b050", 0.3, { metalness: 0.8 })} rot={[PI / 2, 0, 0]} s={10} />
       <Win p={[-3.4, 2.0, 0.02]} /><Win p={[3.4, 2.0, 0.02]} /><Win p={[-1.9, 4.9, 0.0]} w={0.01} h={0.01} />
       <Win p={[-5.5, 2.0, -3.2]} w={0.01} h={0.01} />
       {/* porch goods */}
@@ -69,10 +70,10 @@ export const Cafe: React.FC<{ t: number }> = ({ t }) => {
   return (
     <group>
       <Bx g={[8.5, 3.6, 5.5]} p={[0, 1.8, -2.8]} m={log} />
-      {[0, 1].map((k) => <mesh key={k} position={[0, 4.2, -2.8 + (k ? 1.7 : -1.7)]} rotation={[k ? -0.5 : 0.5, 0, 0]}><boxGeometry args={[9.2, 0.18, 3.6]} /><primitive object={roof} attach="material" /></mesh>)}
+      {[0, 1].map((k) => <mesh key={k} position={[0, 4.2, -2.8 + (k ? 1.7 : -1.7)]} rotation={[k ? 0.5 : -0.5, 0, 0]}><boxGeometry args={[9.2, 0.18, 3.6]} /><primitive object={roof} attach="material" /></mesh>)}
       <Bx g={[9.2, 0.26, 2.4]} p={[0, 0.13, 1.2]} m={surf("weathered_planks", 4, 1, "#d8c8b0", 0.9)} />
       <mesh position={[0, 3.0, 0.06]}><planeGeometry args={[4.6, 1.2]} /><meshStandardMaterial map={sx8("signCafe")} roughness={0.5} /></mesh>
-      <Bx g={[1.2, 2.4, 0.12]} p={[0, 1.4, 0.0]} m={surf("brown_planks_03", 1, 2, "#4a3a2a", 0.8)} />
+      <Bx g={[1.55, 2.65, 0.1]} p={[0, 1.4, -0.02]} m={mat("#efe6cc", 0.6)} /><Bx g={[1.2, 2.4, 0.12]} p={[0, 1.4, 0.0]} m={surf("brown_planks_03", 1, 2, "#3a6a9a", 0.8)} />
       <Win p={[-2.6, 1.9, 0.02]} w={1.5} h={1.3} /><Win p={[2.6, 1.9, 0.02]} w={1.5} h={1.3} />
       <Ph id="outdoor_table_chair_set_01" p={[-2.6, 0.26, 2.0]} h={1.1} r={0.3} /><Ph id="outdoor_table_chair_set_01" p={[2.8, 0.26, 2.2]} h={1.1} r={-0.4} />
       <Ph id="planter_box_02" p={[-4.0, 0.26, 0.5]} h={0.5} /><Ph id="Lantern_01" p={[-1.2, 2.6, 0.3]} h={0.4} emissive={0.5} />
@@ -104,7 +105,7 @@ export const Town: React.FC<{ t: number; golden?: boolean; tod?: number }> = ({ 
       {/* houses behind (clapboard cabins) */}
       {[[-26, -14, 0.2, "#7a8aa0"], [-10, -22, -0.1, "#a8584a"], [34, -16, -0.3, "#d8c890"], [46, -26, 0.2, "#6a8a6a"]].map(([x, z, ry, c], i) => <group key={i} position={[x as number, 0, z as number]} rotation={[0, ry as number, 0]}>
         <Bx g={[7, 3.4, 5.4]} p={[0, 1.7, 0]} m={surf("wood_peeling_paint_weathered", 2, 1.2, c as string, 0.85)} />
-        <mesh position={[0, 4.0, 0]} rotation={[0, 0, 0]}><coneGeometry args={[4.9, 1.9, 4]} /><primitive object={surf("green_metal_rust", 4, 2, "#7a6a60", 0.6)} attach="material" /></mesh>
+        <mesh position={[0, 4.3, 0]} rotation={[0, PI / 4, 0]} scale={[1.0, 1, 0.78]}><coneGeometry args={[4.4, 1.9, 4]} /><primitive object={surf("green_metal_rust", 4, 2, "#7a6a60", 0.6)} attach="material" /></mesh>
         <Win p={[-1.6, 1.9, 2.72]} w={1.0} h={1.1} lit /><Win p={[1.8, 1.9, 2.72]} w={1.0} h={1.1} lit={false} />
         <Bx g={[1.0, 2.1, 0.1]} p={[0, 1.1, 2.72]} m={surf("brown_planks_03", 1, 2, "#6a4a30", 0.8)} />
       </group>)}
@@ -165,7 +166,19 @@ export const Kitchen: React.FC<{ t: number }> = ({ t }) => {
       <Bx g={[8, 3.4, 0.2]} p={[0, 1.7, -3]} m={tile} /><Bx g={[0.2, 3.4, 6]} p={[-4, 1.7, 0]} m={tile} /><Bx g={[0.2, 3.4, 6]} p={[4, 1.7, 0]} m={tile} />
       {/* steel counter with fryer (switched off, cold) */}
       <Bx g={[5.2, 0.95, 1.0]} p={[0, 0.48, -2.3]} m={mat("#b8bcc4", 0.28, { metalness: 0.85 })} /><Bx g={[5.3, 0.06, 1.1]} p={[0, 0.98, -2.3]} m={mat("#d0d4dc", 0.2, { metalness: 0.9 })} />
-      <group position={[1.2, 1.0, -2.3]}><Bx g={[0.9, 0.35, 0.8]} p={[0, 0.17, 0]} m={mat("#8a8e96", 0.3, { metalness: 0.85 })} /><Bx g={[0.7, 0.02, 0.6]} p={[0, 0.35, 0]} m={mat("#1a1008", 0.3)} />
+      <group position={[1.2, 1.0, -2.3]}>
+        {/* stainless fryer: body, rim, oil vat (cold, switched off), front controls, hanging basket */}
+        <Bx g={[1.5, 0.78, 1.1]} p={[0, 0.39, 0]} m={mat("#b4b8c0", 0.28, { metalness: 0.9 })} />
+        <Bx g={[1.5, 0.06, 0.2]} p={[0, 0.8, 0.45]} m={mat("#d0d4dc", 0.2, { metalness: 0.9 })} /><Bx g={[1.5, 0.06, 0.2]} p={[0, 0.8, -0.45]} m={mat("#d0d4dc", 0.2, { metalness: 0.9 })} />
+        <Bx g={[0.2, 0.06, 0.7]} p={[0.65, 0.8, 0]} m={mat("#d0d4dc", 0.2, { metalness: 0.9 })} /><Bx g={[0.2, 0.06, 0.7]} p={[-0.65, 0.8, 0]} m={mat("#d0d4dc", 0.2, { metalness: 0.9 })} />
+        <Bx g={[1.1, 0.3, 0.04]} p={[0, 0.66, 0.37]} m={mat("#7a7e86", 0.35, { metalness: 0.85 })} /><Bx g={[1.1, 0.3, 0.04]} p={[0, 0.66, -0.37]} m={mat("#7a7e86", 0.35, { metalness: 0.85 })} /><Bx g={[0.04, 0.3, 0.7]} p={[0.55, 0.66, 0]} m={mat("#7a7e86", 0.35, { metalness: 0.85 })} /><Bx g={[0.04, 0.3, 0.7]} p={[-0.55, 0.66, 0]} m={mat("#7a7e86", 0.35, { metalness: 0.85 })} />
+        <mesh position={[0, 0.54, 0]} rotation={[-PI / 2, 0, 0]}><planeGeometry args={[1.08, 0.68]} /><meshStandardMaterial color="#d8a838" emissive="#7a4a10" emissiveIntensity={0.35} roughness={0.12} metalness={0.3} /></mesh>
+        <Bx g={[1.46, 0.3, 0.05]} p={[0, 0.46, 0.57]} m={mat("#3a3e46", 0.4, { metalness: 0.7 })} />
+        {[-0.5, -0.25, 0, 0.25].map((x, i) => <Cy key={i} r={0.045} h={0.05} p={[x, 0.46, 0.62]} m={mat("#1a1a1e", 0.4)} rot={[PI / 2, 0, 0]} s={14} />)}
+        <Cy r={0.04} h={0.03} p={[0.52, 0.5, 0.61]} m={mat("#5a1410", 0.4)} rot={[PI / 2, 0, 0]} s={12} />
+        <mesh position={[0.52, 0.4, 0.595]}><planeGeometry args={[0.2, 0.125]} /><meshStandardMaterial map={sx8("tagOff")} roughness={0.5} /></mesh>
+        {[-0.55, 0.55].map((x) => <Cy key={x} r={0.03} h={0.09} p={[x, 0.04, 0.45]} m={mat("#2a2c32", 0.5)} s={10} />)}
+        <group position={[-0.95, 0.9, -0.25]}><Bx g={[0.4, 0.04, 0.5]} p={[0, 0, 0]} m={mat("#c8ccd4", 0.3, { metalness: 0.85 })} /><Bx g={[0.4, 0.22, 0.02]} p={[0, 0.11, 0.25]} m={mat("#a8acb4", 0.4, { metalness: 0.8 })} /><Bx g={[0.4, 0.22, 0.02]} p={[0, 0.11, -0.25]} m={mat("#a8acb4", 0.4, { metalness: 0.8 })} /><Cy r={0.018} h={0.6} p={[0.1, 0.1, 0.55]} m={mat("#1a1a1e", 0.5)} rot={[PI / 2, 0, 0]} s={8} /></group>
       </group>
       <Bx g={[5.4, 0.3, 0.5]} p={[0, 3.0, -2.5]} m={mat("#a0a4ac", 0.3, { metalness: 0.8 })} />
       {[-1.8, -0.6, 2.4].map((x, i) => <Ph key={i} id="brass_pan_01" p={[x, 1.0, -2.3]} h={0.18} r={i} />)}
