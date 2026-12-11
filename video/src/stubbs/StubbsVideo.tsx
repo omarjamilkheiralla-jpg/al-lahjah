@@ -14,7 +14,7 @@ import { sfx } from "../sfx";
 import { Tree } from "../tama/world";
 import { rnd } from "../eiffel/tex";
 import { loadSurfaces, surf } from "../mincemeat/tx6";
-import { Cat, type CatPose } from "./cat";
+import { RealCat as Cat, loadCats } from "./realcat";
 import { Town, StoreInside, Kitchen, VetRoom, Truck, Letters, WineGlass, STUB_TEX, STUB_PH } from "./world";
 import { sx8 } from "./tx8";
 import { LAND_TEX } from "../wojtek/world";
@@ -55,14 +55,23 @@ const PODIUM: V3 = [0, 0.28, 1.8];
 type Shot = { id: string; at: number; off: number; cam: (u: number, t: number) => Cam; render: (t: number, c: V3) => React.ReactNode };
 
 /* ---- shared pieces ---- */
-const Podium: React.FC<{ t: number; c: V3; lie?: boolean; mood?: any; look?: number; sash?: boolean; bandage?: boolean }> = ({ t, c, lie, mood = "happy", look = 0, sash = true, bandage }) => (
+const SP: V3 = [0, 0, 6.6];
+const Podium: React.FC<{ t: number; c: V3; lie?: boolean; mood?: any; look?: number; sash?: boolean; bandage?: boolean; at?: V3 }> = ({ t, c, lie, mood = "happy", look = 0, sash = true, bandage, at = PODIUM }) => (
   <group>
-    <Ph id="wooden_crate_02" p={PODIUM} h={0.55} r={0.1} />
-    <mesh position={[PODIUM[0], PODIUM[1] + 0.56, PODIUM[2]]} rotation={[-PI / 2, 0, 0]}><circleGeometry args={[0.38, 28]} /><meshStandardMaterial color="#a82a26" roughness={0.9} /></mesh>
-    <Cat t={t} p={[PODIUM[0], PODIUM[1] + 0.57, PODIUM[2]]} ry={fc(PODIUM, c)} scale={1.7} pose={lie ? "lie" : "sit"} mood={mood} look={look} sash={sash} bandage={bandage} seed={3} />
+    <Ph id="wooden_crate_02" p={at} h={0.55} r={0.1} />
+    <mesh position={[at[0], at[1] + 0.56, at[2]]} rotation={[-PI / 2, 0, 0]}><circleGeometry args={[0.38, 28]} /><meshStandardMaterial color="#a82a26" roughness={0.9} /></mesh>
+    <Cat t={t} p={[at[0], at[1] + 0.57, at[2]]} ry={fc(at, c) + look} scale={1.75} pose={lie ? "lie" : "sit"} mood={mood} sash={sash} bandage={bandage} seed={3} />
   </group>
 );
-const Crowd: React.FC<{ t: number; c: V3; seed?: number; pose?: any }> = ({ t, c, seed = 0, pose = "cheer" }) => (
+const Crowd: React.FC<{ t: number; c: V3; pose?: any; street?: boolean }> = ({ t, c, pose = "cheer", street }) => street ? (
+  <>
+    {ch("tA", "tourA", t, [-3.0, 0, 7.6], c, 21, K([[0, "happy"]]), { pose })}
+    {ch("tB", "tourB", t, [3.2, 0, 7.9], c, 22, K([[0, "grin"]]), { pose })}
+    {ch("tC", "tourC", t, [-5.4, 0, 9.6], c, 23, K([[0, "smile"]]), { pose: "idle" })}
+    {ch("tD", "tourD", t, [5.6, 0, 9.9], c, 24, K([[0, "happy"]]), { pose: "idle" })}
+    {ch("mg", "mgr", t, [1.9, 0, 5.6], c, 25, K([[0, "smile"]]), { pose: "idle" })}
+  </>
+) : (
   <>
     {ch("tA", "tourA", t, [-3.3, 0.28, 3.9], c, 21, K([[0, "happy"]]), { pose })}
     {ch("tB", "tourB", t, [3.4, 0.28, 4.0], c, 22, K([[0, "grin"]]), { pose })}
@@ -103,7 +112,7 @@ const CoinJar: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => {
 };
 
 const SHOTS0: (Shot & { keep?: boolean })[] = [
-  { id: "hook", at: 0, off: O.town, cam: (u) => ({ p: lv([0.25, 1.2, 4.6], [-0.6, 1.5, 6.4], ez(u)), l: [PODIUM[0], 1.55, PODIUM[2]], fov: 38 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} /><Crowd t={t} c={c} /></> },
+  { id: "hook", at: 0, off: O.town, cam: (u) => ({ p: lv([1.3, 1.7, 11.4], [0.5, 1.6, 10.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} at={SP} /><Crowd t={t} c={c} street /></> },
   { id: "queue", at: ST[1], off: O.town, cam: (u) => ({ p: lv([9.6, 1.5, 9.4], [8.6, 1.5, 8.8], ez(u)), l: [4.6, 1.0, 4.6], fov: 44 }), keep: true, render: (t, c) => <><Town t={t} />
       <Cat t={t} p={[6.2, 0, 4.8]} ry={fc([6.2, 0, 4.8], c)} scale={1.7} pose="sit" mood="happy" sash seed={3} />
       {([["tourA", 3.6, 4.4, "happy"], ["tourB", 2.2, 4.8, "grin"], ["tourC", 0.8, 4.4, "smile"]] as [string, number, number, string][]).map(([lk, x, z, e], i) => ch(lk, lk, t, [x, 0, z], c, 30 + i, K([[0, e]]), { pose: "idle", handR: i % 2 === 0 ? <Ph id="Camera_01" h={0.2} p={[0, -0.05, 0.08]} /> : undefined }))}
@@ -160,7 +169,7 @@ const SHOTS0: (Shot & { keep?: boolean })[] = [
       <Ballot from={[-3.3, 1.2, 15.0]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 1.4} /><Ballot from={[-0.6, 1.2, 15.2]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 2.6} /><Ballot from={[1.9, 1.2, 14.8]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 3.8} /></> },
   { id: "myth", at: ST[11], off: O.town, cam: (u) => ({ p: lv([-0.4, 1.9, 18.2], [-1.2, 1.75, 17.0], ez(u)), l: [-1.8, 1.4, 13.4], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} mythT={ST[11] + 1.0} />
       {ch("vA", "voterA", t, [-3.3, 0, 15.2], c, 71, K([[0, "shock"]]))}{ch("vB", "voterB", t, [-0.6, 0, 15.4], c, 72, K([[0, "shock"], [ST[11] + 2.4, "embarrassed"]]), { pose: "shake" })}{ch("vC", "voterC", t, [1.9, 0, 15.0], c, 73, K([[0, "shock"]]))}</> },
-  { id: "end", at: ST[12], off: O.town, cam: (u) => ({ p: lv([-0.7, 1.35, 6.4], [0.25, 1.2, 4.6], ez(u)), l: [PODIUM[0], 1.55, PODIUM[2]], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.7} /><Podium t={t} c={c} mood="happy" /><Crowd t={t} c={c} pose="idle" /></> },
+  { id: "end", at: ST[12], off: O.town, cam: (u) => ({ p: lv([-1.4, 1.5, 12.0], [1.3, 1.7, 11.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.7} /><Podium t={t} c={c} mood="happy" at={SP} /><Crowd t={t} c={c} pose="idle" street /></> },
 ];
 /** Rick's-style pacing: a new framing about every 2.5 s. Long static-world shots are split into pieces: same world, new framing (wide / closer / other side), one continuous camera path under each. */
 const VAR: { f: number; rot: number; fov: number; up: number }[] = [{ f: 1, rot: 0, fov: 1, up: 0 }, { f: 0.66, rot: 0.38, fov: 1, up: 0.05 }, { f: 0.9, rot: -0.42, fov: 0.88, up: 0.1 }];
@@ -192,7 +201,7 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
 };
 export const useAssets = () => {
   const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
-  React.useEffect(() => { const h = delayRender("assets"); Promise.all([loadFonts(), loadModels(), loadSurfaces([...STUB_TEX, ...LAND_TEX]), loadPh(STUB_PH)]).then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
+  React.useEffect(() => { const h = delayRender("assets"); Promise.all([loadFonts(), loadModels(), loadSurfaces([...STUB_TEX, ...LAND_TEX]), loadPh(STUB_PH), loadCats()]).then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
   return ok;
 };
 const SND = (cat: string, i: number, at: number, vol: number) => <Sequence key={`${cat}${i}${at}`} from={Math.max(0, Math.round(at * FPS))} layout="none"><Audio src={staticFile(sfx(cat, i))} volume={vol} /></Sequence>;

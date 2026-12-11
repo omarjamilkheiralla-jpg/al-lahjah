@@ -76,12 +76,12 @@ export const Cat: React.FC<{
       {/* the famous stub of a tail */}
       {tail ? null : <E p={sit ? [0, 0.045, -0.2] : lie ? [0, 0.1, -0.27] : [0, 0.25, -0.285]} s={[0.026, 0.026, 0.04]} m={m.fur} />}
       {/* sash and bandage */}
-      {sash ? <group position={sit ? [0, 0.27, 0.01] : [0, 0.26, 0.1]} rotation={sit ? [-0.3, 0, 0.6] : [0, 0, 0.6]}><Cy r={0.128} h={0.046} p={[0, 0, 0]} m={m.red} rot={[PI / 2, 0, 0]} s={28} /><mesh position={[0.0, 0.0, 0.13]}><circleGeometry args={[0.03, 20]} /><primitive object={m.gold} attach="material" /></mesh></group> : null}
+      {sash ? <group position={sit ? [0, 0.28, -0.01] : [0, 0.26, 0.12]} rotation={sit ? [-0.3, 0, 0.62] : [0, 0, 0.62]}><mesh rotation={[PI / 2, 0, 0]} scale={sit ? [1, 1.08, 1] : [1, 1, 1]}><torusGeometry args={[0.122, 0.014, 10, 36]} /><primitive object={m.red} attach="material" /></mesh><mesh position={[0.0, 0.0, 0.123]}><circleGeometry args={[0.024, 20]} /><primitive object={m.gold} attach="material" /></mesh></group> : null}
       {bandage ? <group position={sit ? [0, 0.22, 0.0] : [0, 0.235, 0.0]}><Cy r={0.118} h={0.1} p={[0, 0, 0]} m={m.cloth} rot={[PI / 2, 0, 0]} s={28} /></group> : null}
       {/* head */}
       <group position={hx} rotation={[headPitch, headYaw, 0]} scale={headK}>
         <E p={[0, 0, 0]} s={[0.1, 0.088, 0.088]} m={m.fur} />
-        {[-1, 1].map((s) => <E key={s} p={[s * 0.07, -0.032, 0.05]} s={[0.052, 0.042, 0.05]} m={m.cream} noInk />)}
+        {[-1, 1].map((s) => <E key={s} p={[s * 0.06, -0.03, 0.05]} s={[0.04, 0.032, 0.04]} m={m.cream} noInk />)}
         <E p={[0, -0.034, 0.078]} s={[0.044, 0.034, 0.038]} m={m.cream} />
         <E p={[0, -0.012, 0.108]} s={[0.016, 0.011, 0.01]} m={m.pink} noInk />
         <mesh position={[0, -0.05, 0.1]} rotation={[0.2, 0, 0]}><torusGeometry args={[0.018 + (mood === "happy" ? 0.006 : 0), 0.0028, 8, 18, PI]} /><meshBasicMaterial color={INK} /></mesh>
