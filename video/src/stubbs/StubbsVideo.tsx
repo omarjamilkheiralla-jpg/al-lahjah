@@ -52,7 +52,8 @@ const ch = (id: string, look: string, t: number, p: V3, c: V3, seed: number, key
 const fc = (p: V3, c: V3) => Math.atan2(c[0] - p[0], c[2] - p[2]);
 const O = { town: 0, store: 300, kit: 600, vet: 900 };
 const PODIUM: V3 = [0, 0.28, 1.8];
-type Shot = { id: string; at: number; off: number; cam: (u: number, t: number) => Cam; render: (t: number, c: V3) => React.ReactNode };
+const FR = (subj: V3, h: number, az: number, el: number, frac = 0.4, fov = 40, drift = 0.18): ((u: number) => Cam) => (u) => { const dist = h / frac / (2 * Math.tan((fov * PI) / 360)) * (1 + drift * (1 - ez(u))); const ce = Math.cos(el); return { p: [subj[0] + Math.sin(az) * dist * ce, subj[1] + Math.sin(el) * dist, subj[2] + Math.cos(az) * dist * ce] as V3, l: [subj[0], subj[1] + h * 0.05, subj[2]] as V3, fov }; };
+type Shot = { id: string; at: number; off: number; cam: (u: number, t: number) => Cam; render: (t: number, c: V3) => React.ReactNode; views?: ((u: number) => Cam)[]; keep?: boolean };
 
 /* ---- shared pieces ---- */
 const SP: V3 = [0, 0, 6.6];
@@ -105,15 +106,15 @@ const CoinJar: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => {
   return (
     <group>
       <mesh position={[0, 0.5, 0]}><cylinderGeometry args={[0.32, 0.3, 1.0, 28, 1, true]} /><meshPhysicalMaterial color="#e8f4f0" transparent opacity={0.22} roughness={0.04} clearcoat={1} side={THREE.DoubleSide} /></mesh>
-      <mesh position={[0, 1.04, 0]}><torusGeometry args={[0.32, 0.03, 8, 28]} /><meshStandardMaterial color="#c8d0d4" metalness={0.8} roughness={0.3} /></mesh>
+      <mesh position={[0, 1.04, 0]}><torusGeometry args={[0.32, 0.018, 8, 28]} /><meshStandardMaterial color="#9aa4a8" metalness={0.8} roughness={0.35} transparent opacity={0.6} /></mesh>
       {coins.slice(0, shown).map((c, i) => <mesh key={i} position={[c.x * 0.8, c.y * 1.4, c.z * 0.8]} rotation={[PI / 2 + c.rot * 0.2, 0, c.rot]}><cylinderGeometry args={[0.075, 0.075, 0.012, 14]} /><meshStandardMaterial color={["#e8c040", "#d8a830", "#f0d060"][i % 3]} metalness={0.85} roughness={0.28} /></mesh>)}
     </group>
   );
 };
 
-const SHOTS0: (Shot & { keep?: boolean })[] = [
-  { id: "hook", at: 0, off: O.town, cam: (u) => ({ p: lv([1.3, 1.7, 11.4], [0.5, 1.6, 10.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} at={SP} /><Crowd t={t} c={c} street /></> },
-  { id: "queue", at: ST[1], off: O.town, cam: (u) => ({ p: lv([9.6, 1.5, 9.4], [8.6, 1.5, 8.8], ez(u)), l: [4.6, 1.0, 4.6], fov: 44 }), keep: true, render: (t, c) => <><Town t={t} />
+const SHOTS0: Shot[] = [
+  { id: "hook", at: 0, off: O.town, views: [FR([0, 1.2, 6.6], 1.7, 0.12, 0.06, 0.44), FR([0, 1.55, 6.6], 0.9, 0.55, 0.08, 0.5)], cam: (u) => ({ p: lv([1.3, 1.7, 11.4], [0.5, 1.6, 10.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} at={SP} /><Crowd t={t} c={c} street /></> },
+  { id: "queue", at: ST[1], off: O.town, views: [FR([6.2, 0.6, 4.8], 1.1, 0.9, 0.12, 0.4)], cam: (u) => ({ p: lv([9.6, 1.5, 9.4], [8.6, 1.5, 8.8], ez(u)), l: [4.6, 1.0, 4.6], fov: 44 }), keep: true, render: (t, c) => <><Town t={t} />
       <Cat t={t} p={[6.2, 0, 4.8]} ry={fc([6.2, 0, 4.8], c)} scale={1.7} pose="sit" mood="happy" sash seed={3} />
       {([["tourA", 3.6, 4.4, "happy"], ["tourB", 2.2, 4.8, "grin"], ["tourC", 0.8, 4.4, "smile"]] as [string, number, number, string][]).map(([lk, x, z, e], i) => ch(lk, lk, t, [x, 0, z], c, 30 + i, K([[0, e]]), { pose: "idle", handR: i % 2 === 0 ? <Ph id="Camera_01" h={0.2} p={[0, -0.05, 0.08]} /> : undefined }))}
       {ch("tD", "tourD", t, [-1.0, 0.28, 3.2], c, 24, K([[0, "happy"]]))}</> },
@@ -121,55 +122,55 @@ const SHOTS0: (Shot & { keep?: boolean })[] = [
       <Cat t={t} p={[w.x, 0, w.z]} ry={PI / 2 - 0.1} scale={1.7} pose="walk" walk={w.ph} mood="happy" sash seed={3} />
       {ch("tA", "tourA", t, [3.6, 0, 4.4], c, 30, K([[0, "happy"]]))}{ch("tB", "tourB", t, [2.2, 0, 4.8], c, 31, K([[0, "grin"]]))}</>; } },
   { id: "drink", at: WALK0 + WALKD, off: O.town, cam: (u) => ({ p: lv([10.2, 1.0, 6.9], [11.0, 0.9, 6.3], ez(u)), l: [12.2, 0.8, 4.0], fov: 36 }), keep: true, render: (t, c) => { const d = clamp((t - (WALK0 + WALKD)) / 0.5); const lap = Math.max(0, Math.sin((t - WALK0 - WALKD - 0.4) * 3)); return <><Town t={t} />
-      <Ph id="wooden_stool_01" p={[12.7, 0, 4.0]} h={0.55} /><WineGlass p={[12.7, 0.55, 4.0]} s={1.5} />
+      <Ph id="wooden_stool_01" p={[12.7, 0, 4.0]} h={0.55} /><WineGlass p={[12.7, 0.55, 4.0]} s={1.15} />
       <Cat t={t} p={[11.5, 0, 4.0]} ry={PI / 2} scale={1.8} pose="sit" dip={0.5 * sm(d) + 0.25 * lap} mood="happy" sash seed={3} />
       {ch("wt", "tourC", t, [16.0, 0, 5.6], c, 29, K([[0, "smile"]]))}</>; } },
-  { id: "box", at: ST[2], off: O.town, cam: (u) => ({ p: lv([-10.6, 0.95, 6.2], [-11.4, 0.85, 5.0], ez(u)), l: [-12.6, 0.4, 2.5], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} />
+  { id: "box", at: ST[2], off: O.town, views: [FR([-12.6, 0.45, 2.5], 0.8, 0.15, 0.28, 0.4), FR([-12.6, 0.4, 2.5], 0.7, -0.6, 0.35, 0.5)], cam: (u) => ({ p: lv([-10.6, 0.95, 6.2], [-11.4, 0.85, 5.0], ez(u)), l: [-12.6, 0.4, 2.5], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} />
       <Ph id="cardboard_box_01" p={[-12.6, 0, 2.5]} h={0.42} r={0.2} />
       <Cat t={t} p={[-12.8, 0.04, 2.4]} ry={fc([-12.8, 0, 2.4], c) + 0.3} scale={1.3} kit pose="sit" tail mood="sleepy" seed={11} shadow={false} />
       <Cat t={t} p={[-12.35, 0.04, 2.55]} ry={fc([-12.4, 0, 2.5], c) - 0.4} scale={1.3} kit pose="sit" tail mood="happy" seed={12} shadow={false} look={0.3} />
       <Cat t={t} p={[-12.65, 0.04, 2.75]} ry={fc([-12.6, 0, 2.7], c)} scale={1.3} kit pose="lie" tail mood="calm" seed={13} shadow={false} />
       <Cat t={t} p={[-12.95, 0.04, 2.7]} ry={fc([-12.9, 0, 2.7], c) + 0.6} scale={1.3} kit pose="sit" mood="surprised" seed={14} shadow={false} />
       {ch("mg", "mgr", t, [-15.2, 0, 5.0], c, 25, K([[0, "worried"], [ST[2] + 3.0, "smile"]]))}</> },
-  { id: "pick", at: ST[3], off: O.town, cam: (u) => ({ p: lv([-10.6, 1.45, 7.0], [-12.0, 1.5, 6.0], ez(u)), l: [-13.2, 1.3, 3.3], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} />
+  { id: "pick", at: ST[3], off: O.town, views: [FR([-13.35, 1.0, 3.9], 1.0, 0.25, 0.1, 0.42), FR([-13.35, 1.05, 3.9], 0.5, -0.3, 0.1, 0.55)], cam: (u) => ({ p: lv([-10.6, 1.45, 7.0], [-12.0, 1.5, 6.0], ez(u)), l: [-13.2, 1.3, 3.3], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} />
       <Ph id="cardboard_box_01" p={[-11.2, 0, 3.2]} h={0.42} r={0.2} />
       <Cat t={t} p={[-11.3, 0.04, 3.1]} ry={fc([-11.3, 0, 3.1], c)} scale={1.3} kit pose="sit" tail mood="sleepy" seed={11} shadow={false} /><Cat t={t} p={[-10.95, 0.04, 3.3]} ry={fc([-11, 0, 3.3], c) - 0.4} scale={1.3} kit pose="sit" tail mood="happy" seed={12} shadow={false} />
       {ch("mg", "mgr", t, [-13.4, 0, 3.4], c, 25, K([[0, "smile"], [ST[3] + 2.6, "happy"]]), { pose: "hold" })}
       <Cat t={t} p={[-13.35, 1.02, 3.95]} ry={fc([-13.35, 0, 3.95], c)} scale={1.2} kit pose="sit" mood="surprised" seed={14} shadow={false} /></> },
-  { id: "named", at: ST[4], off: O.store, cam: (u) => ({ p: lv([0.9, 1.55, 3.0], [0.0, 1.5, 2.3], ez(u)), l: [-1.7, 1.45, -1.1], fov: 38 }), render: (t, c) => <><StoreInside t={t} />
+  { id: "named", at: ST[4], off: O.store, views: [FR([-1.7, 1.45, -1.1], 0.75, 0.12, 0.12, 0.42), FR([-1.7, 1.45, -1.1], 0.75, 0.6, 0.1, 0.5)], cam: (u) => ({ p: lv([0.9, 1.55, 3.0], [0.0, 1.5, 2.3], ez(u)), l: [-1.7, 1.45, -1.1], fov: 38 }), render: (t, c) => <><StoreInside t={t} />
       <Cat t={t} p={[-1.7, 1.11, -1.1]} ry={fc([-1.7, 0, -1.1], c)} scale={1.5} pose="sit" mood="happy" sash seed={3} />
       {ch("mg", "mgr", t, [-3.0, 0, -2.2], c, 25, K([[0, "smile"]]), { pose: "idle" })}</> },
-  { id: "letters", at: ST[4] + 2.6, off: O.town, cam: (u) => ({ p: lv([5.4, 1.6, 9.4], [3.0, 1.9, 8.2], ez(u)), l: [0.4, 1.6, 3.0], fov: 46 }), keep: true, render: (t, c) => <><Town t={t} tod={0.2} /><Podium t={t} c={c} look={0.4} />
-      <Letters t={t} from={[-6, 11, 18]} to={[0, 2.5, 3]} n={46} />
-      {ch("mg", "mgr", t, [1.9, 0.28, 3.0], c, 25, K([[0, "happy"]]), { pose: "cheer" })}{ch("tA", "tourA", t, [-3.3, 0.28, 3.9], c, 21, K([[0, "happy"]]))}</> },
-  { id: "bb", at: ST[5], off: O.town, cam: (u) => ({ p: lv([-1.6, 1.2, 4.4], [-2.2, 1.3, 3.9], ez(u)), l: [-4.6, 0.9, 1.5], fov: 44 }), render: (t, c) => <><Town t={t} tod={0.2} />
-      <Cat t={t} p={[-4.0, 0.28, 1.6]} ry={fc([-4.0, 0, 1.6], c) + 0.4} scale={1.6} pose="lie" mood="scared" seed={3} look={0.5} />
+  { id: "letters", at: ST[4] + 2.6, off: O.town, views: [FR([0, 1.3, 6.6], 1.7, -0.5, 0.12, 0.34)], cam: (u) => ({ p: lv([5.4, 1.6, 9.4], [3.0, 1.9, 8.2], ez(u)), l: [0.4, 1.6, 3.0], fov: 46 }), keep: true, render: (t, c) => <><Town t={t} tod={0.2} /><Podium t={t} c={c} at={SP} />
+      <Letters t={t} from={[-8, 11, 16]} to={[0, 1.6, 6.4]} n={46} />
+      {ch("mg", "mgr", t, [1.9, 0, 5.6], c, 25, K([[0, "happy"]]), { pose: "cheer" })}{ch("tA", "tourA", t, [-3.0, 0, 7.6], c, 21, K([[0, "happy"]]))}{ch("tB", "tourB", t, [3.2, 0, 7.9], c, 22, K([[0, "grin"]]))}</> },
+  { id: "bb", at: ST[5], off: O.town, views: [FR([-3.9, 0.45, 4.3], 0.8, 0.5, 0.15, 0.42), FR([-3.9, 0.45, 4.3], 0.8, -0.4, 0.2, 0.5)], cam: (u) => ({ p: lv([-1.6, 1.2, 4.4], [-2.2, 1.3, 3.9], ez(u)), l: [-4.6, 0.9, 1.5], fov: 44 }), render: (t, c) => <><Town t={t} tod={0.2} />
+      <Ph id="Barrel_01" p={[-4.7, 0, 4.1]} h={1.0} /><Ph id="wooden_crate_01" p={[-5.3, 0, 4.7]} h={0.6} r={0.3} /><Cat t={t} p={[-3.9, 0, 4.3]} ry={fc([-3.9, 0, 4.3], c) + 0.3} scale={1.6} pose="lie" mood="scared" seed={3} look={0.5} />
       {ch("teenA", "teenA", t, [-13.0, 0, 9.2], c, 41, K([[0, "grin"]]), { pose: "point" })}{ch("teenB", "teenB", t, [-11.4, 0, 9.6], c, 42, K([[0, "laugh"]]), { pose: "idle" })}
-      <GunSpark p={[-4.7, 1.35, 2.0]} t={t} t0={ST[5] + 0.9} /><GunSpark p={[-4.2, 0.95, 2.3]} t={t} t0={ST[5] + 2.1} /><GunSpark p={[-5.1, 0.8, 1.9]} t={t} t0={ST[5] + 3.4} /></> },
-  { id: "fryer", at: ST[6], off: O.kit, cam: (u) => ({ p: lv([0.7, 1.9, 1.2], [1.0, 1.7, 0.6], ez(u)), l: [1.2, 1.25, -2.3], fov: 40 }), render: (t, c) => { const s = t - ST[6]; const mood = s < 1.6 ? "surprised" : "calm"; return <><Kitchen t={t} />
+      <GunSpark p={[-4.8, 1.0, 4.4]} t={t} t0={ST[5] + 0.9} /><GunSpark p={[-4.6, 0.6, 4.6]} t={t} t0={ST[5] + 2.1} /><GunSpark p={[-5.0, 0.9, 4.0]} t={t} t0={ST[5] + 3.4} /></> },
+  { id: "fryer", at: ST[6], off: O.kit, views: [FR([1.2, 1.5, -2.3], 0.6, 0.15, 0.12, 0.42), FR([1.2, 1.5, -2.3], 0.6, -0.35, 0.15, 0.5)], cam: (u) => ({ p: lv([0.7, 1.9, 1.2], [1.0, 1.7, 0.6], ez(u)), l: [1.2, 1.25, -2.3], fov: 40 }), render: (t, c) => { const s = t - ST[6]; const mood = s < 1.6 ? "surprised" : "calm"; return <><Kitchen t={t} />
       <Cat t={t} p={[1.2, 1.17, -2.3]} ry={fc([1.2, 0, -2.3], c)} scale={1.15} pose="sit" mood={mood as any} sash seed={3} /></>; } },
-  { id: "truck", at: ST[6] + 4.0, off: O.town, cam: (u, t) => { const tx = -6 + (t - (ST[6] + 4.0)) * 7.5; return { p: [tx + 5.0, 2.6, 14.0], l: [tx + 2.0, 2.2, 8.4], fov: 46 }; }, keep: true, render: (t, c) => { const tx = -6 + (t - (ST[6] + 4.0)) * 7.5; return <><Town t={t} tod={0.3} /><Truck p={[tx, 0, 8.6]} wheel={tx * 1.7} />
-      <Cat t={t} p={[tx + 2.4, 2.35, 8.6]} ry={PI / 2} scale={1.0} pose="sit" mood="calm" sash seed={3} />
+  { id: "truck", at: ST[6] + 4.0, off: O.town, cam: (u, t) => { const tx = -6 + (t - (ST[6] + 4.0)) * 7.5; return { p: [tx + 3.6, 3.3, 12.4], l: [tx + 2.4, 2.7, 8.6], fov: 44 }; }, keep: true, render: (t, c) => { const tx = -6 + (t - (ST[6] + 4.0)) * 7.5; return <><Town t={t} tod={0.3} /><Truck p={[tx, 0, 8.6]} wheel={tx * 1.7} />
+      <Cat t={t} p={[tx + 2.4, 2.35, 8.6]} ry={PI / 2} scale={1.7} pose="sit" mood="calm" sash seed={3} />
       {ch("wv", "tourD", t, [4.6, 0, 5.4], c, 51, K([[0, "shock"]]))}</>; } },
-  { id: "vet", at: ST[7], off: O.vet, cam: (u) => ({ p: lv([0.7, 1.7, 1.4], [0.3, 1.55, 0.7], ez(u)), l: [0, 1.15, -1.0], fov: 38 }), render: (t, c) => <><VetRoom t={t} />
+  { id: "vet", at: ST[7], off: O.vet, views: [FR([0, 1.2, -1.0], 0.55, 0.2, 0.15, 0.4), FR([0, 1.2, -1.0], 0.55, -0.55, 0.2, 0.5)], cam: (u) => ({ p: lv([0.7, 1.7, 1.4], [0.3, 1.55, 0.7], ez(u)), l: [0, 1.15, -1.0], fov: 38 }), render: (t, c) => <><VetRoom t={t} />
       <Cat t={t} p={[0, 1.0, -1.0]} ry={fc([0, 0, -1.0], c) + 0.3} scale={1.3} pose="lie" mood="sad" bandage seed={3} />
       {ch("vt", "vet", t, [-1.9, 0, -0.7], c, 61, K([[0, "worried"], [ST[7] + 3, "think"]]), { pose: "idle" })}{ch("mg", "mgr", t, [1.8, 0, -0.5], c, 25, K([[0, "worried"], [ST[7] + 3.5, "sad"]]))}</> },
-  { id: "money", at: ST[8], off: O.town, cam: (u) => ({ p: lv([3.4, 1.5, 7.0], [1.4, 1.6, 6.2], ez(u)), l: [0.5, 0.9, 3.6], fov: 42 }), keep: true, render: (t, c) => <><Town t={t} tod={0.4} />
+  { id: "money", at: ST[8], off: O.town, views: [FR([0.6, 0.8, 3.6], 1.3, 0.4, 0.15, 0.4)], cam: (u) => ({ p: lv([3.4, 1.5, 7.0], [1.4, 1.6, 6.2], ez(u)), l: [0.5, 0.9, 3.6], fov: 42 }), keep: true, render: (t, c) => <><Town t={t} tod={0.4} />
       <Letters t={t} from={[-18, 10, 16]} to={[0.6, 1.6, 3.4]} n={50} seed={8} />
       <group position={[0.6, 0.28, 3.6]}><CoinJar t={t} t0={ST[8] + 0.2} /></group>
       {ch("tA", "tourA", t, [-2.6, 0.28, 4.0], c, 21, K([[0, "happy"]]))}{ch("tD", "tourD", t, [4.0, 0, 6.2], c, 24, K([[0, "smile"]]))}{ch("mg", "mgr", t, [-1.2, 0.28, 2.6], c, 25, K([[0, "relieved"]]))}</> },
-  { id: "home", at: ST[8] + 2.8, off: O.town, cam: (u) => ({ p: lv([6.0, 1.3, 8.5], [4.2, 1.2, 7.6], ez(u)), l: [2.4, 0.7, 4.6], fov: 40 }), keep: true, render: (t, c) => { const u = clamp((t - (ST[8] + 2.8)) / 2.0); const x = 7.6 - u * 5.4, z = 5.5 - u * 0.4; return <><Town t={t} tod={0.4} />
+  { id: "home", at: ST[8] + 2.8, off: O.town, cam: (_u, t) => { const uu = clamp((t - (ST[8] + 2.8)) / 2.0); const x = 7.6 - uu * 5.4, z = 5.5 - uu * 0.4; return { p: [x + 2.6, 1.0, z + 3.6], l: [x - 0.4, 0.55, z], fov: 40 }; }, keep: true, render: (t, c) => { const u = clamp((t - (ST[8] + 2.8)) / 2.0); const x = 7.6 - u * 5.4, z = 5.5 - u * 0.4; return <><Town t={t} tod={0.4} />
       <Cat t={t} p={[x, 0, z]} ry={-PI / 2 + 0.2} scale={1.6} pose={u < 1 ? "walk" : "sit"} walk={(t * 1.1) % 1} mood="happy" bandage seed={3} />
       {ch("mg", "mgr", t, [0.6, 0.28, 3.2], c, 25, K([[0, "relieved"], [ST[8] + 4.5, "happy"]]), { pose: "cheer" })}{ch("tB", "tourB", t, [-3.2, 0.28, 3.6], c, 22, K([[0, "happy"]]))}{ch("tC", "tourC", t, [9.5, 0, 6.8], c, 23, K([[0, "smile"]]))}</>; } },
-  { id: "years", at: ST[9], off: O.town, cam: (u) => ({ p: lv([-2.8, 0.95, 5.2], [3.2, 1.8, 7.8], ez(u)), l: [0, 1.25, 1.8], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.45 + 0.4 * clamp((t - ST[9]) / (ST[10] - ST[9]))} /><Podium t={t} c={c} lie mood={t > ST[9] + 2.6 ? "sleepy" : "calm"} sash={false} />
+  { id: "years", at: ST[9], off: O.town, views: [FR([0, 1.0, 6.6], 1.2, -0.4, 0.2, 0.4), FR([0, 1.0, 6.6], 1.2, 0.6, 0.15, 0.45)], cam: (u) => ({ p: lv([-2.8, 0.95, 5.2], [3.2, 1.8, 7.8], ez(u)), l: [0, 1.25, 1.8], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.45 + 0.4 * clamp((t - ST[9]) / (ST[10] - ST[9]))} /><Podium t={t} c={c} lie mood={t > ST[9] + 2.6 ? "sleepy" : "calm"} sash={false} at={SP} />
       <Snow t={t} t0={ST[9]} leaf n={70} />{t > ST[9] + 2.4 ? <Snow t={t} t0={ST[9] + 2.4} n={100} /> : null}
-      <Ph id="Lantern_01" p={[1.5, 0.28, 2.6]} h={0.4} emissive={0.8} />{[[-1.1, 3.0], [-0.7, 3.2], [-1.4, 2.7]].map(([x, z], i) => <Tree key={i} name="Flower_4_Clump" h={0.45} p={[x, 0.28, z]} ry={i} tint={["#c8a0b8", "#d8c070", "#e0d8c8"][i]} />)}</> },
-  { id: "vote", at: ST[10], off: O.town, cam: (u) => ({ p: lv([0.8, 1.9, 21.5], [-0.8, 1.7, 19.2], ez(u)), l: [-1.8, 1.15, 13.4], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} />
-      {ch("vA", "voterA", t, [-3.3, 0, 15.2], c, 71, K([[0, "grin"]]))}{ch("vB", "voterB", t, [-0.6, 0, 15.4], c, 72, K([[0, "smile"]]))}{ch("vC", "voterC", t, [1.9, 0, 15.0], c, 73, K([[0, "happy"]]))}
-      <Ballot from={[-3.3, 1.2, 15.0]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 1.4} /><Ballot from={[-0.6, 1.2, 15.2]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 2.6} /><Ballot from={[1.9, 1.2, 14.8]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 3.8} /></> },
-  { id: "myth", at: ST[11], off: O.town, cam: (u) => ({ p: lv([-0.4, 1.9, 18.2], [-1.2, 1.75, 17.0], ez(u)), l: [-1.8, 1.4, 13.4], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} mythT={ST[11] + 1.0} />
-      {ch("vA", "voterA", t, [-3.3, 0, 15.2], c, 71, K([[0, "shock"]]))}{ch("vB", "voterB", t, [-0.6, 0, 15.4], c, 72, K([[0, "shock"], [ST[11] + 2.4, "embarrassed"]]), { pose: "shake" })}{ch("vC", "voterC", t, [1.9, 0, 15.0], c, 73, K([[0, "shock"]]))}</> },
-  { id: "end", at: ST[12], off: O.town, cam: (u) => ({ p: lv([-1.4, 1.5, 12.0], [1.3, 1.7, 11.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.7} /><Podium t={t} c={c} mood="happy" at={SP} /><Crowd t={t} c={c} pose="idle" street /></> },
+      <Ph id="Lantern_01" p={[1.5, 0, 7.4]} h={0.4} emissive={0.8} />{[[-1.1, 7.6], [-0.7, 7.8], [-1.4, 7.3]].map(([x, z], i) => <Tree key={i} name="Flower_4_Clump" h={0.45} p={[x, 0, z]} ry={i} tint={["#c8a0b8", "#d8c070", "#e0d8c8"][i]} />)}</> },
+  { id: "vote", at: ST[10], off: O.town, views: [FR([-1.8, 1.2, 13.4], 1.6, 0.05, 0.12, 0.45), FR([-1.8, 1.2, 13.4], 1.6, -0.5, 0.15, 0.5)], cam: (u) => ({ p: lv([0.8, 1.9, 21.5], [-0.8, 1.7, 19.2], ez(u)), l: [-1.8, 1.15, 13.4], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} />
+      {ch("vA", "voterA", t, [-3.6, 0, 14.6], c, 71, K([[0, "grin"]]))}{ch("vB", "voterB", t, [0.7, 0, 15.2], c, 72, K([[0, "smile"]]))}{ch("vC", "voterC", t, [3.0, 0, 14.4], c, 73, K([[0, "happy"]]))}
+      <Ballot from={[-3.6, 1.2, 14.4]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 1.4} /><Ballot from={[0.7, 1.2, 15.0]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 2.6} /><Ballot from={[3.0, 1.2, 14.2]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[10] + 3.8} /></> },
+  { id: "myth", at: ST[11], off: O.town, views: [FR([-1.8, 1.3, 13.4], 1.4, 0.1, 0.12, 0.5), FR([-1.8, 1.3, 13.4], 1.4, 0.6, 0.1, 0.55)], cam: (u) => ({ p: lv([-0.4, 1.9, 18.2], [-1.2, 1.75, 17.0], ez(u)), l: [-1.8, 1.4, 13.4], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} mythT={ST[11] + 1.0} />
+      {ch("vA", "voterA", t, [-3.6, 0, 14.6], c, 71, K([[0, "shock"]]))}{ch("vB", "voterB", t, [0.7, 0, 15.2], c, 72, K([[0, "shock"], [ST[11] + 2.4, "embarrassed"]]), { pose: "shake" })}{ch("vC", "voterC", t, [3.0, 0, 14.4], c, 73, K([[0, "shock"]]))}</> },
+  { id: "end", at: ST[12], off: O.town, views: [FR([0, 1.2, 6.6], 1.7, 0.1, 0.06, 0.4, 40, 0.5), FR([0, 1.2, 6.6], 1.7, -0.5, 0.1, 0.3, 40, 0.1)], cam: (u) => ({ p: lv([-1.4, 1.5, 12.0], [1.3, 1.7, 11.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.7} /><Podium t={t} c={c} mood="happy" at={SP} /><Crowd t={t} c={c} pose="idle" street /></> },
 ];
 /** Rick's-style pacing: a new framing about every 2.5 s. Long static-world shots are split into pieces: same world, new framing (wide / closer / other side), one continuous camera path under each. */
 const VAR: { f: number; rot: number; fov: number; up: number }[] = [{ f: 1, rot: 0, fov: 1, up: 0 }, { f: 0.66, rot: 0.38, fov: 1, up: 0.05 }, { f: 0.9, rot: -0.42, fov: 0.88, up: 0.1 }];
@@ -177,11 +178,11 @@ const SHOTS: Shot[] = (() => {
   const out: Shot[] = [];
   SHOTS0.forEach((s, i) => {
     const end = SHOTS0[i + 1]?.at ?? ST_TOTAL; const d = end - s.at;
-    const n = s.keep ? 1 : d > 5.6 ? 3 : d > 3.3 ? 2 : 1;
+    const vw = s.views; const n = s.keep || !vw ? 1 : Math.min(vw.length, d > 5.6 ? 3 : d > 3.3 ? 2 : 1);
     for (let k = 0; k < n; k++) {
-      const v = VAR[k]; const at = s.at + (k * d) / n;
-      if (k === 0) { out.push({ id: s.id, at, off: s.off, cam: s.cam, render: s.render }); continue; }
-      out.push({ id: `${s.id}${k}`, at, off: s.off, render: s.render, cam: (_u, t) => { const base = s.cam(clamp((t - s.at) / d), t); const l = base.l; const dx = base.p[0] - l[0], dz = base.p[2] - l[2]; const c = Math.cos(v.rot), sn = Math.sin(v.rot); return { ...base, p: [l[0] + (dx * c - dz * sn) * v.f, base.p[1] * (1 - v.up) + l[1] * v.up, l[2] + (dx * sn + dz * c) * v.f] as V3, fov: base.fov * v.fov }; } });
+      const at = s.at + (k * d) / n;
+      const cam = vw ? (_u: number, t: number) => vw[Math.min(k, vw.length - 1)](clamp((t - s.at) / d)) : s.cam;
+      out.push({ id: k ? `${s.id}${k}` : s.id, at, off: s.off, cam, render: s.render });
     }
   });
   return out;

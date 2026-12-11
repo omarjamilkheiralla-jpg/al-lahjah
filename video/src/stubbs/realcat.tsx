@@ -80,7 +80,7 @@ export const RealCat: React.FC<{
           </group>)}
           <mesh position={[3.2, 2.64, 0]} scale={[0.6, 0.55, 1]}><sphereGeometry args={[0.1, 14, 10]} /><meshStandardMaterial color="#e48c8c" roughness={0.5} /></mesh>
           <mesh position={[3.16, 2.52, 0]} rotation={[0, 0, 0]}><torusGeometry args={[0.085, 0.012, 6, 16, PI]} /><meshBasicMaterial color="#2a140c" /></mesh>
-          {[-1, 1].map((s) => [0.07, 0, -0.07].map((dz, j) => <mesh key={`${s}${j}`} position={[3.08, 2.66 + dz * 0.6, s * 0.24]} rotation={[0, s * (0.6 + j * 0.15), dz * 1.5 + (j - 1) * 0.1]}><cylinderGeometry args={[0.005, 0.005, 0.85, 4]} /><meshBasicMaterial color="#ffffff" /></mesh>))}
+          {[-1, 1].map((s) => [0.07, 0, -0.07].map((dy, j) => <group key={`${s}${j}`} position={[3.06, 2.62 + dy * 0.5, s * 0.2]} rotation={[0, s * (0.35 + j * 0.2), 0]}><mesh position={[0, 0, s * 0.4]} rotation={[PI / 2, 0, 0]}><cylinderGeometry args={[0.006, 0.003, 0.8, 4]} /><meshBasicMaterial color="#ffffff" /></mesh></group>))}
         </group>
         <group position={cM.position} quaternion={cM.quaternion} scale={cM.scale}>{sash ? <group position={[1.15, 1.95, 0]} rotation={[0.55, 0, 0]}><mesh rotation={[0, PI / 2, 0]}><torusGeometry args={[0.8, 0.06, 8, 40]} /><meshStandardMaterial color="#c82e28" roughness={0.55} /></mesh><mesh position={[0, 0.8, 0.45]}><circleGeometry args={[0.14, 18]} /><meshStandardMaterial color="#e8c040" metalness={0.8} roughness={0.25} /></mesh></group> : null}</group>
         <group position={mM.position} quaternion={mM.quaternion} scale={mM.scale}>{bandage ? <mesh position={[-0.2, 2.0, 0]} rotation={[0, PI / 2, 0]}><torusGeometry args={[0.72, 0.17, 8, 40]} /><meshStandardMaterial color="#f4f0e6" roughness={0.95} /></mesh> : null}</group>
