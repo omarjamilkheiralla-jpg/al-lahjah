@@ -55,6 +55,14 @@
       "status": "queued",
       "approved": {},
       "youtube_id": null
+    },
+    {
+      "id": "wojtek-bear",
+      "project": "projects/wojtek-bear",
+      "date": "2026-12-14",
+      "status": "queued",
+      "approved": {},
+      "youtube_id": null
     }
   ]
 }

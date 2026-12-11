@@ -91,7 +91,7 @@ export const Abbey: React.FC<{ t: number; at: V3 }> = ({ t, at }) => {
   const teeth = React.useMemo(() => Array.from({ length: 18 }, (_, i) => ({ x: -17 + i * 2 + r() * 0.6, h: 0.5 + r() * 2.8, w: 1.2 + r() * 1.2 })), []);
   return (
     <group position={at}>
-      <Bx g={[50, 22, 34]} p={[0, -10.9, -9]} m={surf("rustic_stone_wall_02", 6, 3, "#8a8272", 0.95)} />
+      <Bx g={[50, 22, 34]} p={[0, -10.9, -9]} m={surf("rustic_stone_wall_02", 10, 5, "#a89c86", 0.95)} />
       {/* long front wall with a broken top, windows and an arched gate */}
       <Bx g={[40, 9, 2.4]} p={[0, 4.5, 0]} m={m} />
       {teeth.map((q, i) => <Bx key={i} g={[q.w, q.h, 2.4]} p={[q.x, 9 + q.h / 2, 0]} m={m} />)}
@@ -122,7 +122,7 @@ export const Pier: React.FC<{ t: number }> = ({ t }) => (
     <directionalLight color="#ffe0b0" intensity={2.4} position={[10, 14, 16]} castShadow /><hemisphereLight args={["#dfe8f0", "#7a6a50", 1.0]} />
     <Sea t={t} y={-0.6} w={260} d={200} zc={-10} shore={false} amp={0.08} tint="#5f8aa4" />
     {/* planked pier */}
-    <mesh position={[0, -0.05, 6]} receiveShadow><boxGeometry args={[18, 0.3, 70]} /><primitive object={surf("weathered_brown_planks", 4, 18, "#b8a890", 0.85)} attach="material" /></mesh>
+    <mesh position={[0, -0.05, 6]} receiveShadow><boxGeometry args={[18, 0.3, 70]} /><meshStandardMaterial map={sx6("sandFine", 6, 24)} color="#c8a878" roughness={0.9} /></mesh>
     {Array.from({ length: 18 }, (_, i) => <group key={i}><Cy r={0.22} h={2.2} p={[-9.2, -0.4, -26 + i * 4]} m={mat("#3a2a1a", null, 0.9)} s={10} /><Cy r={0.22} h={2.2} p={[9.2, -0.4, -26 + i * 4]} m={mat("#3a2a1a", null, 0.9)} s={10} /></group>)}
     {[-7, 7].map((x) => [-6, 4, 14].map((z) => <group key={`${x}${z}`} position={[x, 0.1, z]}><Cy r={0.24} rb={0.3} h={0.7} p={[0, 0.35, 0]} m={mat("#2a2a2c", null, 0.5, { metalness: 0.7 })} s={14} /><Sp r={0.25} p={[0, 0.72, 0]} m={mat("#2a2a2c", null, 0.5, { metalness: 0.7 })} /></group>))}
     {/* the ship: a tall grey hull wall with rivets, portholes, rails and a gangway */}

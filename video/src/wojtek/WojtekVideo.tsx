@@ -110,7 +110,7 @@ const DeskScene: React.FC<{ t: number; mark: number }> = ({ t, mark }) => (
 );
 const CassinoScene: React.FC<{ t: number }> = ({ t }) => (
   <>
-    {bg("#2a1c1c", "#4a3430", 14, 190)}<Env dusk={1} />
+    <Env dusk={1} /><SkyDome sun={[-200, 14, -700]} />
     <Land kind="cassino" w={420} d={240} z0={-120} seg={170} />
     <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.03, -2]} receiveShadow><planeGeometry args={[40, 20]} /><meshStandardMaterial map={sx6("sandFine", 8, 4)} color="#7a6e5a" roughness={1} /></mesh>
     <Abbey t={t} at={[0, landY("cassino", 0, -92) + 0.4, -92]} />
@@ -120,7 +120,7 @@ const CassinoScene: React.FC<{ t: number }> = ({ t }) => (
     <Scrub n={40} x0={-40} x1={40} z0={-40} z1={-6} seed={16} tints={["#6a5c34", "#58502c", "#7a6a3c"]} />
     <Sandbags p={[-9, 0, -6]} n={7} ry={0.4} /><Sandbags p={[9, 0, -8]} n={6} ry={-0.5} />
     {Array.from({ length: 5 }, (_, i) => <Ph key={i} id={i % 2 ? "wooden_military_crate" : "ammo_box"} p={[-6 + i * 0.1, i * 0.3, 4]} h={0.4} r={i * 0.3} />)}
-    <directionalLight color="#ffb060" intensity={1.4} position={[-16, 10, 14]} /><hemisphereLight args={["#a89a98", "#4a3a34", 1.3]} /><directionalLight color="#8aa0d0" intensity={1.0} position={[10, 14, 10]} />
+    <directionalLight color="#ffc080" intensity={2.6} position={[-16, 10, 14]} /><hemisphereLight args={["#c8b8b4", "#6a5a52", 2.6]} /><directionalLight color="#8aa0d0" intensity={1.0} position={[10, 14, 10]} />
   </>
 );
 const ZooScene: React.FC<{ t: number }> = ({ t }) => (
@@ -166,7 +166,7 @@ const SHOTS: Shot[] = [
   { id: "paybook", at: ST[6], off: O.desk, cam: (u) => ({ p: lv([0.4, 1.9, 1.5], [0.2, 1.55, 1.1], ez(u)), l: [0.15, 0.96, 0.3], fov: 42 }), render: (t) => { const mark = clamp((t - ST[6] - 1.3) / 0.25); return <DeskScene t={t} mark={mark} />; } },
   { id: "board", at: ST[6] + 3.4, off: O.pier, cam: (u) => ({ p: lv([-3.2, 1.7, 9.0], [-1.8, 1.6, 7.6], ez(u)), l: [0, 1.5, 0], fov: 50 }), render: (t, c) => { const x = clamp((t - ST[6] - 3.4) / 2.0); return <><Pier t={t} /><Bear t={t} p={[3.2 - x * 2.2, 0, -x * 0.0 - 1]} ry={fc([3, 0, -1], c) - 0.6} up={0.1} cap mood="happy" seed={2} walk={(t * 0.8) % 1} />{ch("polA", "polA", t, [5.0, 0, -2.2], c, 12, K([[0, "smile"]]))}{ch("polB", "polB", t, [-1.0, 0, -3.8], c, 13, K([[0, "smile"]]))}{ch("polD", "polD", t, [1.6, 0, 3.0], c, 14, K([[0, "smile"]]))}</>; } },
   { id: "abbey", at: ST[7], off: O.cass, cam: (u) => ({ p: lv([0, 2.6, 12], [0.6, 3.2, 8], ez(u)), l: [0, 34, -92], fov: 52 }), render: (t) => <CassinoScene t={t} /> },
-  { id: "carry", at: ST[7] + 2.8, off: O.cass, cam: (u) => ({ p: lv([1.4, 1.4, 7.5], [0.6, 1.3, 6.2], ez(u)), l: [0, 1.2, 0], fov: 48 }), render: (t, c) => { const w = (t * 0.7) % 1; const p: V3 = [0, 0, 0]; return <><CassinoScene t={t} /><Bear t={t} p={p} ry={fc(p, c)} up={1} arms="carry" mood="calm" seed={2} holding={<Ph id="wooden_military_crate" h={0.42} />} />{ch("polA", "polA", t, [-1.9, 0, -2.6], c, 12, K([[0, "determined"]]), { pose: "walk", handR: <Bx g={[0.4, 0.26, 0.3]} p={[0, -0.1, 0.1]} m={M("#5a4228", null, 0.8)} /> })}{ch("polB", "polB", t, [1.8, 0, -4.4], c, 13, K([[0, "determined"]]), { pose: "walk", handR: <Bx g={[0.4, 0.26, 0.3]} p={[0, -0.1, 0.1]} m={M("#5a4228", null, 0.8)} /> })}{ch("polD", "polD", t, [-1.4, 0, -6.2], c, 14, K([[0, "determined"]]), { pose: "walk" })}</>; } },
+  { id: "carry", at: ST[7] + 2.8, off: O.cass, cam: (u) => ({ p: lv([1.4, 1.4, 7.5], [0.6, 1.3, 6.2], ez(u)), l: [0, 1.2, 0], fov: 48 }), render: (t, c) => { const w = (t * 0.7) % 1; const p: V3 = [0, 0, 0]; return <><CassinoScene t={t} /><Bear t={t} p={p} ry={fc(p, c)} up={1} arms="carry" mood="calm" seed={2} holding={<group position={[0, -0.32, 0.05]}><Ph id="wooden_military_crate" h={0.42} /></group>} />{ch("polA", "polA", t, [-1.9, 0, -2.6], c, 12, K([[0, "determined"]]), { pose: "walk", handR: <Bx g={[0.4, 0.26, 0.3]} p={[0, -0.1, 0.1]} m={M("#5a4228", null, 0.8)} /> })}{ch("polB", "polB", t, [1.8, 0, -4.4], c, 13, K([[0, "determined"]]), { pose: "walk", handR: <Bx g={[0.4, 0.26, 0.3]} p={[0, -0.1, 0.1]} m={M("#5a4228", null, 0.8)} /> })}{ch("polD", "polD", t, [-1.4, 0, -6.2], c, 14, K([[0, "determined"]]), { pose: "walk" })}</>; } },
   { id: "corporal", at: ST[8], off: O.camp, cam: (u) => ({ p: lv([-3.0, 1.5, 5.4], [-2.2, 1.45, 4.6], ez(u)), l: [0.3, 1.3, 0], fov: 44 }), render: (t, c) => { const p: V3 = [0.6, 0, 0]; return <><CampScene t={t} /><Bear t={t} p={p} ry={fc(p, c) + 0.5} up={1} arms="down" cap chevrons mood="happy" seed={2} />{ch("polC", "polC", t, [-1.5, 0, 0.2], c, 11, K([[0, "proud"]]), { pose: "salute" })}{ch("polA", "polA", t, [3.2, 0, -1.4], c, 12, K([[0, "smile"]]), { pose: "salute" })}</>; } },
   { id: "badge", at: ST[8] + 2.5, off: O.camp, cam: (u) => ({ p: lv([0.4, 3.1, 4.6], [1.2, 3.0, 3.6], ez(u)), l: [0.9, 2.7, 0], fov: 40 }), render: (t) => <><CampScene t={t} /></> },
   { id: "zoo", at: ST[9], off: O.zoo, cam: (u) => ({ p: lv([-4.5, 1.7, 11], [-3.4, 1.6, 10], ez(u)), l: [0.4, 1.0, 0], fov: 46 }), render: (t, c) => { const p: V3 = [1.0, 0, 0]; return <><ZooScene t={t} /><Bear t={t} p={p} ry={fc(p, c)} sit up={0.0} mood="calm" seed={2} />{ch("vet", "vet", t, [-3.2, 0, 6.6], c, 41, K([[0, "tender"], [ST[9] + 2.5, "smile"]]))}{ch("keeper", "keeper", t, [3.8, 0, -1.4], c, 42, K([[0, "smile"]]))}</>; } },
@@ -203,7 +203,7 @@ export const WojtekVideo: React.FC = () => {
   const p: V3 = [cam.p[0] + ox + jit(0), cam.p[1] + jit(1), cam.p[2] + jit(2)]; const l: V3 = [cam.l[0] + ox, cam.l[1] + jit(3) * 0.5, cam.l[2]];
   const focus = new THREE.Vector3(...p).distanceTo(new THREE.Vector3(...l)); const local: V3 = [p[0] - ox, p[1], p[2]];
   const content = S.render(t, local);
-  const BGS: Record<number, { c: string; fog: string; n: number; f: number }> = { [O.iran]: { c: "#ecc890", fog: "#efd5a8", n: 30, f: 260 }, [O.camp]: { c: "#f0c898", fog: "#f2d4ac", n: 30, f: 300 }, [O.desk]: { c: "#ecc898", fog: "#f0d4aa", n: 30, f: 260 }, [O.pier]: { c: "#c8d8e4", fog: "#d4dee6", n: 40, f: 300 }, [O.cass]: { c: "#2a1c1c", fog: "#4a3430", n: 14, f: 190 }, [O.zoo]: { c: "#b8c4cc", fog: "#c8d0d6", n: 24, f: 220 }, [O.gard]: { c: "#c8d4e0", fog: "#d4dce6", n: 30, f: 360 } };
+  const BGS: Record<number, { c: string; fog: string; n: number; f: number }> = { [O.iran]: { c: "#ecc890", fog: "#efd5a8", n: 30, f: 260 }, [O.camp]: { c: "#f0c898", fog: "#f2d4ac", n: 30, f: 300 }, [O.desk]: { c: "#ecc898", fog: "#f0d4aa", n: 30, f: 260 }, [O.pier]: { c: "#c8d8e4", fog: "#d4dee6", n: 40, f: 300 }, [O.cass]: { c: "#6a5262", fog: "#7a5a60", n: 16, f: 260 }, [O.zoo]: { c: "#b8c4cc", fog: "#c8d0d6", n: 24, f: 220 }, [O.gard]: { c: "#c8d4e0", fog: "#d4dce6", n: 30, f: 360 } };
   const B = BGS[S.off];
   const duck = (fr: number) => { const tt = fr / FPS; for (const x of SENT) if (tt > x.start - 0.25 && tt < x.end + 0.35) return 0.05; return 0.1; };
   const zone = (tt: number) => SHOTS[shotIdx(tt)].off;

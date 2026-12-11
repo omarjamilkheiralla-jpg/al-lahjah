@@ -8,7 +8,7 @@ const ink = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
 const PI = Math.PI;
 type Mats = { fur: THREE.Material; furL: THREE.Material; muzzle: THREE.Material; dark: THREE.Material; claw: THREE.Material; pad: THREE.Material };
 const matsFor = (bronze: boolean): Mats => {
-  if (bronze) { const b = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.38, metalness: 0.85 }); return { fur: b("#8a6a3a"), furL: b("#a08048"), muzzle: b("#a88a52"), dark: b("#3a2a14"), claw: b("#c8a868"), pad: b("#5a4222") }; }
+  if (bronze) { const b = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.6 }); return { fur: b("#8a6a3a"), furL: b("#a08048"), muzzle: b("#a88a52"), dark: b("#3a2a14"), claw: b("#c8a868"), pad: b("#5a4222") }; }
   return {
     fur: new THREE.MeshStandardMaterial({ map: sx7("bearFur"), roughness: 0.95 }), furL: new THREE.MeshStandardMaterial({ map: sx7("bearFurLight"), roughness: 0.95 }),
     muzzle: new THREE.MeshStandardMaterial({ map: sx7("bearMuzzle"), roughness: 0.9 }), dark: new THREE.MeshStandardMaterial({ color: "#150c08", roughness: 0.3, metalness: 0.1 }),
