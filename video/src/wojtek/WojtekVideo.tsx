@@ -130,8 +130,8 @@ const ZooScene: React.FC<{ t: number }> = ({ t }) => (
     <Land kind="scotland" w={360} d={220} z0={-100} seg={140} />
     <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.03, 8.2]}><planeGeometry args={[70, 3.4]} /><primitive object={surf("grey_stone_path", 22, 1.6, "#d8d0c4", 0.9)} attach="material" polygonOffset polygonOffsetFactor={-2} /></mesh>
     <Rocks n={14} x0={-9} x1={9} z0={-9} z1={3.6} seed={20} h={[0.5, 2.0]} tint="#a8a498" />
-    <Scrub n={36} x0={-14} x1={14} z0={-12} z1={3} seed={21} tints={["#7ac860", "#6ab058", "#9ad860"]} h={[0.5, 1.1]} /><Tufts n={26} x0={-14} x1={14} z0={-12} z1={3} seed={22} tints={["#8ac060", "#7ab058", "#98c868"]} per={12} />
-    {Array.from({ length: 10 }, (_, i) => <Tree key={i} name={["BirchTree_1", "NormalTree_1", "PineTree_1"][i % 3]} h={6 + (i % 4)} p={[-24 + i * 5.2, landY("scotland", -24 + i * 5.2, -16) - 0.2, -16 - (i % 3) * 2]} ry={i} tint={["#7ac860", "#9ad860", "#4aa86a"][i % 3]} />)}
+    <Scrub n={36} x0={-14} x1={14} z0={-12} z1={3} seed={21} tints={["#5a8a44", "#4e8040", "#6a9a4c"]} h={[0.5, 1.1]} /><Tufts n={26} x0={-14} x1={14} z0={-12} z1={3} seed={22} tints={["#6a9a4c", "#5a8a44", "#76a456"]} per={12} />
+    {Array.from({ length: 10 }, (_, i) => <Tree key={i} name={["BirchTree_1", "NormalTree_1", "PineTree_1"][i % 3]} h={6 + (i % 4)} p={[-24 + i * 5.2, landY("scotland", -24 + i * 5.2, -16) - 0.2, -16 - (i % 3) * 2]} ry={i} tint={["#5a8a44", "#6a9a4c", "#4a8458"][i % 3]} />)}
     {/* wooden rail fence along the front of the enclosure */}
     {Array.from({ length: 13 }, (_, i) => <group key={i} position={[-9.6 + i * 1.6, 0, 4.6]}><Bx g={[0.14, 1.3, 0.14]} p={[0, 0.65, 0]} m={surf("weathered_planks", 1, 2, "#a89c84", 0.9)} />{i < 12 ? <><Bx g={[1.62, 0.1, 0.07]} p={[0.8, 1.1, 0]} m={surf("weathered_planks", 2, 1, "#a89c84", 0.9)} /><Bx g={[1.62, 0.1, 0.07]} p={[0.8, 0.7, 0]} m={surf("weathered_planks", 2, 1, "#a89c84", 0.9)} /><Bx g={[1.62, 0.1, 0.07]} p={[0.8, 0.32, 0]} m={surf("weathered_planks", 2, 1, "#a89c84", 0.9)} /></> : null}</group>)}
     <Ph id="street_lamp_01" p={[-4, 0, 8.4]} h={4.2} /><Ph id="painted_wooden_bench" p={[4.5, 0, 9.2]} h={0.9} r={PI} />
@@ -146,9 +146,9 @@ const GardenScene: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => (
     <mesh rotation={[-PI / 2, 0, 0]} position={[2, 0.03, -10]}><planeGeometry args={[3.4, 40]} /><primitive object={surf("grey_stone_path", 1.8, 20, "#d8d0c4", 0.9)} attach="material" polygonOffset polygonOffsetFactor={-2} /></mesh>
     <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.03, -0.4]}><planeGeometry args={[9, 5.6]} /><primitive object={surf("grey_stone_path", 4.5, 2.8, "#d8d0c4", 0.9)} attach="material" polygonOffset polygonOffsetFactor={-2} /></mesh>
     <CastleRock at={[0, 0, -96]} s={1.5} />
-    {Array.from({ length: 16 }, (_, i) => <Tree key={i} name={["BirchTree_1", "MapleTree_1", "NormalTree_2", "PineTree_2"][i % 4]} h={7 + (i % 5)} p={[-34 + i * 4.6, 0, -16 - (i % 4) * 4]} ry={i} tint={["#7ac860", "#9ad860", "#4aa86a", "#6ab058"][i % 4]} />)}
+    {Array.from({ length: 16 }, (_, i) => <Tree key={i} name={["BirchTree_1", "MapleTree_1", "NormalTree_2", "PineTree_2"][i % 4]} h={7 + (i % 5)} p={[-34 + i * 4.6, 0, -16 - (i % 4) * 4]} ry={i} tint={["#5a8a44", "#6a9a4c", "#4a8458", "#5e9048"][i % 4]} />)}
     {Array.from({ length: 30 }, (_, i) => <Tree key={`f${i}`} name={["Flower_3_Clump", "Flower_4_Clump"][i % 2]} h={0.5} p={[-12 + (i % 15) * 1.7, 0, -1.6 - Math.floor(i / 15) * 1.4]} ry={i} tint={["#b05868", "#c8b060", "#d8d4c4", "#8a78b0", "#c08850"][i % 5]} />)}
-    <Scrub n={30} x0={-20} x1={20} z0={-14} z1={-4} seed={30} tints={["#7ac860", "#6ab058"]} h={[0.6, 1.3]} /><Tufts n={30} x0={-24} x1={24} z0={-18} z1={-3} seed={31} tints={["#8ac060", "#7ab058", "#98c868"]} per={14} />
+    <Scrub n={30} x0={-20} x1={20} z0={-14} z1={-4} seed={30} tints={["#5a8a44", "#4e8040"]} h={[0.6, 1.3]} /><Tufts n={30} x0={-24} x1={24} z0={-18} z1={-3} seed={31} tints={["#6a9a4c", "#5a8a44", "#76a456"]} per={14} />
     <Ph id="painted_wooden_bench" p={[-5, 0, 3]} h={0.9} r={0.2} /><Ph id="street_lamp_02" p={[6, 0, 1.6]} h={4.2} />
     <Statue t={t} cam={cam} />
     <directionalLight color="#fff0d8" intensity={2.0} position={[10, 14, 12]} castShadow /><hemisphereLight args={["#e0e8f2", "#6a7a5a", 0.95]} />

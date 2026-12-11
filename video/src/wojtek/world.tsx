@@ -38,18 +38,19 @@ const PAL: Record<LandKind, [string, string, string]> = { iran: ["#e2c896", "#c8
 const GROUND: Record<LandKind, string> = { iran: "dry_ground_rocks", cassino: "rocky_terrain", scotland: "grass_ground", coast: "coast_sand_05" };
 export const LAND_TEX = ["dry_ground_rocks", "rocky_terrain", "grass_ground", "coast_sand_05", "grey_stone_path", "rock_wall_08", "mossy_rock", "rock_face_03"];
 export const Land: React.FC<{ kind: LandKind; w?: number; d?: number; z0?: number; seg?: number }> = ({ kind, w = 300, d = 220, z0 = -100 }) => {
+  const zmax = 45, zmin = z0 - d / 2, dd = zmax - zmin, zc = (zmax + zmin) / 2;
   const geo = React.useMemo(() => {
-    const sx = Math.min(420, Math.round(w / 1.2)), sz = Math.min(300, Math.round(d / 1.2));
-    const g = new THREE.PlaneGeometry(w, d, sx, sz); g.rotateX(-PI / 2); const p = g.attributes.position; const col: number[] = []; const [c0, c1, c2] = PAL[kind].map((c) => new THREE.Color(c));
+    const sx = Math.min(420, Math.round(w / 1.2)), sz = Math.min(320, Math.round(dd / 1.2));
+    const g = new THREE.PlaneGeometry(w, dd, sx, sz); g.rotateX(-PI / 2); const p = g.attributes.position; const col: number[] = []; const [c0, c1, c2] = PAL[kind].map((c) => new THREE.Color(c));
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i) + z0; const h = landH(kind, x, z); p.setY(i, h); p.setZ(i, z);
+      const x = p.getX(i), z = p.getZ(i) + zc; const h = landH(kind, x, z); p.setY(i, h); p.setZ(i, z);
       const e = 1.2; const slope = (Math.abs(landH(kind, x + e, z) - landH(kind, x - e, z)) + Math.abs(landH(kind, x, z + e) - landH(kind, x, z - e))) / (2 * e);
       const n = fbm(x * 0.08, z * 0.08, 4); const c = c0.clone().lerp(c1, n).lerp(c2, Math.min(1, Math.max(0, (slope - 0.35) * 1.3)));
       const hi = Math.min(1, h / 80); c.lerp(new THREE.Color("#e8dcc8"), kind === "scotland" ? 0 : hi * 0.18); c.multiplyScalar(0.8 + 0.4 * fbm(x * 0.9, z * 0.9, 2)); col.push(c.r, c.g, c.b);
     }
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
   }, [kind, w, d, z0]);
-  const m = React.useMemo(() => { const b = surf(GROUND[kind], w / 7, d / 7, "#ffffff", 0.95).clone(); b.vertexColors = true; return b; }, [kind, w, d]);
+  const m = React.useMemo(() => { const b = surf(GROUND[kind], w / 7, dd / 7, "#ffffff", 0.95).clone(); b.vertexColors = true; return b; }, [kind, w, d]);
   return <mesh geometry={geo} material={m} receiveShadow />;
 };
 
