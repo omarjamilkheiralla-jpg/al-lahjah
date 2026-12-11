@@ -168,17 +168,17 @@ export const Kitchen: React.FC<{ t: number }> = ({ t }) => {
       <Bx g={[5.2, 0.95, 1.0]} p={[0, 0.48, -2.3]} m={mat("#b8bcc4", 0.28, { metalness: 0.85 })} /><Bx g={[5.3, 0.06, 1.1]} p={[0, 0.98, -2.3]} m={mat("#d0d4dc", 0.2, { metalness: 0.9 })} />
       <group position={[1.2, 1.0, -2.3]}>
         {/* stainless fryer: body, rim, oil vat (cold, switched off), front controls, hanging basket */}
-        <Bx g={[1.5, 0.78, 1.1]} p={[0, 0.39, 0]} m={mat("#b4b8c0", 0.28, { metalness: 0.9 })} />
+        <Bx g={[1.5, 0.5, 1.1]} p={[0, 0.25, 0]} m={mat("#b4b8c0", 0.28, { metalness: 0.9 })} />
         <Bx g={[1.5, 0.06, 0.2]} p={[0, 0.8, 0.45]} m={mat("#d0d4dc", 0.2, { metalness: 0.9 })} /><Bx g={[1.5, 0.06, 0.2]} p={[0, 0.8, -0.45]} m={mat("#d0d4dc", 0.2, { metalness: 0.9 })} />
         <Bx g={[0.2, 0.06, 0.7]} p={[0.65, 0.8, 0]} m={mat("#d0d4dc", 0.2, { metalness: 0.9 })} /><Bx g={[0.2, 0.06, 0.7]} p={[-0.65, 0.8, 0]} m={mat("#d0d4dc", 0.2, { metalness: 0.9 })} />
         <Bx g={[1.1, 0.3, 0.04]} p={[0, 0.66, 0.37]} m={mat("#7a7e86", 0.35, { metalness: 0.85 })} /><Bx g={[1.1, 0.3, 0.04]} p={[0, 0.66, -0.37]} m={mat("#7a7e86", 0.35, { metalness: 0.85 })} /><Bx g={[0.04, 0.3, 0.7]} p={[0.55, 0.66, 0]} m={mat("#7a7e86", 0.35, { metalness: 0.85 })} /><Bx g={[0.04, 0.3, 0.7]} p={[-0.55, 0.66, 0]} m={mat("#7a7e86", 0.35, { metalness: 0.85 })} />
-        <mesh position={[0, 0.54, 0]} rotation={[-PI / 2, 0, 0]}><planeGeometry args={[1.08, 0.68]} /><meshStandardMaterial color="#d8a838" emissive="#7a4a10" emissiveIntensity={0.35} roughness={0.12} metalness={0.3} /></mesh>
+        <mesh position={[0, 0.62, 0]} rotation={[-PI / 2, 0, 0]}><planeGeometry args={[1.08, 0.68]} /><meshStandardMaterial color="#d89a28" emissive="#c07818" emissiveIntensity={0.9} roughness={0.55} metalness={0} /></mesh>
         <Bx g={[1.46, 0.3, 0.05]} p={[0, 0.46, 0.57]} m={mat("#3a3e46", 0.4, { metalness: 0.7 })} />
         {[-0.5, -0.25, 0, 0.25].map((x, i) => <Cy key={i} r={0.045} h={0.05} p={[x, 0.46, 0.62]} m={mat("#1a1a1e", 0.4)} rot={[PI / 2, 0, 0]} s={14} />)}
         <Cy r={0.04} h={0.03} p={[0.52, 0.5, 0.61]} m={mat("#5a1410", 0.4)} rot={[PI / 2, 0, 0]} s={12} />
         <mesh position={[0.52, 0.4, 0.595]}><planeGeometry args={[0.2, 0.125]} /><meshStandardMaterial map={sx8("tagOff")} roughness={0.5} /></mesh>
         {[-0.55, 0.55].map((x) => <Cy key={x} r={0.03} h={0.09} p={[x, 0.04, 0.45]} m={mat("#2a2c32", 0.5)} s={10} />)}
-        <group position={[-0.95, 0.9, -0.25]}><Bx g={[0.4, 0.04, 0.5]} p={[0, 0, 0]} m={mat("#c8ccd4", 0.3, { metalness: 0.85 })} /><Bx g={[0.4, 0.22, 0.02]} p={[0, 0.11, 0.25]} m={mat("#a8acb4", 0.4, { metalness: 0.8 })} /><Bx g={[0.4, 0.22, 0.02]} p={[0, 0.11, -0.25]} m={mat("#a8acb4", 0.4, { metalness: 0.8 })} /><Cy r={0.018} h={0.6} p={[0.1, 0.1, 0.55]} m={mat("#1a1a1e", 0.5)} rot={[PI / 2, 0, 0]} s={8} /></group>
+        <group position={[-0.95, 0.9, -0.25]}><Bx g={[0.4, 0.04, 0.5]} p={[0, 0, 0]} m={mat("#c8ccd4", 0.3, { metalness: 0.85 })} /><Bx g={[0.4, 0.22, 0.02]} p={[0, 0.11, 0.25]} m={mat("#a8acb4", 0.4, { metalness: 0.8 })} /><Bx g={[0.4, 0.22, 0.02]} p={[0, 0.11, -0.25]} m={mat("#a8acb4", 0.4, { metalness: 0.8 })} /><Cy r={0.018} h={0.6} p={[0.1, 0.1, 0.55]} m={mat("#1a1a1e", 0.5)} rot={[PI / 2, 0, 0]} s={8} />{Array.from({ length: 12 }, (_, i) => <Bx key={i} g={[0.04, 0.03, 0.2]} p={[-0.14 + (i % 4) * 0.09, 0.07 + Math.floor(i / 4) * 0.025, -0.1 + (i % 3) * 0.1]} r={[0, (i % 5) * 0.2, 0]} m={mat(["#e8b848", "#d8a030", "#f0c860"][i % 3], 0.7)} />)}</group>
       </group>
       <Bx g={[5.4, 0.3, 0.5]} p={[0, 3.0, -2.5]} m={mat("#a0a4ac", 0.3, { metalness: 0.8 })} />
       {[-1.8, -0.6, 2.4].map((x, i) => <Ph key={i} id="brass_pan_01" p={[x, 1.0, -2.3]} h={0.18} r={i} />)}

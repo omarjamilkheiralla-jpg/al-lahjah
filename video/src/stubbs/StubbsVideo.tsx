@@ -150,7 +150,7 @@ const SHOTS0: Shot[] = [
       <Cat t={t} p={[w.x, 0, w.z]} ry={PI / 2 - 0.1} scale={1.7} pose="walk" walk={w.ph} mood="happy" sash seed={3} />
       {ch("tA", "tourA", t, [3.6, 0, 4.4], c, 30, K([[0, "happy"]]))}{ch("tB", "tourB", t, [2.2, 0, 4.8], c, 31, K([[0, "grin"]]))}</>; } },
   { id: "drink", at: WALK0 + WALKD, off: O.town, views: [FR([12.0, 0.8, 4.0], 1.1, 0.12, 0.1, 0.42), FR([12.1, 0.75, 4.0], 0.8, 0.25, 0.15, 0.5)], cam: (u) => ({ p: [11.8, 0.9, 7.5] as V3, l: [12.0, 0.8, 4.0] as V3, fov: 40 }), render: (t, c) => { const d = clamp((t - (WALK0 + WALKD)) / 0.6); const lap = Math.max(0, Math.sin((t - WALK0 - WALKD - 0.5) * 3)); return <><Town t={t} />
-      <Ph id="wooden_stool_01" p={[12.35, 0, 4.0]} h={0.55} /><WineGlass p={[12.35, 0.55, 4.0]} s={1.15} />
+      <Ph id="wooden_stool_01" p={[12.02, 0, 4.0]} h={0.38} /><WineGlass p={[12.02, 0.38, 4.0]} s={1.1} />
       <Cat t={t} p={[11.5, 0, 4.0]} ry={PI / 2} scale={1.8} pose="sit" dip={0.5 * sm(d) + 0.5 * sm(d) * (0.7 + 0.3 * lap)} mood="happy" sash seed={3} />
       {ch("wt", "tourC", t, [16.0, 0, 5.6], c, 29, K([[0, "smile"]]))}</>; } },
   { id: "box", at: ST[2], off: O.town, views: [FR([-12.6, 0.5, 2.7], 0.95, 0.3, 0.25, 0.42), FR([-12.6, 0.45, 2.7], 0.8, 0.9, 0.3, 0.5)], cam: (u) => ({ p: [-10.6, 0.95, 6.2] as V3, l: [-12.6, 0.4, 2.5] as V3, fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} /><KittenBox t={t} c={c} />
@@ -167,8 +167,8 @@ const SHOTS0: Shot[] = [
       <Ph id="Barrel_01" p={[-4.7, 0, 4.1]} h={1.0} /><Ph id="wooden_crate_01" p={[-5.3, 0, 4.7]} h={0.6} r={0.3} /><Cat t={t} p={[-3.9, 0, 4.3]} ry={fc([-3.9, 0, 4.3], c) + 0.3} scale={1.6} pose="lie" mood="scared" seed={3} look={0.5} />
       {ch("teenA", "teenA", t, [-13.0, 0, 9.2], c, 41, K([[0, "grin"]]), { pose: "point" })}{ch("teenB", "teenB", t, [-11.4, 0, 9.6], c, 42, K([[0, "laugh"]]), { pose: "idle" })}
       <GunSpark p={[-4.8, 1.0, 4.4]} t={t} t0={ST[5] + 0.9} /><GunSpark p={[-4.6, 0.6, 4.6]} t={t} t0={ST[5] + 2.1} /><GunSpark p={[-5.0, 0.9, 4.0]} t={t} t0={ST[5] + 3.4} /></> },
-  { id: "fryer", at: ST[6], off: O.kit, views: [FR([1.2, 1.8, -2.3], 0.9, 0.1, 0.45, 0.42), FR([1.2, 1.8, -2.3], 0.9, -0.4, 0.5, 0.5)], cam: (u) => ({ p: lv([0.7, 1.9, 1.2], [1.0, 1.7, 0.6], ez(u)), l: [1.2, 1.25, -2.3], fov: 40 }), render: (t, c) => { const s = t - ST[6]; const mood = s < 1.8 ? "surprised" : "calm"; return <><Kitchen t={t} />
-      <Cat t={t} p={[1.2, 1.5, -2.3]} ry={fc([1.2, 0, -2.3], c)} scale={0.95} pose="sit" mood={mood as any} sash seed={3} /></>; } },
+  { id: "fryer", at: ST[6], off: O.kit, views: [FR([1.2, 1.85, -2.3], 0.95, 0.1, 0.3, 0.45), FR([1.2, 1.85, -2.3], 0.95, -0.4, 0.35, 0.52)], cam: (u) => ({ p: lv([0.7, 1.9, 1.2], [1.0, 1.7, 0.6], ez(u)), l: [1.2, 1.25, -2.3], fov: 40 }), render: (t, c) => { const s = t - ST[6]; const mood = s < 1.8 ? "surprised" : "calm"; return <><Kitchen t={t} />
+      <Cat t={t} p={[1.2, 1.64, -2.3]} ry={fc([1.2, 0, -2.3], c)} scale={1.3} pose="sit" mood={mood as any} sash seed={3} /></>; } },
   { id: "truck", at: ST[6] + 4.0, off: O.town, cam: (u, t) => { const tx = -6 + (t - (ST[6] + 4.0)) * 7.5; return { p: [tx + 3.6, 3.3, 12.4], l: [tx + 2.4, 2.7, 8.6], fov: 44 }; }, keep: true, render: (t, c) => { const tx = -6 + (t - (ST[6] + 4.0)) * 7.5; return <><Town t={t} tod={0.3} /><Truck p={[tx, 0, 8.6]} wheel={tx * 1.7} />
       <Cat t={t} p={[tx + 2.4, 2.35, 8.6]} ry={PI / 2} scale={1.7} pose="sit" mood="calm" sash seed={3} />
       {ch("wv", "tourD", t, [4.6, 0, 5.4], c, 51, K([[0, "shock"]]))}</>; } },
