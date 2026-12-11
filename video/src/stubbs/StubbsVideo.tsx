@@ -223,7 +223,7 @@ export const StubbsVideo: React.FC = () => {
       <Audio src={staticFile("japan/real_sfx/birds_morning_874864.mp3")} volume={(fr) => (zone(fr / FPS) === O.town ? 0.12 : 0)} loop />
       <Audio src={staticFile("japan/real_sfx/wind_forest_854010.mp3")} volume={(fr) => (zone(fr / FPS) === O.town ? 0.08 : 0)} loop />
       {SHOTS.slice(1).map((x, i) => SND("whoosh", i % 6, x.at - 0.1, 0.12))}
-      {SND("cat_meow", 0, 1.9, 0.3)}{SND("crowd_gasp_applause", 0, 0.5, 0.12)}{SND("camera_shutter", 0, ST[1] + 0.9, 0.25)}{SND("camera_shutter", 1, ST[1] + 1.8, 0.22)}{SND("footsteps_grass", 0, WALK0, 0.14)}{SND("cat_meow", 1, ST[3] + 2.4, 0.25)}
+      {SND("cat_meow", 0, 1.9, 0.3)}<Sequence from={15} layout="none"><Audio src={staticFile("japan/real_sfx/crowd_cheer_small_462362.mp3")} volume={0.12} /></Sequence>{SND("camera_shutter", 0, ST[1] + 0.9, 0.25)}{SND("camera_shutter", 1, ST[1] + 1.8, 0.22)}{SND("footsteps_grass", 0, WALK0, 0.14)}{SND("cat_meow", 1, ST[3] + 2.4, 0.25)}
       {SND("cash_coin", 0, ST[4] + 0.4, 0.25)}{SND("paper_page", 0, ST[4] + 2.8, 0.2)}{SND("impact_hit", 0, ST[5] + 0.9, 0.18)}{SND("impact_hit", 1, ST[5] + 2.1, 0.16)}{SND("cartoon_boing", 0, ST[6] + 1.4, 0.25)}{SND("car_horn_engine", 0, ST[6] + 4.0, 0.2)}
       {SND("heartbeat", 0, ST[7] + 0.3, 0.25)}{SND("sigh_sad", 0, ST[7] + 2.5, 0.15)}{SND("cash_coin", 1, ST[8] + 0.5, 0.3)}{SND("cash_coin", 2, ST[8] + 1.4, 0.25)}{SND("cat_meow", 2, ST[8] + 4.0, 0.25)}{SND("paper_page", 1, ST[10] + 1.4, 0.2)}{SND("paper_page", 2, ST[10] + 2.6, 0.2)}
       {SND("impact_hit", 2, ST[11] + 1.05, 0.4)}{SND("cat_meow", 3, ST[12] + 1.5, 0.22)}
