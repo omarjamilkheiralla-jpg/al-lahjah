@@ -110,7 +110,7 @@ export const Town: React.FC<{ t: number; golden?: boolean; tod?: number }> = ({ 
       </group>)}
       {/* street furniture */}
       {[-14, 12, 30].map((x, i) => <Ph key={x} id={i % 2 ? "street_lamp_01" : "street_lamp_02"} p={[x, 0, 5.6]} h={4.6} />)}
-      <Ph id="fire_hydrant" p={[-6.4, 0, 5.2]} h={0.8} /><Ph id="metal_trash_can" p={[9.8, 0, 6.8]} h={0.95} />
+      <Ph id="fire_hydrant" p={[-6.4, 0, 5.2]} h={0.8} /><Ph id="metal_trash_can" p={[-11.5, 0, 6.2]} h={0.95} />
       <group position={[-8.2, 0, 5.3]}><Cy r={0.06} h={1.3} p={[0, 0.65, 0]} m={mat("#4a3a2a")} s={8} /><Bx g={[0.4, 0.28, 0.2]} p={[0, 1.4, 0]} m={mat("#8a2a24", 0.4)} /></group>
       {/* welcome sign on posts at the road edge */}
       <group position={[-34, 0, 5.5]} rotation={[0, 0.25, 0]}><Cy r={0.1} h={3.2} p={[-1.7, 1.6, 0]} m={mat("#4a3020")} s={10} /><Cy r={0.1} h={3.2} p={[1.7, 1.6, 0]} m={mat("#4a3020")} s={10} /><mesh position={[0, 2.5, 0.05]}><planeGeometry args={[4.4, 1.55]} /><meshStandardMaterial map={sx8("signTown")} roughness={0.55} /></mesh><Bx g={[4.7, 1.75, 0.1]} p={[0, 2.5, -0.03]} m={mat("#2a1a0e")} /></group>

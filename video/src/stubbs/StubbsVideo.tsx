@@ -228,7 +228,7 @@ export const StubbsVideo: React.FC = () => {
       </ThreeCanvas>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 54%, rgba(10,6,4,.4) 100%)" }} />
       <Captions t={t} />
-      <Audio src={staticFile("stubbs/narration.wav")} volume={1} />
+      <Audio src={staticFile("stubbs/narration.wav")} volume={1.45} />
       <Audio src={staticFile("music_cc0/town_theme.mp3")} volume={duck} loop />
       <Audio src={staticFile("japan/real_sfx/birds_morning_874864.mp3")} volume={(fr) => (zone(fr / FPS) === O.town ? 0.12 : 0)} loop />
       <Audio src={staticFile("japan/real_sfx/wind_forest_854010.mp3")} volume={(fr) => (zone(fr / FPS) === O.town ? 0.08 : 0)} loop />
