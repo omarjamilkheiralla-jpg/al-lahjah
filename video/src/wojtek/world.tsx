@@ -20,11 +20,12 @@ const vn = (x: number, z: number) => { const i = Math.floor(x), j = Math.floor(z
 const fbm = (x: number, z: number, o = 5) => { let a = 0.5, f = 1, s = 0, n = 0; for (let k = 0; k < o; k++) { s += a * vn(x * f + k * 17.3, z * f - k * 9.1); n += a; a *= 0.5; f *= 2.03; } return s / n; };
 const ridge = (x: number, z: number, o = 6) => { let a = 0.5, f = 1, s = 0, n = 0; for (let k = 0; k < o; k++) { let r = 1 - Math.abs(2 * vn(x * f + k * 7.7, z * f + k * 3.3) - 1); r *= r; s += a * r; n += a; a *= 0.5; f *= 2.1; } return s / n; };
 const sst = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-export type LandKind = "iran" | "cassino" | "scotland" | "coast";
+export type LandKind = "iran" | "cassino" | "scotland" | "coast" | "alaska";
 const flat = (z: number) => sst(-14, -34, z);
 const baseH = (k: LandKind, x: number, z: number): number => {
   if (k === "iran") { const a = sst(-26, -150, z); return a * (14 + 95 * Math.pow(ridge(x * 0.011, z * 0.011, 7), 1.3)) + 1.4 * (fbm(x * 0.2, z * 0.2, 4) - 0.5) * flat(z) * 2; }
   if (k === "cassino") { const a = sst(-8, -110, z); return a * (30 + 60 * Math.pow(ridge(x * 0.012, z * 0.012, 7), 1.2)) + 1.0 * (fbm(x * 0.25, z * 0.25, 3) - 0.5) * flat(z) * 2; }
+  if (k === "alaska") { const a = sst(-40, -220, z); const r = ridge(x * 0.0085, z * 0.0085, 8); return a * (30 + 260 * Math.pow(r, 1.6)) + 0.9 * (fbm(x * 0.22, z * 0.22, 4) - 0.5) * flat(z) * 2; }
   if (k === "scotland") { const a = sst(-30, -140, z); return a * (6 + 26 * ridge(x * 0.012, z * 0.012, 6)) + 0.5 * (fbm(x * 0.2, z * 0.2, 3) - 0.5) * flat(z); }
   return sst(-40, -110, z) * (6 + 10 * ridge(x * 0.02, z * 0.02, 5));
 };
@@ -34,8 +35,8 @@ const landH = (k: LandKind, x: number, z: number): number => {
   return h;
 };
 export const landY = landH;
-const PAL: Record<LandKind, [string, string, string]> = { iran: ["#e2c896", "#c8a46a", "#8a7a6a"], cassino: ["#b0a48a", "#8a7c64", "#6a6054"], scotland: ["#8aa862", "#6e8c4c", "#8a8878"], coast: ["#9ab068", "#d8c48a", "#9a9a88"] };
-const GROUND: Record<LandKind, string> = { iran: "dry_ground_rocks", cassino: "rocky_terrain", scotland: "grass_ground", coast: "coast_sand_05" };
+const PAL: Record<LandKind, [string, string, string]> = { iran: ["#e2c896", "#c8a46a", "#8a7a6a"], cassino: ["#b0a48a", "#8a7c64", "#6a6054"], scotland: ["#8aa862", "#6e8c4c", "#8a8878"], alaska: ["#a8b070", "#7a9460", "#8c8c88"], coast: ["#9ab068", "#d8c48a", "#9a9a88"] };
+const GROUND: Record<LandKind, string> = { iran: "dry_ground_rocks", cassino: "rocky_terrain", scotland: "grass_ground", alaska: "forrest_ground_01", coast: "coast_sand_05" };
 export const LAND_TEX = ["dry_ground_rocks", "rocky_terrain", "grass_ground", "coast_sand_05", "grey_stone_path", "rock_wall_08", "mossy_rock", "rock_face_03"];
 export const Land: React.FC<{ kind: LandKind; w?: number; d?: number; z0?: number; seg?: number }> = ({ kind, w = 300, d = 220, z0 = -100 }) => {
   const zmax = 45, zmin = z0 - d / 2, dd = zmax - zmin, zc = (zmax + zmin) / 2;
@@ -51,7 +52,13 @@ export const Land: React.FC<{ kind: LandKind; w?: number; d?: number; z0?: numbe
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
   }, [kind, w, d, z0]);
   const m = React.useMemo(() => { const b = surf(GROUND[kind], w / 7, dd / 7, "#ffffff", 0.95).clone(); b.vertexColors = true; return b; }, [kind, w, d]);
-  return <mesh geometry={geo} material={m} receiveShadow />;
+  const snow = React.useMemo(() => {
+    if (kind !== "alaska") return null;
+    const g = geo.clone(); const p = g.attributes.position; const n = g.attributes.normal; const col: number[] = [];
+    for (let i = 0; i < p.count; i++) { const h = p.getY(i); const up = n.getY(i); const x = p.getX(i), z = p.getZ(i); const line = 70 + 40 * (fbm(x * 0.03, z * 0.03, 3) - 0.5); const a = sst(line, line + 40, h) * sst(0.5, 0.82, up + 0.15 * (fbm(x * 0.2, z * 0.2, 3) - 0.5)); col.push(0.96, 0.97, 1.0, a); p.setY(i, h + 0.25); }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 4)); return g;
+  }, [geo, kind]);
+  return <><mesh geometry={geo} material={m} receiveShadow />{snow ? <mesh geometry={snow} receiveShadow><meshStandardMaterial vertexColors transparent depthWrite={false} roughness={0.85} /></mesh> : null}</>;
 };
 
 /* ============================================================ props */

@@ -1,0 +1,228 @@
+import * as THREE from "three";
+import React, { useLayoutEffect } from "react";
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, useDelayRender } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
+import { PostFX } from "../hotel/PostFX";
+import { loadFonts } from "../full/fonts";
+import { OUT, LOOKS } from "../full/paint";
+import { loadModels } from "../japan/models";
+import { loadPh, Ph } from "../showcase/ph";
+import { Char, ShotAge, Bx, Cy, Sp, Glow, M, type V3 } from "../eiffel/kit";
+import { facePerf, type FaceKey } from "../full/face";
+import { sfx } from "../sfx";
+import { Tree } from "../tama/world";
+import { rnd } from "../eiffel/tex";
+import { loadSurfaces, surf } from "../mincemeat/tx6";
+import { Cat, type CatPose } from "./cat";
+import { Town, StoreInside, Kitchen, VetRoom, Truck, Letters, WineGlass, STUB_TEX, STUB_PH } from "./world";
+import { sx8 } from "./tx8";
+import { LAND_TEX } from "../wojtek/world";
+import timing from "./timing.json";
+
+export const FPS = 30;
+export const ST_TOTAL = (timing as any).total as number;
+const SENT = (timing as any).sentences as { text: string; start: number; end: number; words: { w: string; t0: number; t1: number }[] }[];
+const ST = SENT.map((s) => s.start);
+const PI = Math.PI;
+
+const mk = (name: string, base: string, o: any) => { if (!LOOKS[name]) LOOKS[name] = { ...(LOOKS as any)[base], ...o, toon: true }; };
+mk("tourA", "ben", { shirt: "#2a7ab8", shirtShade: "#1a5080", shirtHi: "#5aa0d8", hat: "cap", hatColor: "#c8402a", hatBand: "#7a2210" });
+mk("tourB", "lena", { shirt: "#e0a030", shirtShade: "#a87018", shirtHi: "#f6cc68", glasses: true });
+mk("tourC", "gus", { shirt: "#58a058", shirtShade: "#36703a", shirtHi: "#88c888", hat: "slouch", hatColor: "#6a5a3a", hatBand: "#3a2a1a" });
+mk("tourD", "raj", { shirt: "#b04a7a", shirtShade: "#7a2a50", shirtHi: "#d880a8" });
+mk("mgr", "pia", { shirt: "#c04a3a", shirtShade: "#8a2a20", shirtHi: "#e88070", apron: "#f2ead4" });
+mk("teenA", "teen", { shirt: "#3a3a58", shirtShade: "#22223a", shirtHi: "#6a6a90", hat: "cap", hatColor: "#222", hatBand: "#111" });
+mk("teenB", "max", { shirt: "#d8d040", shirtShade: "#a09a20", shirtHi: "#f2ee80" });
+mk("vet", "honestC", { shirt: "#f2f2ee", shirtShade: "#c8c8c8", shirtHi: "#ffffff", glasses: true });
+mk("voterA", "granny", { shirt: "#7a5aa0", shirtShade: "#4a3470", shirtHi: "#a888c8" });
+mk("voterB", "ned", { shirt: "#8a6a3a", shirtShade: "#5a4220", shirtHi: "#b89a62", hat: "bowler", hatColor: "#4a3a2a", hatBand: "#2a1a10" });
+mk("voterC", "ivy", { shirt: "#3a9a8a", shirtShade: "#1c6a5a", shirtHi: "#6ac8b8" });
+mk("kidT", "kid", { shirt: "#e05a3a", shirtShade: "#a03018", shirtHi: "#f09070" });
+
+type Cam = { p: V3; l: V3; fov: number; roll?: number };
+const lv = (a: number[], b: number[], k: number) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k] as V3;
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sm = (x: number) => x * x * (3 - 2 * x);
+const ez = (u: number) => { const k = clamp(u); return 0.55 * k + 0.45 * sm(k); };
+const K = (l: [number, string][]): FaceKey[] => l.map(([t, e]) => ({ t, e }));
+const TINT = "#fff0dc";
+const ch = (id: string, look: string, t: number, p: V3, c: V3, seed: number, keys: FaceKey[], extra: Partial<React.ComponentProps<typeof Char>> = {}) =>
+  <Char key={id} look={look} t={t} p={[p[0], p[1] + 0.05, p[2]]} cam={c} scale={1.12} tint={TINT} seed={seed} face={facePerf(keys, t, seed)} {...extra} />;
+const fc = (p: V3, c: V3) => Math.atan2(c[0] - p[0], c[2] - p[2]);
+const O = { town: 0, store: 300, kit: 600, vet: 900 };
+const PODIUM: V3 = [0, 0.28, 1.8];
+type Shot = { id: string; at: number; off: number; cam: (u: number, t: number) => Cam; render: (t: number, c: V3) => React.ReactNode };
+
+/* ---- shared pieces ---- */
+const Podium: React.FC<{ t: number; c: V3; lie?: boolean; mood?: any; look?: number; sash?: boolean; bandage?: boolean }> = ({ t, c, lie, mood = "happy", look = 0, sash = true, bandage }) => (
+  <group>
+    <Ph id="wooden_crate_02" p={PODIUM} h={0.55} r={0.1} />
+    <mesh position={[PODIUM[0], PODIUM[1] + 0.56, PODIUM[2]]} rotation={[-PI / 2, 0, 0]}><circleGeometry args={[0.38, 28]} /><meshStandardMaterial color="#a82a26" roughness={0.9} /></mesh>
+    <Cat t={t} p={[PODIUM[0], PODIUM[1] + 0.57, PODIUM[2]]} ry={fc(PODIUM, c)} scale={1.7} pose={lie ? "lie" : "sit"} mood={mood} look={look} sash={sash} bandage={bandage} seed={3} />
+  </group>
+);
+const Crowd: React.FC<{ t: number; c: V3; seed?: number; pose?: any }> = ({ t, c, seed = 0, pose = "cheer" }) => (
+  <>
+    {ch("tA", "tourA", t, [-3.3, 0.28, 3.9], c, 21, K([[0, "happy"]]), { pose })}
+    {ch("tB", "tourB", t, [3.4, 0.28, 4.0], c, 22, K([[0, "grin"]]), { pose })}
+    {ch("tC", "tourC", t, [-5.5, 0, 7.0], c, 23, K([[0, "smile"]]), { pose: "idle" })}
+    {ch("tD", "tourD", t, [5.8, 0, 7.4], c, 24, K([[0, "happy"]]), { pose: "idle" })}
+    {ch("mg", "mgr", t, [1.9, 0.28, 3.0], c, 25, K([[0, "smile"]]), { pose: "idle" })}
+  </>
+);
+const walkPath = (t: number) => { const u = clamp((t - (ST[6] + 0.3)) / 3.6); const e = u; return { x: 2.6 + (12.0 - 2.6) * e, z: 5.0 - 0.6 * e, ph: ((t - ST[6]) * 1.9) % 1, moving: u > 0 && u < 1 }; };
+const GunSpark: React.FC<{ p: V3; t: number; t0: number }> = ({ p, t, t0 }) => { const u = (t - t0); if (u < 0 || u > 0.35) return null; const s = 0.1 + u * 1.4; return <group position={p}><Glow p={[0, 0, 0]} s={0.5 * (1 - u * 2.5)} c="#fff0b0" o={0.9} />{[0, 1, 2, 3, 4, 5].map((i) => <mesh key={i} position={[Math.cos(i * 1.05) * s * 0.5, Math.sin(i * 1.7) * s * 0.4 + u * 0.3, Math.sin(i * 1.05) * s * 0.3]}><sphereGeometry args={[0.018, 6, 5]} /><meshBasicMaterial color="#ffe8a0" /></mesh>)}</group>; };
+const Ballot: React.FC<{ from: V3; to: V3; t: number; t0: number; dur?: number }> = ({ from, to, t, t0, dur = 1.1 }) => { const u = clamp((t - t0) / dur); if (u <= 0 || u >= 1) return null; const p = lv(from, to, u); p[1] += Math.sin(u * PI) * 0.5; return <mesh position={p} rotation={[-PI / 2 + u * 1.2, u * 3, 0.3]}><planeGeometry args={[0.2, 0.2]} /><meshStandardMaterial map={sx8("ballot")} side={THREE.DoubleSide} /></mesh>; };
+const VoteStation: React.FC<{ t: number; c: V3; mythT?: number }> = ({ t, c, mythT = 1e9 }) => {
+  const P: V3 = [-2, 0, 13.4];
+  const slam = clamp((t - mythT) / 0.35); const sy = slam < 1 ? 3.2 * (1 - slam * slam) : 0; const bounce = t > mythT + 0.35 && t < mythT + 0.7 ? Math.sin((t - mythT - 0.35) * 18) * 0.05 * (1 - (t - mythT - 0.35) / 0.35) : 0;
+  return (
+    <group position={P}>
+      <Bx g={[2.0, 0.07, 1.0]} p={[0, 0.95, 0]} m={surf("brown_planks_03", 2, 1, "#a07850", 0.7)} />{[[-0.9, -0.4], [0.9, -0.4], [-0.9, 0.4], [0.9, 0.4]].map(([x, z], i) => <Bx key={i} g={[0.08, 0.95, 0.08]} p={[x, 0.47, z]} m={surf("brown_planks_03", 0.4, 2, "#8a6040", 0.7)} />)}
+      <group position={[0.2, 1.0, 0]}><Bx g={[0.62, 0.5, 0.5]} p={[0, 0.25, 0]} m={surf("wood_floor_worn", 1, 1, "#e0c8a8", 0.6)} /><Bx g={[0.28, 0.02, 0.06]} p={[0, 0.51, 0]} m={M("#0a0806", null, 1)} /><Bx g={[0.66, 0.04, 0.54]} p={[0, 0.51, 0]} m={M("#6a4020", null, 0.5)} /></group>
+      <Cat t={t} p={[-0.55, 1.0, 0.0]} ry={fc(P, c) * 0 + 0.6} scale={1.1} pose="sit" mood="happy" sash seed={8} shadow={false} />
+      {t > mythT - 0.01 ? <group position={[0.2, 1.62 + sy + bounce, 0.0]} rotation={[-0.9 + slam * 0.9, 0.1, 0.12 * (1 - slam)]}><mesh><planeGeometry args={[1.25, 0.52]} /><meshStandardMaterial map={sx8("signMyth")} roughness={0.5} side={THREE.DoubleSide} /></mesh></group> : null}
+      {/* ballots drifting off in the wind once the myth stamp lands */}
+      {t > mythT + 0.4 ? Array.from({ length: 14 }, (_, i) => { const u = (t - mythT - 0.4) * 0.5 + i * 0.07; return <mesh key={i} position={[0.2 + u * 5 + Math.sin(i) * 0.4, 1.6 + Math.sin(u * 5 + i) * 0.5 + u * 0.8, (i % 5 - 2) * 0.35]} rotation={[t * 3 + i, t * 2, i]}><planeGeometry args={[0.2, 0.2]} /><meshStandardMaterial map={sx8("ballot")} side={THREE.DoubleSide} /></mesh>; }) : null}
+    </group>
+  );
+};
+const Snow: React.FC<{ t: number; t0: number; n?: number; leaf?: boolean }> = ({ t, t0, n = 90, leaf }) => { const q = React.useMemo(() => { const r = rnd(5); return Array.from({ length: n }, () => ({ x: (r() - 0.5) * 16, z: 1 + r() * 9, ph: r(), sp: 0.4 + r() * 0.5, d: r() * 6 })); }, [n]); return <>{q.map((s, i) => { const y = 7 - (((t - t0) * s.sp + s.ph * 7) % 7); const x = s.x + Math.sin((t - t0) * 0.8 + s.d) * (leaf ? 0.9 : 0.35); return leaf ? <mesh key={i} position={[x, y, s.z]} rotation={[t * 1.4 + i, t + s.d, 0]}><planeGeometry args={[0.2, 0.14]} /><meshStandardMaterial color={["#d8782a", "#c8a020", "#a8481a"][i % 3]} side={THREE.DoubleSide} roughness={0.9} /></mesh> : <mesh key={i} position={[x, y, s.z]}><sphereGeometry args={[0.04, 6, 5]} /><meshBasicMaterial color="#ffffff" /></mesh>; })}</>; };
+const CoinJar: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => {
+  const coins = React.useMemo(() => { const r = rnd(9); return Array.from({ length: 120 }, (_, i) => ({ x: (r() - 0.5) * 0.46, z: (r() - 0.5) * 0.46, y: 0.05 + Math.floor(i / 12) * 0.032 + r() * 0.01, rot: r() * 3 })); }, []);
+  const shown = Math.floor(clamp((t - t0) / 2.4) * coins.length);
+  return (
+    <group>
+      <mesh position={[0, 0.5, 0]}><cylinderGeometry args={[0.32, 0.3, 1.0, 28, 1, true]} /><meshPhysicalMaterial color="#e8f4f0" transparent opacity={0.22} roughness={0.04} clearcoat={1} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0, 1.04, 0]}><torusGeometry args={[0.32, 0.03, 8, 28]} /><meshStandardMaterial color="#c8d0d4" metalness={0.8} roughness={0.3} /></mesh>
+      {coins.slice(0, shown).map((c, i) => <mesh key={i} position={[c.x * 0.8, c.y * 1.4, c.z * 0.8]} rotation={[PI / 2 + c.rot * 0.2, 0, c.rot]}><cylinderGeometry args={[0.075, 0.075, 0.012, 14]} /><meshStandardMaterial color={["#e8c040", "#d8a830", "#f0d060"][i % 3]} metalness={0.85} roughness={0.28} /></mesh>)}
+    </group>
+  );
+};
+
+const SHOTS: Shot[] = [
+  { id: "hook", at: 0, off: O.town, cam: (u) => ({ p: lv([0.25, 1.2, 4.6], [-0.6, 1.5, 6.4], ez(u)), l: [PODIUM[0], 1.55, PODIUM[2]], fov: 38 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} /><Crowd t={t} c={c} /></> },
+  { id: "mystery", at: ST[1], off: O.town, cam: (u) => ({ p: lv([6.5, 1.5, 7.5], [3.0, 1.9, 6.0], ez(u)), l: [0.0, 1.5, 2.0], fov: 42, roll: 0.03 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} look={0.3} /><Crowd t={t} c={c} pose="idle" /></> },
+  { id: "box", at: ST[2], off: O.town, cam: (u) => ({ p: lv([-10.6, 0.95, 6.2], [-11.4, 0.85, 5.0], ez(u)), l: [-12.6, 0.4, 2.5], fov: 40 }), render: (t, c) => <><Town t={t} />
+      <Ph id="cardboard_box_01" p={[-12.6, 0, 2.5]} h={0.42} r={0.2} />
+      <Cat t={t} p={[-12.8, 0.04, 2.4]} ry={fc([-12.8, 0, 2.4], c) + 0.3} scale={1.3} kit pose="sit" tail mood="sleepy" seed={11} shadow={false} />
+      <Cat t={t} p={[-12.35, 0.04, 2.55]} ry={fc([-12.4, 0, 2.5], c) - 0.4} scale={1.3} kit pose="sit" tail mood="happy" seed={12} shadow={false} look={0.3} />
+      <Cat t={t} p={[-12.65, 0.04, 2.75]} ry={fc([-12.6, 0, 2.7], c)} scale={1.3} kit pose="lie" tail mood="calm" seed={13} shadow={false} />
+      <Cat t={t} p={[-12.95, 0.04, 2.7]} ry={fc([-12.9, 0, 2.7], c) + 0.6} scale={1.3} kit pose="sit" mood="surprised" seed={14} shadow={false} />
+      {ch("mg", "mgr", t, [-15.2, 0, 5.0], c, 25, K([[0, "worried"], [ST[2] + 3.0, "smile"]]))}</> },
+  { id: "pick", at: ST[3], off: O.town, cam: (u) => ({ p: lv([-10.6, 1.45, 7.0], [-12.0, 1.5, 6.0], ez(u)), l: [-13.2, 1.3, 3.3], fov: 40 }), render: (t, c) => <><Town t={t} />
+      <Ph id="cardboard_box_01" p={[-11.2, 0, 3.2]} h={0.42} r={0.2} />
+      <Cat t={t} p={[-11.3, 0.04, 3.1]} ry={fc([-11.3, 0, 3.1], c)} scale={1.3} kit pose="sit" tail mood="sleepy" seed={11} shadow={false} /><Cat t={t} p={[-10.95, 0.04, 3.3]} ry={fc([-11, 0, 3.3], c) - 0.4} scale={1.3} kit pose="sit" tail mood="happy" seed={12} shadow={false} />
+      {ch("mg", "mgr", t, [-13.4, 0, 3.4], c, 25, K([[0, "smile"], [ST[3] + 2.6, "happy"]]), { pose: "hold" })}
+      <Cat t={t} p={[-13.35, 1.02, 3.95]} ry={fc([-13.35, 0, 3.95], c)} scale={1.2} kit pose="sit" mood="surprised" seed={14} shadow={false} /></> },
+  { id: "named", at: ST[4], off: O.store, cam: (u) => ({ p: lv([0.9, 1.55, 3.0], [0.0, 1.5, 2.3], ez(u)), l: [-1.7, 1.45, -1.1], fov: 38 }), render: (t, c) => <><StoreInside t={t} />
+      <Cat t={t} p={[-1.7, 1.11, -1.1]} ry={fc([-1.7, 0, -1.1], c)} scale={1.5} pose="sit" mood="happy" sash seed={3} />
+      {ch("mg", "mgr", t, [-3.0, 0, -2.2], c, 25, K([[0, "smile"]]), { pose: "idle" })}</> },
+  { id: "queue", at: ST[5], off: O.town, cam: (u) => ({ p: lv([11.5, 1.55, 10.0], [6.5, 1.7, 9.0], ez(u)), l: [3.0, 1.4, 3.0], fov: 44 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} look={0.5} />
+      <Letters t={t} from={[-6, 11, 18]} to={[0, 2.5, 3]} n={46} />
+      {([["tourA", 6.6, 5.5, "happy"], ["tourB", 5.1, 5.1, "grin"], ["tourC", 3.7, 4.8, "smile"], ["tourD", 2.4, 4.6, "happy"]] as [string, number, number, string][]).map(([lk, x, z, e], i) => ch(lk, lk, t, [x, 0, z], c, 30 + i, K([[0, e]]), { pose: "idle", handR: i % 2 ? <Ph id="Camera_01" h={0.2} p={[0, -0.05, 0.08]} /> : undefined }))}
+      {ch("mg", "mgr", t, [0.9, 0.28, 3.2], c, 25, K([[0, "smile"]]))}</> },
+  { id: "walk", at: ST[6], off: O.town, cam: (u, t) => { const w = walkPath(t); return { p: [w.x - 2.2, 1.0, 8.6], l: [w.x + 1.2, 0.8, w.z], fov: 44 }; }, render: (t, c) => { const w = walkPath(t); return <><Town t={t} />
+      <Cat t={t} p={[w.x, 0, w.z]} ry={PI / 2 - 0.1} scale={1.6} pose="walk" walk={w.ph} mood="happy" sash seed={3} />
+      {ch("tA", "tourA", t, [5.0, 0, 5.4], c, 21, K([[0, "happy"]]))}{ch("tB", "tourB", t, [-3.3, 0.28, 3.9], c, 22, K([[0, "grin"]]))}</>; } },
+  { id: "drink", at: ST[6] + 3.9, off: O.town, cam: (u) => ({ p: lv([10.2, 1.0, 6.9], [11.0, 0.9, 6.3], ez(u)), l: [12.2, 0.8, 4.0], fov: 36 }), render: (t, c) => { const d = clamp((t - (ST[6] + 3.9)) / 0.6); const lap = Math.max(0, Math.sin((t - ST[6] - 4.6) * 2.4)); return <><Town t={t} />
+      <Ph id="wooden_stool_01" p={[12.7, 0, 4.0]} h={0.55} /><WineGlass p={[12.7, 0.55, 4.0]} s={1.5} />
+      <Cat t={t} p={[11.5, 0, 4.0]} ry={PI / 2} scale={1.8} pose="sit" dip={0.5 * sm(d) + 0.25 * lap} mood="happy" sash seed={3} />
+      {ch("wt", "tourC", t, [16.0, 0, 5.6], c, 29, K([[0, "smile"]]))}</>; } },
+  { id: "bb", at: ST[7], off: O.town, cam: (u) => ({ p: lv([-1.6, 1.2, 4.4], [-2.2, 1.3, 3.9], ez(u)), l: [-4.6, 0.9, 1.5], fov: 44 }), render: (t, c) => <><Town t={t} />
+      <Cat t={t} p={[-4.0, 0.28, 1.6]} ry={fc([-4.0, 0, 1.6], c) + 0.4} scale={1.6} pose="lie" mood="scared" seed={3} look={0.5} />
+      {ch("teenA", "teenA", t, [-13.0, 0, 9.2], c, 41, K([[0, "grin"]]), { pose: "point" })}{ch("teenB", "teenB", t, [-11.4, 0, 9.6], c, 42, K([[0, "laugh"]]), { pose: "idle" })}
+      <GunSpark p={[-4.7, 1.35, 2.0]} t={t} t0={ST[7] + 0.9} /><GunSpark p={[-4.2, 0.95, 2.3]} t={t} t0={ST[7] + 2.1} /><GunSpark p={[-5.1, 0.8, 1.9]} t={t} t0={ST[7] + 3.4} /></> },
+  { id: "fryer", at: ST[8], off: O.kit, cam: (u) => ({ p: lv([0.7, 1.9, 1.2], [1.0, 1.7, 0.6], ez(u)), l: [1.2, 1.25, -2.3], fov: 40 }), render: (t, c) => { const s = t - ST[8]; const mood = s < 1.6 ? "surprised" : "calm"; return <><Kitchen t={t} />
+      <Cat t={t} p={[1.2, 1.17, -2.3]} ry={fc([1.2, 0, -2.3], c)} scale={1.15} pose="sit" mood={mood as any} sash seed={3} /></>; } },
+  { id: "truck", at: ST[8] + 3.9, off: O.town, cam: (u, t) => { const tx = -6 + (t - (ST[8] + 3.9)) * 7.5; return { p: [tx + 5.0, 2.6, 14.0], l: [tx + 2.0, 2.2, 8.4], fov: 46 }; }, render: (t, c) => { const tx = -6 + (t - (ST[8] + 3.9)) * 7.5; return <><Town t={t} /><Truck p={[tx, 0, 8.6]} wheel={tx * 1.7} />
+      <Cat t={t} p={[tx + 2.4, 2.35, 8.6]} ry={PI / 2} scale={1.0} pose="sit" mood="calm" sash seed={3} />
+      {ch("wv", "tourD", t, [4.6, 0, 5.4], c, 51, K([[0, "shock"]]))}</>; } },
+  { id: "vet", at: ST[9], off: O.vet, cam: (u) => ({ p: lv([0.7, 1.7, 1.4], [0.3, 1.55, 0.7], ez(u)), l: [0, 1.15, -1.0], fov: 38 }), render: (t, c) => <><VetRoom t={t} />
+      <Cat t={t} p={[0, 1.0, -1.0]} ry={fc([0, 0, -1.0], c) + 0.3} scale={1.3} pose="lie" mood="sad" bandage seed={3} />
+      {ch("vt", "vet", t, [-1.9, 0, -0.7], c, 61, K([[0, "worried"], [ST[9] + 3, "think"]]), { pose: "idle" })}{ch("mg", "mgr", t, [1.8, 0, -0.5], c, 25, K([[0, "worried"], [ST[9] + 3.5, "sad"]]))}</> },
+  { id: "money", at: ST[10], off: O.town, cam: (u) => ({ p: lv([3.4, 1.5, 7.0], [1.4, 1.6, 6.2], ez(u)), l: [0.5, 0.9, 3.6], fov: 42 }), render: (t, c) => <><Town t={t} />
+      <Letters t={t} from={[-18, 10, 16]} to={[0.6, 1.6, 3.4]} n={50} seed={8} />
+      <group position={[0.6, 0.28, 3.6]}><CoinJar t={t} t0={ST[10] + 0.2} /></group>
+      {ch("tA", "tourA", t, [-2.6, 0.28, 4.0], c, 21, K([[0, "happy"]]))}{ch("tD", "tourD", t, [4.0, 0, 6.2], c, 24, K([[0, "smile"]]))}{ch("mg", "mgr", t, [-1.2, 0.28, 2.6], c, 25, K([[0, "relieved"]]))}</> },
+  { id: "home", at: ST[10] + 3.0, off: O.town, cam: (u) => ({ p: lv([6.0, 1.3, 8.5], [4.2, 1.2, 7.6], ez(u)), l: [2.4, 0.7, 4.6], fov: 40 }), render: (t, c) => { const u = clamp((t - (ST[10] + 3.0)) / 2.2); const x = 7.6 - u * 5.4, z = 5.5 - u * 0.4; return <><Town t={t} />
+      <Cat t={t} p={[x, 0, z]} ry={-PI / 2 + 0.2} scale={1.6} pose={u < 1 ? "walk" : "sit"} walk={(t * 1.1) % 1} mood="happy" bandage={u < 1 ? true : true} seed={3} />
+      {ch("mg", "mgr", t, [0.6, 0.28, 3.2], c, 25, K([[0, "relieved"], [ST[10] + 5, "happy"]]), { pose: "cheer" })}{ch("tB", "tourB", t, [-3.2, 0.28, 3.6], c, 22, K([[0, "happy"]]))}{ch("tC", "tourC", t, [9.5, 0, 6.8], c, 23, K([[0, "smile"]]))}</>; } },
+  { id: "years", at: ST[11], off: O.town, cam: (u) => ({ p: lv([-2.8, 0.95, 5.2], [3.2, 1.8, 7.8], ez(u)), l: [0, 1.25, 1.8], fov: 38 }), render: (t, c) => <><Town t={t} golden /><Podium t={t} c={c} lie mood={t > ST[11] + 3 ? "sleepy" : "calm"} sash={false} />
+      <Snow t={t} t0={ST[11]} leaf n={70} />{t > ST[11] + 2.6 ? <Snow t={t} t0={ST[11] + 2.6} n={100} /> : null}
+      <Ph id="Lantern_01" p={[1.5, 0.28, 2.6]} h={0.4} emissive={0.8} />{[[-1.1, 3.0], [-0.7, 3.2], [-1.4, 2.7]].map(([x, z], i) => <Tree key={i} name="Flower_4_Clump" h={0.45} p={[x, 0.28, z]} ry={i} tint={["#c8a0b8", "#d8c070", "#e0d8c8"][i]} />)}</> },
+  { id: "vote", at: ST[12], off: O.town, cam: (u) => ({ p: lv([0.8, 1.9, 21.5], [-0.8, 1.7, 19.2], ez(u)), l: [-1.8, 1.15, 13.4], fov: 40 }), render: (t, c) => <><Town t={t} /><VoteStation t={t} c={c} />
+      {ch("vA", "voterA", t, [-3.3, 0, 15.2], c, 71, K([[0, "grin"]]))}{ch("vB", "voterB", t, [-0.6, 0, 15.4], c, 72, K([[0, "smile"]]))}{ch("vC", "voterC", t, [1.9, 0, 15.0], c, 73, K([[0, "happy"]]))}
+      <Ballot from={[-3.3, 1.2, 15.0]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[12] + 1.4} /><Ballot from={[-0.6, 1.2, 15.2]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[12] + 2.6} /><Ballot from={[1.9, 1.2, 14.8]} to={[-1.8, 1.45, 13.4]} t={t} t0={ST[12] + 3.8} /></> },
+  { id: "myth", at: ST[13], off: O.town, cam: (u) => ({ p: lv([-0.4, 1.9, 18.2], [-1.2, 1.75, 17.0], ez(u)), l: [-1.8, 1.4, 13.4], fov: 38 }), render: (t, c) => <><Town t={t} /><VoteStation t={t} c={c} mythT={ST[13] + 1.3} />
+      {ch("vA", "voterA", t, [-3.3, 0, 15.2], c, 71, K([[0, "shock"]]))}{ch("vB", "voterB", t, [-0.6, 0, 15.4], c, 72, K([[0, "shock"], [ST[13] + 2.4, "embarrassed"]]), { pose: "shake" })}{ch("vC", "voterC", t, [1.9, 0, 15.0], c, 73, K([[0, "shock"]]))}</> },
+  { id: "end", at: ST[14], off: O.town, cam: (u) => ({ p: lv([-0.7, 1.35, 6.4], [0.25, 1.2, 4.6], ez(u)), l: [PODIUM[0], 1.55, PODIUM[2]], fov: 38 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} mood="happy" /><Crowd t={t} c={c} pose="idle" /></> },
+];
+const shotIdx = (t: number) => { let k = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i].at) k = i; return k; };
+const Rig: React.FC<{ p: number[]; l: number[]; fov: number; roll: number }> = ({ p, l, fov, roll }) => { const c = useThree((s) => s.camera) as THREE.PerspectiveCamera; useLayoutEffect(() => { c.fov = fov; c.near = 0.06; c.far = 2400; c.updateProjectionMatrix(); c.position.set(p[0], p[1], p[2]); c.up.set(0, 1, 0); c.lookAt(l[0], l[1], l[2]); c.rotateZ(roll); c.updateMatrixWorld(); }); return null; };
+const chunks = (() => { const out: { t0: number; t1: number; words: { w: string; t0: number }[] }[] = []; SENT.forEach((s) => { let cur: { w: string; t0: number; t1: number }[] = []; s.words.forEach((w, i) => { cur.push(w); const end = /[.,!?:]$/.test(w.w) || cur.length >= 3 || i === s.words.length - 1; if (end) { out.push({ t0: cur[0].t0, t1: w.t1, words: cur.map((c) => ({ w: c.w, t0: c.t0 })) }); cur = []; } }); }); return out; })();
+const Captions: React.FC<{ t: number }> = ({ t }) => {
+  let ci = -1; for (let i = 0; i < chunks.length; i++) if (chunks[i].t0 <= t + 0.02) ci = i;
+  if (ci < 0) return null; const c = chunks[ci]; const nxt = chunks[ci + 1]; if (t > c.t1 + 0.28 && !(nxt && nxt.t0 - c.t1 < 0.1)) return null;
+  const cur = c.words.reduce((a, w, i) => (w.t0 <= t + 0.02 ? i : a), 0);
+  return (
+    <div style={{ position: "absolute", left: 40, right: 40, bottom: 330, display: "flex", flexWrap: "wrap", justifyContent: "center", columnGap: 26, textAlign: "center", fontFamily: "'Lilita One', sans-serif", fontSize: 88, lineHeight: 1.05, color: "#fff", WebkitTextStroke: "11px #1a1014", paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(0,0,0,.4)" }}>
+      {c.words.map((w, i) => <span key={i} style={{ display: "inline-block", whiteSpace: "pre", transformOrigin: "50% 80%", color: i === cur ? "#ffd84a" : "#fff", transform: i === cur ? `scale(${1 + 0.1 * Math.max(0, 1 - (t - w.t0) / 0.18)})` : "none" }}>{w.w.replace(/[“”"]/g, "")}</span>)}
+    </div>
+  );
+};
+export const useAssets = () => {
+  const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
+  React.useEffect(() => { const h = delayRender("assets"); Promise.all([loadFonts(), loadModels(), loadSurfaces([...STUB_TEX, ...LAND_TEX]), loadPh(STUB_PH)]).then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
+  return ok;
+};
+const SND = (cat: string, i: number, at: number, vol: number) => <Sequence key={`${cat}${i}${at}`} from={Math.max(0, Math.round(at * FPS))} layout="none"><Audio src={staticFile(sfx(cat, i))} volume={vol} /></Sequence>;
+const FOG: Record<number, { c: string; fog: string; n: number; f: number }> = { [O.town]: { c: "#cfe0ee", fog: "#d8e4ec", n: 70, f: 700 }, [O.store]: { c: "#3a2a1c", fog: "#3a2a1c", n: 18, f: 60 }, [O.kit]: { c: "#2a2a2c", fog: "#2a2a2c", n: 18, f: 60 }, [O.vet]: { c: "#2a3030", fog: "#2a3030", n: 18, f: 60 } };
+export const StubbsVideo: React.FC = () => {
+  OUT.k = 1.35;
+  const f = useCurrentFrame(); const { width, height } = useVideoConfig(); const t = f / FPS; const ok = useAssets();
+  if (!ok) return <AbsoluteFill style={{ background: "#2a1c14" }} />;
+  const si = shotIdx(t); const S = SHOTS[si]; const d = (SHOTS[si + 1]?.at ?? ST_TOTAL) - S.at; const s = t - S.at; const u = clamp(s / d);
+  const cam = S.cam(u, t); const ox = S.off; const jit = (a: number) => Math.sin(t * 0.9 + a) * 0.008;
+  const p: V3 = [cam.p[0] + ox + jit(0), cam.p[1] + jit(1), cam.p[2] + jit(2)]; const l: V3 = [cam.l[0] + ox, cam.l[1] + jit(3) * 0.5, cam.l[2]];
+  const focus = new THREE.Vector3(...p).distanceTo(new THREE.Vector3(...l)); const local: V3 = [p[0] - ox, p[1], p[2]];
+  const content = S.render(t, local); const B = FOG[S.off];
+  const duck = (fr: number) => { const tt = fr / FPS; for (const x of SENT) if (tt > x.start - 0.25 && tt < x.end + 0.35) return 0.05; return 0.1; };
+  const zone = (tt: number) => SHOTS[shotIdx(tt)].off;
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: cam.fov, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={cam.fov} roll={(cam.roll ?? 0) + Math.sin(t * 0.6) * 0.004} />
+        <color attach="background" args={[B.c]} /><fog attach="fog" args={[B.fog, B.n, B.f]} />
+        <ShotAge.Provider value={s}><group position={[ox, 0, 0]} key={S.id}>{content}</group></ShotAge.Provider>
+        <PostFX focus={Math.min(focus, 60)} range={Math.max(2.0, focus * 0.7)} bokeh={1.5} frame={f} grain={0.14} contrast={0.14} sat={0.16} />
+      </ThreeCanvas>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 54%, rgba(10,6,4,.4) 100%)" }} />
+      <Captions t={t} />
+      <Audio src={staticFile("stubbs/narration.wav")} volume={1} />
+      <Audio src={staticFile("music_cc0/town_theme.mp3")} volume={duck} loop />
+      <Audio src={staticFile("japan/real_sfx/birds_morning_874864.mp3")} volume={(fr) => (zone(fr / FPS) === O.town ? 0.12 : 0)} loop />
+      <Audio src={staticFile("japan/real_sfx/wind_forest_854010.mp3")} volume={(fr) => (zone(fr / FPS) === O.town ? 0.08 : 0)} loop />
+      {SHOTS.slice(1).map((x, i) => SND("whoosh", i % 6, x.at - 0.1, 0.12))}
+      {SND("cat_meow", 0, ST[0] + 3.2, 0.3)}{SND("crowd_gasp_applause", 0, ST[0] + 0.6, 0.12)}{SND("cat_meow", 1, ST[3] + 2.4, 0.25)}{SND("cash_coin", 0, ST[4] + 0.4, 0.25)}{SND("camera_shutter", 0, ST[5] + 1.0, 0.25)}{SND("camera_shutter", 1, ST[5] + 2.6, 0.22)}{SND("camera_shutter", 2, ST[5] + 4.2, 0.2)}
+      {SND("footsteps_grass", 0, ST[6] + 0.4, 0.14)}{SND("glass_break", 0, ST[7] + 9999, 0)}{SND("impact_hit", 0, ST[7] + 0.9, 0.18)}{SND("impact_hit", 1, ST[7] + 2.1, 0.16)}{SND("cartoon_boing", 0, ST[8] + 1.4, 0.25)}{SND("car_horn_engine", 0, ST[8] + 4.0, 0.2)}
+      {SND("heartbeat", 0, ST[9] + 0.3, 0.25)}{SND("sigh_sad", 0, ST[9] + 2.5, 0.15)}{SND("cash_coin", 1, ST[10] + 0.5, 0.3)}{SND("cash_coin", 2, ST[10] + 1.4, 0.25)}{SND("cat_meow", 2, ST[10] + 5.0, 0.25)}{SND("paper_page", 0, ST[12] + 1.4, 0.2)}{SND("paper_page", 1, ST[12] + 2.6, 0.2)}
+      {SND("impact_hit", 2, ST[13] + 1.55, 0.4)}{SND("cat_meow", 3, ST[14] + 1.5, 0.22)}{SND("sparkle_magic", 0, ST[14] + 4, 0.1)}
+    </AbsoluteFill>
+  );
+};
+export const StubbsThumb: React.FC = () => {
+  OUT.k = 1.35; const { width, height } = useVideoConfig(); const ok = useAssets();
+  if (!ok) return <AbsoluteFill style={{ background: "#2a1c14" }} />;
+  const t = 1; const p: V3 = [0.7, 1.45, 4.3]; const l: V3 = [PODIUM[0], 1.5, PODIUM[2]];
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 36, position: p }} gl={{ antialias: true }}>
+        <Rig p={p} l={l} fov={36} roll={0} /><color attach="background" args={["#cfe0ee"]} /><fog attach="fog" args={["#d8e4ec", 70, 700]} />
+        <Town t={t} /><Podium t={t} c={p} /><Crowd t={t} c={p} />
+        <PostFX focus={3.2} range={3} bokeh={1.3} frame={0} grain={0.12} contrast={0.14} sat={0.18} />
+      </ThreeCanvas>
+    </AbsoluteFill>
+  );
+};
