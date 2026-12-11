@@ -110,7 +110,7 @@ export const Town: React.FC<{ t: number; golden?: boolean; tod?: number }> = ({ 
         <Bx g={[1.0, 2.1, 0.1]} p={[0, 1.1, 2.72]} m={surf("brown_planks_03", 1, 2, "#6a4a30", 0.8)} />
       </group>)}
       {/* street furniture */}
-      {[-14, 12, 30].map((x, i) => <Ph key={x} id={i % 2 ? "street_lamp_01" : "street_lamp_02"} p={[x, 0, 5.6]} h={4.6} />)}
+      {[-18, 24, 36].map((x, i) => <Ph key={x} id={i % 2 ? "street_lamp_01" : "street_lamp_02"} p={[x, 0, 5.6]} h={4.6} />)}
       <Ph id="fire_hydrant" p={[-6.4, 0, 5.2]} h={0.8} /><Ph id="metal_trash_can" p={[-11.5, 0, 6.2]} h={0.95} />
       <group position={[-8.2, 0, 5.3]}><Cy r={0.06} h={1.3} p={[0, 0.65, 0]} m={mat("#4a3a2a")} s={8} /><Bx g={[0.4, 0.28, 0.2]} p={[0, 1.4, 0]} m={mat("#8a2a24", 0.4)} /></group>
       {/* welcome sign on posts at the road edge */}
@@ -184,7 +184,7 @@ export const Kitchen: React.FC<{ t: number }> = ({ t }) => {
       {[-1.8, -0.6, 2.4].map((x, i) => <Ph key={i} id="brass_pan_01" p={[x, 1.0, -2.3]} h={0.18} r={i} />)}
       {[0, 1, 2, 3, 4].map((i) => <Cy key={i} r={0.02} h={0.5} p={[-2.2 + i * 0.5, 2.55, -2.8]} m={mat("#c8ccd4", 0.3, { metalness: 0.85 })} s={8} />)}
       <Ph id="metal_stool_01" p={[-1.5, 0, 0]} h={0.7} /><Ph id="metal_toolbox" p={[3.4, 0, -1.4]} h={0.4} /><Ph id="drawer_cabinet" p={[-3.5, 0, -1.0]} h={1.1} r={PI / 2} /><Ph id="wooden_bowl_01" p={[-2.8, 1.0, -2.3]} h={0.12} />
-      <mesh position={[3.9, 1.9, 0]} rotation={[0, -PI / 2, 0]}><planeGeometry args={[1.8, 1.2]} /><meshStandardMaterial color="#fff0d0" emissive="#ffe8b0" emissiveIntensity={1.2} /></mesh>
+      <mesh position={[3.9, 1.9, 0]} rotation={[0, -PI / 2, 0]}><planeGeometry args={[1.8, 1.2]} /><meshStandardMaterial color="#fff0d0" emissive="#ffe8b0" emissiveIntensity={0.6} /></mesh>
       <pointLight color="#fff0d8" intensity={32} distance={13} decay={1.6} position={[0, 3, 0]} /><hemisphereLight args={["#f4f4ff", "#8a8a88", 1.0]} />
     </group>
   );
