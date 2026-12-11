@@ -110,8 +110,8 @@ export const Town: React.FC<{ t: number; golden?: boolean; tod?: number }> = ({ 
       </group>)}
       {/* street furniture */}
       {[-14, 12, 30].map((x, i) => <Ph key={x} id={i % 2 ? "street_lamp_01" : "street_lamp_02"} p={[x, 0, 5.6]} h={4.6} />)}
-      <Ph id="fire_hydrant" p={[-6.4, 0, 5.2]} h={0.8} /><Ph id="metal_trash_can" p={[6.8, 0, 4.8]} h={0.95} />
-      <group position={[8.0, 0, 5.0]}><Cy r={0.06} h={1.3} p={[0, 0.65, 0]} m={mat("#4a3a2a")} s={8} /><Bx g={[0.4, 0.28, 0.2]} p={[0, 1.4, 0]} m={mat("#8a2a24", 0.4)} /></group>
+      <Ph id="fire_hydrant" p={[-6.4, 0, 5.2]} h={0.8} /><Ph id="metal_trash_can" p={[9.8, 0, 5.2]} h={0.95} />
+      <group position={[-8.2, 0, 5.3]}><Cy r={0.06} h={1.3} p={[0, 0.65, 0]} m={mat("#4a3a2a")} s={8} /><Bx g={[0.4, 0.28, 0.2]} p={[0, 1.4, 0]} m={mat("#8a2a24", 0.4)} /></group>
       {/* welcome sign on posts at the road edge */}
       <group position={[-34, 0, 5.5]} rotation={[0, 0.25, 0]}><Cy r={0.1} h={3.2} p={[-1.7, 1.6, 0]} m={mat("#4a3020")} s={10} /><Cy r={0.1} h={3.2} p={[1.7, 1.6, 0]} m={mat("#4a3020")} s={10} /><mesh position={[0, 2.5, 0.05]}><planeGeometry args={[4.4, 1.55]} /><meshStandardMaterial map={sx8("signTown")} roughness={0.55} /></mesh><Bx g={[4.7, 1.75, 0.1]} p={[0, 2.5, -0.03]} m={mat("#2a1a0e")} /></group>
       {/* wooden rail fence along the lot */}
@@ -168,7 +168,6 @@ export const Kitchen: React.FC<{ t: number }> = ({ t }) => {
       <group position={[1.2, 1.0, -2.3]}><Bx g={[0.9, 0.35, 0.8]} p={[0, 0.17, 0]} m={mat("#8a8e96", 0.3, { metalness: 0.85 })} /><Bx g={[0.7, 0.02, 0.6]} p={[0, 0.35, 0]} m={mat("#1a1008", 0.3)} />
         <mesh position={[0.4, 0.34, 0.4]} rotation={[0.5, 0, 0]}><boxGeometry args={[0.4, 0.04, 0.4]} /><meshStandardMaterial color="#6a6e76" metalness={0.8} roughness={0.35} /></mesh>
         <Cy r={0.012} h={0.5} p={[0.2, 0.55, 0.3]} m={mat("#2a2a2a")} rot={[0, 0, PI / 2]} s={6} /></group>
-      <Bx g={[0.4, 0.2, 0.04]} p={[1.2, 1.3, -1.9]} m={mat("#c8302a", 0.4)} />
       <Bx g={[5.4, 0.3, 0.5]} p={[0, 3.0, -2.5]} m={mat("#a0a4ac", 0.3, { metalness: 0.8 })} />
       {[-1.8, -0.6, 2.4].map((x, i) => <Ph key={i} id="brass_pan_01" p={[x, 1.0, -2.3]} h={0.18} r={i} />)}
       {[0, 1, 2, 3, 4].map((i) => <Cy key={i} r={0.02} h={0.5} p={[-2.2 + i * 0.5, 2.55, -2.8]} m={mat("#c8ccd4", 0.3, { metalness: 0.85 })} s={8} />)}

@@ -113,7 +113,7 @@ const CoinJar: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => {
 };
 
 const SHOTS0: Shot[] = [
-  { id: "hook", at: 0, off: O.town, views: [FR([0, 1.2, 6.6], 1.7, 0.12, 0.06, 0.44), FR([0, 1.55, 6.6], 0.9, 0.55, 0.08, 0.5)], cam: (u) => ({ p: lv([1.3, 1.7, 11.4], [0.5, 1.6, 10.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} at={SP} /><Crowd t={t} c={c} street /></> },
+  { id: "hook", at: 0, off: O.town, views: [FR([0, 1.2, 6.6], 1.7, 0.12, 0.06, 0.55), FR([0, 1.55, 6.6], 0.9, 0.55, 0.08, 0.5)], cam: (u) => ({ p: lv([1.3, 1.7, 11.4], [0.5, 1.6, 10.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} at={SP} /><Crowd t={t} c={c} street /></> },
   { id: "queue", at: ST[1], off: O.town, views: [FR([6.2, 0.6, 4.8], 1.1, 0.9, 0.12, 0.4)], cam: (u) => ({ p: lv([9.6, 1.5, 9.4], [8.6, 1.5, 8.8], ez(u)), l: [4.6, 1.0, 4.6], fov: 44 }), keep: true, render: (t, c) => <><Town t={t} />
       <Cat t={t} p={[6.2, 0, 4.8]} ry={fc([6.2, 0, 4.8], c)} scale={1.7} pose="sit" mood="happy" sash seed={3} />
       {([["tourA", 3.6, 4.4, "happy"], ["tourB", 2.2, 4.8, "grin"], ["tourC", 0.8, 4.4, "smile"]] as [string, number, number, string][]).map(([lk, x, z, e], i) => ch(lk, lk, t, [x, 0, z], c, 30 + i, K([[0, e]]), { pose: "idle", handR: i % 2 === 0 ? <Ph id="Camera_01" h={0.2} p={[0, -0.05, 0.08]} /> : undefined }))}

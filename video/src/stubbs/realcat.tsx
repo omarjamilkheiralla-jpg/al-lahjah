@@ -76,13 +76,13 @@ export const RealCat: React.FC<{
             {lid < 0.85 ? <><mesh position={[0.012, 0, 0]} scale={[0.5, 0.95 * (1 - Math.max(0, lid) * 0.5), 0.8]}><sphereGeometry args={[0.1, 16, 12]} /><meshStandardMaterial color="#9ad048" emissive="#3a6a10" emissiveIntensity={0.4} roughness={0.2} /></mesh>
               <mesh position={[0.045, 0, 0]} scale={[0.3, 0.9, 0.35]}><sphereGeometry args={[0.07, 12, 10]} /><meshBasicMaterial color="#120a06" /></mesh>
               <mesh position={[0.06, 0.04, s * -0.012]}><sphereGeometry args={[0.014, 8, 6]} /><meshBasicMaterial color="#fff" /></mesh></> : null}
-            <mesh position={[0.02, 0.1 + 0.07 * (1 - Math.max(0, lid)), 0]} rotation={[0, 0, (mood === "sad" ? -1 : mood === "scared" ? 1 : 0.15) * 0.3 * s]}><boxGeometry args={[0.06, 0.03, 0.24]} /><meshBasicMaterial color="#2a140c" /></mesh>
           </group>)}
           <mesh position={[3.2, 2.64, 0]} scale={[0.6, 0.55, 1]}><sphereGeometry args={[0.1, 14, 10]} /><meshStandardMaterial color="#e48c8c" roughness={0.5} /></mesh>
           <mesh position={[3.16, 2.52, 0]} rotation={[0, 0, 0]}><torusGeometry args={[0.085, 0.012, 6, 16, PI]} /><meshBasicMaterial color="#2a140c" /></mesh>
-          {[-1, 1].map((s) => [0.07, 0, -0.07].map((dy, j) => <group key={`${s}${j}`} position={[3.06, 2.62 + dy * 0.5, s * 0.2]} rotation={[0, s * (0.35 + j * 0.2), 0]}><mesh position={[0, 0, s * 0.4]} rotation={[PI / 2, 0, 0]}><cylinderGeometry args={[0.006, 0.003, 0.8, 4]} /><meshBasicMaterial color="#ffffff" /></mesh></group>))}
+          {sash ? <group position={[1.78, 2.5, 0]} rotation={[0, 0, -0.35]}><mesh rotation={[0, PI / 2, 0]}><torusGeometry args={[0.55, 0.085, 8, 36]} /><meshStandardMaterial color="#c82e28" roughness={0.55} /></mesh><mesh position={[0.22, -0.52, 0]} scale={[0.5, 1, 1]}><sphereGeometry args={[0.15, 14, 10]} /><meshStandardMaterial color="#e8c040" metalness={0.85} roughness={0.25} /></mesh></group> : null}
+          {[-1, 1].map((s) => [0.07, 0, -0.07].map((dy, j) => <group key={`${s}${j}`} position={[3.06, 2.62 + dy * 0.5, s * 0.2]} rotation={[0, s * (0.35 + j * 0.2), 0]}><mesh position={[0, 0, s * 0.23]} rotation={[PI / 2, 0, 0]}><cylinderGeometry args={[0.005, 0.002, 0.46, 4]} /><meshBasicMaterial color="#ffffff" /></mesh></group>))}
         </group>
-        <group position={cM.position} quaternion={cM.quaternion} scale={cM.scale}>{sash ? <group position={[1.15, 1.95, 0]} rotation={[0.55, 0, 0]}><mesh rotation={[0, PI / 2, 0]}><torusGeometry args={[0.8, 0.06, 8, 40]} /><meshStandardMaterial color="#c82e28" roughness={0.55} /></mesh><mesh position={[0, 0.8, 0.45]}><circleGeometry args={[0.14, 18]} /><meshStandardMaterial color="#e8c040" metalness={0.8} roughness={0.25} /></mesh></group> : null}</group>
+        <group position={cM.position} quaternion={cM.quaternion} scale={cM.scale}></group>
         <group position={mM.position} quaternion={mM.quaternion} scale={mM.scale}>{bandage ? <mesh position={[-0.2, 2.0, 0]} rotation={[0, PI / 2, 0]}><torusGeometry args={[0.72, 0.17, 8, 40]} /><meshStandardMaterial color="#f4f0e6" roughness={0.95} /></mesh> : null}</group>
       </group>
     </group>
