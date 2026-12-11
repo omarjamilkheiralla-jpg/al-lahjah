@@ -38,12 +38,12 @@ export const RealCat: React.FC<{
     const mixer = new THREE.AnimationMixer(root);
     const acts: Record<string, THREE.AnimationAction> = {}; const clips: Record<string, THREE.AnimationClip> = {};
     src.clips.forEach((c) => { clips[c.name] = c; acts[c.name] = mixer.clipAction(c); acts[c.name].play(); acts[c.name].setEffectiveWeight(0); });
-    let head: THREE.Object3D | null = null; root.traverse((o) => { if (o.name === "Bone.003") head = o; });
-    let chest: THREE.Object3D | null = null; root.traverse((o) => { if (o.name === "Bone.002") chest = o; });
-    let mid: THREE.Object3D | null = null; root.traverse((o) => { if (o.name === "Bone.001") mid = o; });
+    let head: THREE.Object3D | null = null; root.traverse((o) => { if (o.name === "Bone003") head = o; });
+    let chest: THREE.Object3D | null = null; root.traverse((o) => { if (o.name === "Bone002") chest = o; });
+    let mid: THREE.Object3D | null = null; root.traverse((o) => { if (o.name === "Bone001") mid = o; });
     root.updateMatrixWorld(true);
-    const inv = (o: THREE.Object3D) => new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(o.matrixWorld).invert();
-    const restInv = { head: head ? inv(head) : new THREE.Matrix4(), chest: chest ? inv(chest) : new THREE.Matrix4(), mid: mid ? inv(mid) : new THREE.Matrix4() };
+    const sk = skinned[0].skeleton; const bi = (o: THREE.Object3D | null) => { const i = o ? sk.bones.indexOf(o as THREE.Bone) : -1; return i >= 0 ? sk.boneInverses[i].clone() : new THREE.Matrix4(); };
+    const restInv = { head: bi(head), chest: bi(chest), mid: bi(mid) };
     return { root, mixer, acts, clips, head, chest, mid, restInv };
   }, [key]);
   if (!rig) return null;
@@ -83,7 +83,7 @@ export const RealCat: React.FC<{
           {[-1, 1].map((s) => [0.07, 0, -0.07].map((dz, j) => <mesh key={`${s}${j}`} position={[3.08, 2.66 + dz * 0.6, s * 0.24]} rotation={[0, s * (0.6 + j * 0.15), dz * 1.5 + (j - 1) * 0.1]}><cylinderGeometry args={[0.005, 0.005, 0.85, 4]} /><meshBasicMaterial color="#ffffff" /></mesh>))}
         </group>
         <group position={cM.position} quaternion={cM.quaternion} scale={cM.scale}>{sash ? <group position={[1.15, 1.95, 0]} rotation={[0.55, 0, 0]}><mesh rotation={[0, PI / 2, 0]}><torusGeometry args={[0.8, 0.06, 8, 40]} /><meshStandardMaterial color="#c82e28" roughness={0.55} /></mesh><mesh position={[0, 0.8, 0.45]}><circleGeometry args={[0.14, 18]} /><meshStandardMaterial color="#e8c040" metalness={0.8} roughness={0.25} /></mesh></group> : null}</group>
-        <group position={mM.position} quaternion={mM.quaternion} scale={mM.scale}>{bandage ? <mesh position={[-0.2, 2.0, 0]} rotation={[0, PI / 2, 0]}><torusGeometry args={[0.95, 0.24, 8, 40]} /><meshStandardMaterial color="#f4f0e6" roughness={0.95} /></mesh> : null}</group>
+        <group position={mM.position} quaternion={mM.quaternion} scale={mM.scale}>{bandage ? <mesh position={[-0.2, 2.0, 0]} rotation={[0, PI / 2, 0]}><torusGeometry args={[0.72, 0.17, 8, 40]} /><meshStandardMaterial color="#f4f0e6" roughness={0.95} /></mesh> : null}</group>
       </group>
     </group>
   );

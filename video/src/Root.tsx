@@ -1,5 +1,6 @@
 import { WojtekVideo, WojtekThumb, WJ_TOTAL, FPS as WJ_FPS } from "./wojtek/WojtekVideo";
 import { StubbsVideo, StubbsThumb, ST_TOTAL, FPS as ST_FPS } from "./stubbs/StubbsVideo";
+import { CatTest } from "./stubbs/CatTest";
 import { BearTest } from "./wojtek/BearTest";
 import { MincemeatVideo, MincemeatThumb, MM_TOTAL, FPS as MM_FPS } from "./mincemeat/MincemeatVideo";
 import { SvalbardVideo, SvalbardThumb, SV_TOTAL, FPS as SV_FPS } from "./svalbard/SvalbardVideo";
@@ -90,6 +91,7 @@ export const Root: React.FC = () => {
       <Composition id="WojtekThumb" component={WojtekThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="StubbsVideo" component={StubbsVideo} durationInFrames={Math.ceil(ST_TOTAL * ST_FPS)} fps={ST_FPS} width={1080} height={1920} />
       <Composition id="StubbsThumb" component={StubbsThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
+      <Composition id="CatTest" component={CatTest} durationInFrames={2} fps={30} width={1600} height={500} defaultProps={{ view: "side" }} />
       <Composition id="BearTest" component={BearTest} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="MincemeatVideo" component={MincemeatVideo} durationInFrames={Math.ceil(MM_TOTAL * MM_FPS)} fps={MM_FPS} width={1080} height={1920} />
       <Composition id="MincemeatThumb" component={MincemeatThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
