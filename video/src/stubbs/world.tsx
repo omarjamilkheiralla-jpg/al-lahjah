@@ -88,11 +88,12 @@ export const WineGlass: React.FC<{ p: V3; s?: number; fill?: number }> = ({ p, s
   return <group position={p} scale={s}><mesh geometry={glass}><meshPhysicalMaterial color="#e8f4ee" transparent opacity={0.32} roughness={0.04} clearcoat={1} side={THREE.DoubleSide} /></mesh><mesh geometry={water}><meshStandardMaterial color="#9ad868" transparent opacity={0.8} roughness={0.12} emissive="#4a8a20" emissiveIntensity={0.25} /></mesh></group>;
 };
 /** the town: one continuous street */
-export const Town: React.FC<{ t: number; golden?: boolean }> = ({ t, golden = true }) => {
+export const Town: React.FC<{ t: number; golden?: boolean; tod?: number }> = ({ t, golden = true, tod = 0 }) => {
+  const lc = new THREE.Color("#fff0d8").lerp(new THREE.Color("#ff9a58"), tod).getStyle(); const hc = new THREE.Color("#c8dcf0").lerp(new THREE.Color("#e0a8b8"), tod).getStyle();
   const dirt = surf("stony_dirt_path", 30, 3, "#d8c8b0", 0.95);
   return (
     <group>
-      <Env dusk={golden ? 1 : 0} /><SkyDome sun={[260, 40, -700]} />
+      <Env dusk={tod > 0.35 ? 1 : 0} /><SkyDome sun={[260, 40 - 34 * tod, -700]} />
       <Land kind="alaska" w={900} d={520} z0={-250} />
       {/* road along x, gravel lot beside the store */}
       <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.03, 8.4]}><planeGeometry args={[140, 7]} /><primitive object={dirt} attach="material" polygonOffset polygonOffsetFactor={-2} /></mesh>
@@ -121,7 +122,7 @@ export const Town: React.FC<{ t: number; golden?: boolean }> = ({ t, golden = tr
       <Rocks n={16} x0={-50} x1={60} z0={-30} z1={-4} seed={9} h={[0.4, 1.4]} /><Rocks n={9} x0={-50} x1={60} z0={11} z1={16} seed={10} h={[0.3, 0.9]} />
       {Array.from({ length: 22 }, (_, i) => <Ph key={i} id="fern_02" h={0.55 + (i % 4) * 0.12} p={[-40 + i * 4.3 + (i % 3), 0, -6 - (i % 5) * 2.2]} r={i} />)}
       <Tufts n={46} x0={-50} x1={66} z0={-24} z1={-3} seed={11} /><Tufts n={22} x0={-50} x1={66} z0={11.5} z1={20} seed={12} per={8} />
-      <directionalLight color={golden ? "#ffd8a0" : "#fff0d8"} intensity={golden ? 3.0 : 2.2} position={[-30, 26, 24]} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-40} shadow-camera-right={40} shadow-camera-top={30} shadow-camera-bottom={-30} shadow-camera-far={120} /><hemisphereLight args={["#c8dcf0", "#6a7a58", 1.0]} />
+      <directionalLight color={lc} intensity={2.4 + 0.8 * tod} position={[-30, 26 - 14 * tod, 24]} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-40} shadow-camera-right={40} shadow-camera-top={30} shadow-camera-bottom={-30} shadow-camera-far={120} /><hemisphereLight args={[hc, "#6a7a58", 1.0 - 0.25 * tod]} />
     </group>
   );
 };
