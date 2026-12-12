@@ -1,4 +1,6 @@
 # READ THIS FIRST (new sessions load this file automatically)
+**Also read `video/MISTAKES/LOG.md` first: every mistake made before, with the rule. Add every new mistake there.**
+
 
 This is the memory of a long project. The user (non-programmer, Windows PC, AMD RX 6800M 12 GB, lives in a time zone around UTC+4) runs the faceless YouTube Shorts channel **"Unlikely True"** (true stories that sound fake). Everything they told me in earlier sessions is below. Do not make them repeat it. They get angry when mistakes repeat, so follow these rules exactly.
 

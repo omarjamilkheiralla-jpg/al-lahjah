@@ -1,0 +1,38 @@
+# Mistake log (newest at the bottom of each section). Rule = what to do instead.
+
+## Camera and cuts
+- 2026-12-12 Camera "zooms, wiggles, then teleports to another scene" (shake + roll + fov wobble, 3 cuts per sentence). RULE: no shake/roll/fov wobble; one camera move per beat, "move, land, hold"; as few cuts as possible.
+- 2026-12-12 Slid the camera sideways so the cat left the frame, then slid the next place in. User: "you are removing everything". RULE: never hide a change of place with a slide.
+- 2026-12-12 Drew the old place and the new place at the same time and flew the camera between them: twin cats at one spot, people popping in, merged characters. RULE: ONE render per shot, never two shots' content at once.
+- 2026-12-12 Flew the camera up into empty sky between places ("twitchy, going up to the sky for a second then down"). RULE: never fly through sky/void between sets.
+- WHAT WORKS: a change of place is one push into the cat until fur fills the lens, then the next place starts with a cat filling the lens and pulls out (`fillOf`/`cam2` in `src/stubbs/StubbsVideo.tsx`). Chained shots with the same cat (walk, drink) glide with no cut.
+
+## Characters and objects
+- People/cats popping in or out, or standing in a different place a second later (rule 1 of CLAUDE.md, broken again in Stubbs). RULE: nobody appears or vanishes in view; if a shot needs a different layout, the change happens while the lens is covered or the subject is off camera.
+- Two cats merged/overlapping in one scene. RULE: never the same two cats in one frame; each place has its own cat clone; one render per shot.
+- Cat legs through the ground, cat head through cardboard, held kitten floating, ballots/sign passing through a box, cat not reaching the glass when drinking. RULE: test the exact contact (feet on floor, nose at glass, props resting on surfaces) in a still before rendering.
+- House roofs upside down (user: "you always do this"). RULE: check every roof from outside in a still; ridge up, eaves down.
+- Doors that blend into the wall, flat yellow window light. RULE: contrasting door colour and frame; windows with glass texture, curtains, glare.
+- Fryer not recognisable. RULE: props must be unmistakable at a glance (stainless vat, oil, basket, knobs, tag).
+
+## Render and autopilot
+- 2026-12-12 Pushed new RERENDER stamps while a render was running: autopilot marked the newest stamp "done" for a video made from older code. RULE: never push a new stamp while a render runs; wait for the file, check it, then push the next stamp.
+- 2026-12-12 Old `final.mp4` was open in a video player, could not be deleted, autopilot skipped the render and re-uploaded the OLD file. RULE: ask the user to close the player; autopilot now logs "CANNOT DELETE..." and retries. After any render, CHECK the file is new (size/time differs, frames show the new code) before saying "finished".
+- 2026-12-12 Told the user "it is rendering" without checking which version was in the file. RULE: answer in one line first; verify with real frames from the downloaded file.
+- Cloud stills silently failing: empty SFX category (`crowd_gasp_applause`) crashes. RULE: use only categories with files; `--timeout=900000`.
+
+## Voice and sound
+- Narration sped up (1.15x) so emotion was lost. RULE: natural speed (<= 1.03x), keep expression tags (`<laugh>`, `<sigh>`, `<chuckle>`); say honestly the tags were not heard.
+- Voice quiet (-17.8 LUFS earlier). RULE: measure loudness, aim near -14 LUFS.
+
+## Talking to the user
+- Long answers when asked "is it finished?". RULE: first line = yes/no + the fact. Never make the user wait minutes for a status.
+- Said things work without testing. RULE: say what was NOT verified (motion, audio) every time.
+- Asked the user to run commands after changes. RULE: autopilot does it; never ask.
+
+## Checklist before pushing a RERENDER stamp
+1. Contact sheet: one frame per shot AND 8 frames around every change of place.
+2. Look for: second cat in frame, someone new in frame, floating/sunk objects, flipped roofs, text covered, subject off centre.
+3. Run `tools/qa.py video` and `audio` on the finished file; run `tools/motion_check.py`.
+4. Run `tools/gemini_watch.py` (picture + sound review), write every finding into this log, fix, re-render, repeat until the review has no real problems.
+5. Never push a stamp while a render is running.
