@@ -57,7 +57,8 @@ const alive = (keys: FaceKey[], seed: number): FaceKey[] => {
 const ch = (id: string, look: string, t: number, p: V3, c: V3, seed: number, keys: FaceKey[], extra: Partial<React.ComponentProps<typeof Char>> = {}) =>
   <Char key={id} look={look} t={t} p={[p[0] + 0.03 * Math.sin(t * 1.3 + seed), p[1] + 0.05, p[2]]} cam={c} scale={1.12 * (1 + 0.014 * Math.sin(t * 2.6 + seed * 1.7))} tint={TINT} seed={seed} face={facePerf(alive(keys, seed), t, seed)} {...extra} />;
 const fc = (p: V3, c: V3) => Math.atan2(c[0] - p[0], c[2] - p[2]);
-const O = { town: 0, store: 300, kit: 600, vet: 900 };
+const O = { town: 0, store: 22, kit: 44, vet: 66 };
+const OY = (o: number) => (o === 0 ? 0 : 120);
 const PODIUM: V3 = [0, 0.28, 1.8];
 /** a landing pose: where the camera ends up when a push "lands" on a subject (h = subject height, frac = how much of the frame height it fills) */
 const FP = (subj: V3, h: number, az: number, el: number, frac = 0.4, fov = 40): Cam => {
@@ -214,27 +215,16 @@ const SHOTS: Shot[] = (() => {
       const base = s.poses; const want = Math.max(base.length, Math.round(d / 2.6)); const ps: Cam[] = [];
       for (let k = 0; k < want; k++) { const b = base[k % base.length]; const ph = k % 4; ps.push(ph === 0 ? b : ph === 1 ? rot(b, 0.35, 1.7, 1.15) : ph === 2 ? rot(b, -0.3, 0.72, 0.95) : rot(b, 0.18, 1.2, 1.05)); }
       
-      const first = ps[0]; const near = prevEnd && prevOff === s.off && Math.hypot(prevEnd.p[0] - first.p[0], prevEnd.p[2] - first.p[2]) < 16;
-      const start = i === 0 ? first : near ? (prevEnd as Cam) : approach(first);
+      const first = ps[0]; const start = i === 0 ? first : approach(first);
       const f = camFromPoses(ps, start); raw = (u) => f(u);
     } else raw = s.cam;
-    // glide: when the last camera is close by (same world), slide over from it instead of cutting
-    const glideFrom = prevEnd && prevOff === s.off && !s.poses ? prevEnd : null;
-    const cam = glideFrom ? (u: number, t: number) => { const g = clamp((t - s.at) / 1.2); const e = g * g * (3 - 2 * g); return g >= 1 ? raw(u, t) : mixCam(glideFrom, raw(u, t), e); } : raw;
-    // scene change: the camera slides sideways so the cat leaves the frame, then the next place slides in with the cat already there
-    const nextId = SHOTS0[i + 1]?.id; const SL = 1.9, TT = 0.8;
-    const cam2 = (u: number, t: number): Cam => {
-      const c = cam(u, t); let sh = 0;
-      if (WIPE.has(s.id) && i > 0) { const g = clamp((t - s.at) / TT); const e = g * g * (3 - 2 * g); sh -= SL * (1 - e); }
-      if (nextId && WIPE.has(nextId)) { const g = clamp((t - (end - TT)) / TT); const e = g * g * (3 - 2 * g); sh += SL * e; }
-      if (!sh) return c; const fx = c.l[0] - c.p[0], fz = c.l[2] - c.p[2]; const n = Math.hypot(fx, fz) || 1; const rx = -fz / n, rz = fx / n;
-      return { p: [c.p[0] + rx * sh, c.p[1], c.p[2] + rz * sh] as V3, l: [c.l[0] + rx * sh, c.l[1], c.l[2] + rz * sh] as V3, fov: c.fov };
-    };
+    const cam2 = raw;
     out.push({ id: s.id, at: s.at, off: s.off, cam: cam2, render: s.render });
     prevEnd = raw(1, end - 0.0001); prevOff = s.off;
   });
   return out;
 })();
+const NoLights: React.FC<{ children: React.ReactNode }> = ({ children }) => { const r = React.useRef<THREE.Group>(null); useLayoutEffect(() => { r.current?.traverse((o: any) => { if (o.isLight) { o.visible = false; o.castShadow = false; } }); }); return <group ref={r}>{children}</group>; };
 const shotIdx = (t: number) => { let k = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i].at) k = i; return k; };
 const Rig: React.FC<{ p: number[]; l: number[]; fov: number; roll: number }> = ({ p, l, fov, roll }) => { const c = useThree((s) => s.camera) as THREE.PerspectiveCamera; useLayoutEffect(() => { c.fov = fov; c.near = 0.06; c.far = 2400; c.updateProjectionMatrix(); c.position.set(p[0], p[1], p[2]); c.up.set(0, 1, 0); c.lookAt(l[0], l[1], l[2]); c.rotateZ(roll); c.updateMatrixWorld(); }); return null; };
 const chunks = (() => { const out: { t0: number; t1: number; words: { w: string; t0: number }[] }[] = []; SENT.forEach((s) => { let cur: { w: string; t0: number; t1: number }[] = []; s.words.forEach((w, i) => { cur.push(w); const end = /[.,!?:]$/.test(w.w) || cur.length >= 3 || i === s.words.length - 1; if (end) { out.push({ t0: cur[0].t0, t1: w.t1, words: cur.map((c) => ({ w: c.w, t0: c.t0 })) }); cur = []; } }); }); return out; })();
@@ -259,11 +249,22 @@ export const StubbsVideo: React.FC = () => {
   OUT.k = 1.35;
   const f = useCurrentFrame(); const { width, height } = useVideoConfig(); const t = f / FPS; const ok = useAssets();
   if (!ok) return <AbsoluteFill style={{ background: "#2a1c14" }} />;
-  const si = shotIdx(t); const S = SHOTS[si]; const d = (SHOTS[si + 1]?.at ?? ST_TOTAL) - S.at; const s = t - S.at; const u = clamp(s / d);
-  const cam = S.cam(u, t); const ox = S.off; const jit = (_a: number) => 0;
-  const p: V3 = [cam.p[0] + ox + jit(0), cam.p[1] + jit(1), cam.p[2] + jit(2)]; const l: V3 = [cam.l[0] + ox, cam.l[1] + jit(3) * 0.5, cam.l[2]];
-  const focus = new THREE.Vector3(...p).distanceTo(new THREE.Vector3(...l)); const local: V3 = [p[0] - ox, p[1], p[2]];
-  const content = S.render(t, local); const B = FOG[S.off];
+  const si = shotIdx(t); const TT = 1.3;
+  // a change of place is ONE camera flight: both sets are drawn, each with its own cat clone; the camera travels from the old place to the new one and the old cat is left behind
+  const tj = SHOTS.findIndex((x, j) => j > 0 && Math.abs(t - x.at) < TT / 2);
+  const mk = (idx: number) => { const S = SHOTS[idx]; const d = (SHOTS[idx + 1]?.at ?? ST_TOTAL) - S.at; const u = clamp((t - S.at) / d); const cam = S.cam(u, t); return { S, cam, ox: S.off, s: Math.max(0, t - S.at) }; };
+  const A = tj >= 0 ? mk(tj - 1) : mk(si); const Bn = tj >= 0 ? mk(tj) : null;
+  const e = tj >= 0 ? (() => { const g = clamp((t - (SHOTS[tj].at - TT / 2)) / TT); return g * g * g * (g * (6 * g - 15) + 10); })() : 0;
+  const wp = (x: { cam: Cam; ox: number }): V3 => [x.cam.p[0] + x.ox, x.cam.p[1] + OY(x.ox), x.cam.p[2]]; const wl = (x: { cam: Cam; ox: number }): V3 => [x.cam.l[0] + x.ox, x.cam.l[1] + OY(x.ox), x.cam.l[2]];
+  const far = Bn ? OY(Bn.ox) !== OY(A.ox) : false; const arc = far ? 0 : 2.5 * Math.sin(PI * e);
+  const p: V3 = Bn ? [lv(wp(A), wp(Bn), e)[0], lv(wp(A), wp(Bn), e)[1] + arc, lv(wp(A), wp(Bn), e)[2]] : wp(A);
+  const dirOf = (x: { cam: Cam; ox: number }) => new THREE.Vector3(...wl(x)).sub(new THREE.Vector3(...wp(x))).normalize();
+  const l: V3 = Bn ? (() => { const dA = dirOf(A), dB = dirOf(Bn); const hz = far ? new THREE.Vector3(...wp(Bn)).sub(new THREE.Vector3(...wp(A))).normalize() : dB; const d0 = dA.clone().lerp(hz, Math.min(1, e * 2.2)); const d1 = d0.clone().lerp(dB, clamp((e - 0.45) / 0.55)); const dd = (e < 0.5 ? d0 : d1).normalize(); return [p[0] + dd.x * 12, p[1] + dd.y * 12, p[2] + dd.z * 12] as V3; })() : wl(A);
+  const fovv = Bn ? A.cam.fov + (Bn.cam.fov - A.cam.fov) * e : A.cam.fov;
+  const focus = new THREE.Vector3(...p).distanceTo(new THREE.Vector3(...l)); const S = (Bn ?? A).S; const s = (Bn ?? A).s; const cam = { fov: fovv };
+  const FA = FOG[A.ox], FB = Bn ? FOG[Bn.ox] : FA; const cc = new THREE.Color(FA.c).lerp(new THREE.Color(FB.c), e); const fc2 = new THREE.Color(FA.fog).lerp(new THREE.Color(FB.fog), e);
+  const B = { c: "#" + cc.getHexString(), fog: "#" + fc2.getHexString(), n: FA.n + (FB.n - FA.n) * e, f: FA.f + (FB.f - FA.f) * e };
+  const groupOf = (x: { S: Shot; ox: number; s: number }, noLights: boolean) => <ShotAge.Provider key={x.S.id} value={x.s}><group position={[x.ox, OY(x.ox), 0]}>{noLights ? <NoLights>{x.S.render(t, [p[0] - x.ox, p[1] - OY(x.ox), p[2]])}</NoLights> : x.S.render(t, [p[0] - x.ox, p[1] - OY(x.ox), p[2]])}</group></ShotAge.Provider>;
   const duck = (fr: number) => { const tt = fr / FPS; for (const x of SENT) if (tt > x.start - 0.25 && tt < x.end + 0.35) return 0.035; return 0.07; };
   const zone = (tt: number) => SHOTS[shotIdx(tt)].off;
   return (
@@ -271,7 +272,7 @@ export const StubbsVideo: React.FC = () => {
       <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: cam.fov, position: p }} gl={{ antialias: true }}>
         <Rig p={p} l={l} fov={cam.fov} roll={0} />
         <color attach="background" args={[B.c]} /><fog attach="fog" args={[B.fog, B.n, B.f]} />
-        <ShotAge.Provider value={s}><group position={[ox, 0, 0]} key={S.id}>{content}</group></ShotAge.Provider>
+        {Bn ? groupOf(A, A.ox === Bn.ox) : null}{Bn ? groupOf(Bn, false) : groupOf(A, false)}
         <PostFX focus={Math.min(focus, 60)} range={Math.max(2.0, focus * 0.7)} bokeh={1.5} frame={f} grain={0.14} contrast={0.14} sat={0.16} />
       </ThreeCanvas>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 54%, rgba(10,6,4,.4) 100%)" }} />
