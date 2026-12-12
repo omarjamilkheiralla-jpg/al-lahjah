@@ -84,8 +84,13 @@ while ($true) {
         }
         if ($ok -and -not (Test-Path $final) -and (Test-Path (Join-Path $dir "render.bat"))) {
           Log "RENDERING $($v.id) ... (about 4-10 minutes)"
-          & (Join-Path $dir "render.bat") 2>&1 | Out-Null
-          if (Test-Path $final) { Log "render finished: $($v.id)" } else { Log "RENDER FAILED for $($v.id) (no final.mp4); will retry in a few minutes"; Start-Sleep -Seconds 120 }
+          $rlog = Join-Path $dir "render.log"
+          & (Join-Path $dir "render.bat") 2>&1 | Out-File -FilePath $rlog -Encoding utf8
+          if (Test-Path $final) { Log "render finished: $($v.id)" } else {
+            Log "RENDER FAILED for $($v.id) (no final.mp4); will retry in a few minutes"
+            $errs = (Get-Content $rlog -Tail 400 -ErrorAction SilentlyContinue) | Where-Object { $_ -match "rror|ailed|xception|rash|memory|ENOENT|Cannot|cannot" } | Select-Object -Last 8
+            foreach ($e in $errs) { Log ("  render.log: " + ($e.ToString().Trim())) }
+            Start-Sleep -Seconds 120 }
         }
         if ((Test-Path $final) -and $ok) {
           $tag = "video-$($v.id)"
