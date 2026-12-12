@@ -55,7 +55,7 @@ const alive = (keys: FaceKey[], seed: number): FaceKey[] => {
   return out;
 };
 const ch = (id: string, look: string, t: number, p: V3, c: V3, seed: number, keys: FaceKey[], extra: Partial<React.ComponentProps<typeof Char>> = {}) =>
-  <Char key={id} look={look} t={t} p={[p[0], p[1] + 0.05, p[2]]} cam={c} scale={1.12} tint={TINT} seed={seed} face={facePerf(alive(keys, seed), t, seed)} {...extra} />;
+  <Char key={id} look={look} t={t} p={[p[0] + 0.03 * Math.sin(t * 1.3 + seed), p[1] + 0.05, p[2]]} cam={c} scale={1.12 * (1 + 0.014 * Math.sin(t * 2.6 + seed * 1.7))} tint={TINT} seed={seed} face={facePerf(alive(keys, seed), t, seed)} {...extra} />;
 const fc = (p: V3, c: V3) => Math.atan2(c[0] - p[0], c[2] - p[2]);
 const O = { town: 0, store: 300, kit: 600, vet: 900 };
 const PODIUM: V3 = [0, 0.28, 1.8];
@@ -67,7 +67,7 @@ const FP = (subj: V3, h: number, az: number, el: number, frac = 0.4, fov = 40): 
 const mixCam = (a: Cam, b: Cam, k: number): Cam => ({ p: lv(a.p, b.p, k), l: lv(a.l, b.l, k), fov: a.fov + (b.fov - a.fov) * k });
 const creep = (c: Cam, k: number): Cam => ({ p: [c.l[0] + (c.p[0] - c.l[0]) * (1 - k), c.l[1] + (c.p[1] - c.l[1]) * (1 - k), c.l[2] + (c.p[2] - c.l[2]) * (1 - k)] as V3, l: c.l, fov: c.fov });
 const approach = (c: Cam): Cam => { const dx = c.p[0] - c.l[0], dz = c.p[2] - c.l[2]; const co = Math.cos(-0.14), si = Math.sin(-0.14); return { p: [c.l[0] + (dx * co - dz * si) * 1.28, c.l[1] + (c.p[1] - c.l[1]) * 1.1, c.l[2] + (dx * si + dz * co) * 1.28] as V3, l: c.l, fov: c.fov }; };
-const MOVE = 0.55; const CREEP = 0.05;
+const MOVE = 0.7; const CREEP = 0.08;
 /** move, land, hold: each pose is reached by one eased move (smootherstep) over the first part of its slot, then the camera holds with a slow creep */
 const camFromPoses = (poses: Cam[], start: Cam) => (u: number): Cam => {
   const k = poses.length; const x = clamp(u) * k; const i = Math.min(k - 1, Math.floor(x)); const loc = x - i;
@@ -203,13 +203,19 @@ const SHOTS0: Shot[] = [
 const VAR: { f: number; rot: number; fov: number; up: number }[] = [{ f: 1, rot: 0, fov: 1, up: 0 }, { f: 0.66, rot: 0.38, fov: 1, up: 0.05 }, { f: 0.9, rot: -0.42, fov: 0.88, up: 0.1 }];
 const SHOTS: Shot[] = (() => {
   const out: Shot[] = []; let prevEnd: Cam | null = null; let prevOff = -1;
-  SHOTS0.forEach((s, i) => {
+  SHOTS0.forEach((s0, i) => {
+    let s: Shot = s0;
     const end = SHOTS0[i + 1]?.at ?? ST_TOTAL; const d = end - s.at;
     let raw: (u: number, t: number) => Cam;
     if (s.poses) {
-      const first = s.poses[0]; const near = prevEnd && prevOff === s.off && Math.hypot(prevEnd.p[0] - first.p[0], prevEnd.p[2] - first.p[2]) < 16;
+      const rot = (c: Cam, a: number, m: number, dy = 1): Cam => { const dx = c.p[0] - c.l[0], dz = c.p[2] - c.l[2]; const co = Math.cos(a), si = Math.sin(a); return { p: [c.l[0] + (dx * co - dz * si) * m, c.l[1] + (c.p[1] - c.l[1]) * dy, c.l[2] + (dx * si + dz * co) * m] as V3, l: c.l, fov: c.fov }; };
+      // zoom after zoom: a new move (out, in, swing) about every 2.6 s, always gliding
+      const base = s.poses; const want = Math.max(base.length, Math.round(d / 2.6)); const ps: Cam[] = [];
+      for (let k = 0; k < want; k++) { const b = base[k % base.length]; const ph = k % 4; ps.push(ph === 0 ? b : ph === 1 ? rot(b, 0.35, 1.7, 1.15) : ph === 2 ? rot(b, -0.3, 0.72, 0.95) : rot(b, 0.18, 1.2, 1.05)); }
+      
+      const first = ps[0]; const near = prevEnd && prevOff === s.off && Math.hypot(prevEnd.p[0] - first.p[0], prevEnd.p[2] - first.p[2]) < 16;
       const start = i === 0 ? first : near ? (prevEnd as Cam) : approach(first);
-      const f = camFromPoses(s.poses, start); raw = (u) => f(u);
+      const f = camFromPoses(ps, start); raw = (u) => f(u);
     } else raw = s.cam;
     // glide: when the last camera is close by (same world), slide over from it instead of cutting
     const glideFrom = prevEnd && prevOff === s.off && !s.poses ? prevEnd : null;
