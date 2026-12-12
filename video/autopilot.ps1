@@ -75,8 +75,11 @@ while ($true) {
           if ($want -ne $have) {
             Log "RE-RENDER requested for $($v.id) ($want): removing old video and release"
             Remove-Item $final -ErrorAction SilentlyContinue
-            gh release delete "video-$($v.id)" --yes --cleanup-tag 2>&1 | Out-Null
-            Set-Content $done $want
+            if (Test-Path $final) { Log "CANNOT DELETE the old final.mp4 for $($v.id): it is probably open in a video player. CLOSE THE PLAYER; I will try again in a minute." }
+            else {
+              gh release delete "video-$($v.id)" --yes --cleanup-tag 2>&1 | Out-Null
+              Set-Content $done $want
+            }
           }
         }
         if ($ok -and -not (Test-Path $final) -and (Test-Path (Join-Path $dir "render.bat"))) {
