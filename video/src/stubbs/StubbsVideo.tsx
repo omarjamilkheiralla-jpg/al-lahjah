@@ -254,6 +254,18 @@ export const StubbsVideo: React.FC = () => {
   const p: V3 = [cam.p[0] + ox + jit(0), cam.p[1] + jit(1), cam.p[2] + jit(2)]; const l: V3 = [cam.l[0] + ox, cam.l[1] + jit(3) * 0.5, cam.l[2]];
   const focus = new THREE.Vector3(...p).distanceTo(new THREE.Vector3(...l)); const local: V3 = [p[0] - ox, p[1], p[2]];
   const content = S.render(t, local); const B = FOG[S.off];
+  // the cat walks across the lens to cover a change of place, then the next place is already there
+  const WIPE = new Set(["queue", "box", "named", "bb", "fryer", "truck", "vet", "money", "years", "vote", "myth"]);
+  let wipeCat: React.ReactNode = null;
+  { const nx = SHOTS[si + 1]; const prevW = SHOTS[si]; const HW = 0.5;
+    const at = WIPE.has(S.id) && s < HW ? S.at : nx && WIPE.has(nx.id) && nx.at - t < HW ? nx.at : -1;
+    if (at >= 0) {
+      const q = clamp((t - (at - HW)) / (2 * HW)); const e = q * q * (3 - 2 * q);
+      const L = new THREE.Vector3(l[0] - ox, l[1], l[2]); const P = new THREE.Vector3(local[0], local[1], local[2]);
+      const fw = L.clone().sub(P).setY(0).normalize(); const rt = new THREE.Vector3(fw.z * -1, 0, fw.x).multiplyScalar(-1);
+      const xx = -1.1 + 2.2 * e; const pos = P.clone().add(fw.clone().multiplyScalar(0.95)).add(rt.clone().multiplyScalar(xx));
+      wipeCat = <Cat t={t} p={[pos.x, P.y - 0.42, pos.z]} ry={Math.atan2(rt.x, rt.z)} scale={1.7} pose="walk" walk={(t * 1.6) % 1} mood="happy" sash seed={3} shadow={false} />;
+    } }
   const duck = (fr: number) => { const tt = fr / FPS; for (const x of SENT) if (tt > x.start - 0.25 && tt < x.end + 0.35) return 0.035; return 0.07; };
   const zone = (tt: number) => SHOTS[shotIdx(tt)].off;
   return (
@@ -261,7 +273,7 @@ export const StubbsVideo: React.FC = () => {
       <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: cam.fov, position: p }} gl={{ antialias: true }}>
         <Rig p={p} l={l} fov={cam.fov} roll={0} />
         <color attach="background" args={[B.c]} /><fog attach="fog" args={[B.fog, B.n, B.f]} />
-        <ShotAge.Provider value={s}><group position={[ox, 0, 0]} key={S.id}>{content}</group></ShotAge.Provider>
+        <ShotAge.Provider value={s}><group position={[ox, 0, 0]} key={S.id}>{content}{wipeCat}</group></ShotAge.Provider>
         <PostFX focus={Math.min(focus, 60)} range={Math.max(2.0, focus * 0.7)} bokeh={1.5} frame={f} grain={0.14} contrast={0.14} sat={0.16} />
       </ThreeCanvas>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 54%, rgba(10,6,4,.4) 100%)" }} />
