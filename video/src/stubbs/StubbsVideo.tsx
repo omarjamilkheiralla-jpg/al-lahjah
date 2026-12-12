@@ -201,6 +201,7 @@ const SHOTS0: Shot[] = [
 ];
 /** Rick's-style pacing: a new framing about every 2.5 s. Long static-world shots are split into pieces: same world, new framing (wide / closer / other side), one continuous camera path under each. */
 const VAR: { f: number; rot: number; fov: number; up: number }[] = [{ f: 1, rot: 0, fov: 1, up: 0 }, { f: 0.66, rot: 0.38, fov: 1, up: 0.05 }, { f: 0.9, rot: -0.42, fov: 0.88, up: 0.1 }];
+const WIPE = new Set(["queue", "box", "named", "bb", "fryer", "truck", "vet", "money", "years", "vote", "myth"]);
 const SHOTS: Shot[] = (() => {
   const out: Shot[] = []; let prevEnd: Cam | null = null; let prevOff = -1;
   SHOTS0.forEach((s0, i) => {
@@ -220,7 +221,16 @@ const SHOTS: Shot[] = (() => {
     // glide: when the last camera is close by (same world), slide over from it instead of cutting
     const glideFrom = prevEnd && prevOff === s.off && !s.poses ? prevEnd : null;
     const cam = glideFrom ? (u: number, t: number) => { const g = clamp((t - s.at) / 1.2); const e = g * g * (3 - 2 * g); return g >= 1 ? raw(u, t) : mixCam(glideFrom, raw(u, t), e); } : raw;
-    out.push({ id: s.id, at: s.at, off: s.off, cam, render: s.render });
+    // scene change: the camera slides sideways so the cat leaves the frame, then the next place slides in with the cat already there
+    const nextId = SHOTS0[i + 1]?.id; const SL = 1.9, TT = 0.8;
+    const cam2 = (u: number, t: number): Cam => {
+      const c = cam(u, t); let sh = 0;
+      if (WIPE.has(s.id) && i > 0) { const g = clamp((t - s.at) / TT); const e = g * g * (3 - 2 * g); sh -= SL * (1 - e); }
+      if (nextId && WIPE.has(nextId)) { const g = clamp((t - (end - TT)) / TT); const e = g * g * (3 - 2 * g); sh += SL * e; }
+      if (!sh) return c; const fx = c.l[0] - c.p[0], fz = c.l[2] - c.p[2]; const n = Math.hypot(fx, fz) || 1; const rx = -fz / n, rz = fx / n;
+      return { p: [c.p[0] + rx * sh, c.p[1], c.p[2] + rz * sh] as V3, l: [c.l[0] + rx * sh, c.l[1], c.l[2] + rz * sh] as V3, fov: c.fov };
+    };
+    out.push({ id: s.id, at: s.at, off: s.off, cam: cam2, render: s.render });
     prevEnd = raw(1, end - 0.0001); prevOff = s.off;
   });
   return out;
@@ -254,18 +264,6 @@ export const StubbsVideo: React.FC = () => {
   const p: V3 = [cam.p[0] + ox + jit(0), cam.p[1] + jit(1), cam.p[2] + jit(2)]; const l: V3 = [cam.l[0] + ox, cam.l[1] + jit(3) * 0.5, cam.l[2]];
   const focus = new THREE.Vector3(...p).distanceTo(new THREE.Vector3(...l)); const local: V3 = [p[0] - ox, p[1], p[2]];
   const content = S.render(t, local); const B = FOG[S.off];
-  // the cat walks across the lens to cover a change of place, then the next place is already there
-  const WIPE = new Set(["queue", "box", "named", "bb", "fryer", "truck", "vet", "money", "years", "vote", "myth"]);
-  let wipeCat: React.ReactNode = null;
-  { const nx = SHOTS[si + 1]; const prevW = SHOTS[si]; const HW = 0.5;
-    const at = WIPE.has(S.id) && s < HW ? S.at : nx && WIPE.has(nx.id) && nx.at - t < HW ? nx.at : -1;
-    if (at >= 0) {
-      const q = clamp((t - (at - HW)) / (2 * HW)); const e = q * q * (3 - 2 * q);
-      const L = new THREE.Vector3(l[0] - ox, l[1], l[2]); const P = new THREE.Vector3(local[0], local[1], local[2]);
-      const fw = L.clone().sub(P).setY(0).normalize(); const rt = new THREE.Vector3(fw.z * -1, 0, fw.x).multiplyScalar(-1);
-      const xx = -1.1 + 2.2 * e; const pos = P.clone().add(fw.clone().multiplyScalar(0.95)).add(rt.clone().multiplyScalar(xx));
-      wipeCat = <Cat t={t} p={[pos.x, P.y - 0.42, pos.z]} ry={Math.atan2(rt.x, rt.z)} scale={1.7} pose="walk" walk={(t * 1.6) % 1} mood="happy" sash seed={3} shadow={false} />;
-    } }
   const duck = (fr: number) => { const tt = fr / FPS; for (const x of SENT) if (tt > x.start - 0.25 && tt < x.end + 0.35) return 0.035; return 0.07; };
   const zone = (tt: number) => SHOTS[shotIdx(tt)].off;
   return (
@@ -273,7 +271,7 @@ export const StubbsVideo: React.FC = () => {
       <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: cam.fov, position: p }} gl={{ antialias: true }}>
         <Rig p={p} l={l} fov={cam.fov} roll={0} />
         <color attach="background" args={[B.c]} /><fog attach="fog" args={[B.fog, B.n, B.f]} />
-        <ShotAge.Provider value={s}><group position={[ox, 0, 0]} key={S.id}>{content}{wipeCat}</group></ShotAge.Provider>
+        <ShotAge.Provider value={s}><group position={[ox, 0, 0]} key={S.id}>{content}</group></ShotAge.Provider>
         <PostFX focus={Math.min(focus, 60)} range={Math.max(2.0, focus * 0.7)} bokeh={1.5} frame={f} grain={0.14} contrast={0.14} sat={0.16} />
       </ThreeCanvas>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 54%, rgba(10,6,4,.4) 100%)" }} />
