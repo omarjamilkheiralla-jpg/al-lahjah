@@ -59,16 +59,23 @@ const ch = (id: string, look: string, t: number, p: V3, c: V3, seed: number, key
 const fc = (p: V3, c: V3) => Math.atan2(c[0] - p[0], c[2] - p[2]);
 const O = { town: 0, store: 300, kit: 600, vet: 900 };
 const PODIUM: V3 = [0, 0.28, 1.8];
-const FR = (subj: V3, h: number, az: number, el: number, frac = 0.4, fov = 40, drift = 0.06): ((u: number) => Cam) => (u) => {
-  // move, land, hold: a fast push-in with a swing round the subject in the first half, then a slow creep while the beat plays
-  const s = az >= 0 ? 1 : -1; const land = 0.5; const m = ez(clamp(u / land)); const creep = drift * Math.max(0, u - land) / (1 - land);
-  const mm = Math.min(1.06, m + creep); const az0 = az - 0.42 * s; const el0 = el + 0.07; const f0 = frac * 0.58; const fv = fov + 5;
-  const A = az0 + (az - az0) * mm, E = el0 + (el - el0) * mm, F = f0 + (frac - f0) * mm, V = fv + (fov - fv) * mm;
-  const dist = h / F / (2 * Math.tan((V * PI) / 360)); const ce = Math.cos(E);
-  const shake = 0.012 * Math.sin(u * 23) + 0.008 * Math.sin(u * 41 + 1);
-  return { p: [subj[0] + Math.sin(A) * dist * ce + shake, subj[1] + Math.sin(E) * dist, subj[2] + Math.cos(A) * dist * ce] as V3, l: [subj[0], subj[1] + h * 0.05, subj[2]] as V3, fov: V, roll: 0.012 * (1 - mm) * s };
+/** a landing pose: where the camera ends up when a push "lands" on a subject (h = subject height, frac = how much of the frame height it fills) */
+const FP = (subj: V3, h: number, az: number, el: number, frac = 0.4, fov = 40): Cam => {
+  const dist = h / frac / (2 * Math.tan((fov * PI) / 360)); const ce = Math.cos(el);
+  return { p: [subj[0] + Math.sin(az) * dist * ce, subj[1] + Math.sin(el) * dist, subj[2] + Math.cos(az) * dist * ce] as V3, l: [subj[0], subj[1] + h * 0.05, subj[2]] as V3, fov };
 };
-type Shot = { id: string; at: number; off: number; cam: (u: number, t: number) => Cam; render: (t: number, c: V3) => React.ReactNode; views?: ((u: number) => Cam)[]; keep?: boolean };
+const mixCam = (a: Cam, b: Cam, k: number): Cam => ({ p: lv(a.p, b.p, k), l: lv(a.l, b.l, k), fov: a.fov + (b.fov - a.fov) * k });
+const creep = (c: Cam, k: number): Cam => ({ p: [c.l[0] + (c.p[0] - c.l[0]) * (1 - k), c.l[1] + (c.p[1] - c.l[1]) * (1 - k), c.l[2] + (c.p[2] - c.l[2]) * (1 - k)] as V3, l: c.l, fov: c.fov });
+const approach = (c: Cam): Cam => { const dx = c.p[0] - c.l[0], dz = c.p[2] - c.l[2]; const co = Math.cos(-0.14), si = Math.sin(-0.14); return { p: [c.l[0] + (dx * co - dz * si) * 1.28, c.l[1] + (c.p[1] - c.l[1]) * 1.1, c.l[2] + (dx * si + dz * co) * 1.28] as V3, l: c.l, fov: c.fov }; };
+const MOVE = 0.55; const CREEP = 0.05;
+/** move, land, hold: each pose is reached by one eased move (smootherstep) over the first part of its slot, then the camera holds with a slow creep */
+const camFromPoses = (poses: Cam[], start: Cam) => (u: number): Cam => {
+  const k = poses.length; const x = clamp(u) * k; const i = Math.min(k - 1, Math.floor(x)); const loc = x - i;
+  const from = i === 0 ? start : creep(poses[i - 1], CREEP); const to = poses[i];
+  if (loc < MOVE) { const q = loc / MOVE; const e = q * q * q * (q * (6 * q - 15) + 10); return mixCam(from, to, e); }
+  return creep(to, CREEP * ((loc - MOVE) / (1 - MOVE)));
+};
+type Shot = { id: string; at: number; off: number; cam: (u: number, t: number) => Cam; render: (t: number, c: V3) => React.ReactNode; poses?: Cam[]; keep?: boolean };
 
 /* ---- shared pieces ---- */
 const SP: V3 = [0, 0, 6.6];
@@ -141,69 +148,74 @@ const CoinJar: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => {
 };
 
 const SHOTS0: Shot[] = [
-  { id: "hook", at: 0, off: O.town, views: [FR([0, 1.2, 6.6], 1.7, 0.12, 0.06, 0.55), FR([0, 1.55, 6.6], 0.9, 0.55, 0.08, 0.5)], cam: (u) => ({ p: lv([1.3, 1.7, 11.4], [0.5, 1.6, 10.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} at={SP} /><Crowd t={t} c={c} street /></> },
-  { id: "queue", at: ST[1], off: O.town, views: [FR([6.2, 0.6, 4.8], 1.1, 0.9, 0.12, 0.4)], cam: (u) => ({ p: lv([9.6, 1.5, 9.4], [8.6, 1.5, 8.8], ez(u)), l: [4.6, 1.0, 4.6], fov: 44 }), keep: true, render: (t, c) => <><Town t={t} />
+  { id: "hook", at: 0, off: O.town, poses: [FP([0, 1.3, 6.6], 1.5, 0.15, 0.06, 0.5), FP([0, 1.4, 6.6], 2.4, 0.7, 0.1, 0.3, 44)], cam: (u) => ({ p: lv([1.3, 1.7, 11.4], [0.5, 1.6, 10.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} /><Podium t={t} c={c} at={SP} /><Crowd t={t} c={c} street /></> },
+  { id: "queue", at: ST[1], off: O.town, poses: [FP([6.2, 0.6, 4.8], 1.1, 0.9, 0.12, 0.4)], cam: (u) => ({ p: lv([9.6, 1.5, 9.4], [8.6, 1.5, 8.8], ez(u)), l: [4.6, 1.0, 4.6], fov: 44 }), keep: true, render: (t, c) => <><Town t={t} />
       <Cat t={t} p={[6.2, 0, 4.8]} ry={fc([6.2, 0, 4.8], c)} scale={1.7} pose="sit" mood="happy" sash seed={3} />
       {([["tourA", 3.6, 4.4, "happy"], ["tourB", 2.2, 4.8, "grin"], ["tourC", 0.8, 4.4, "smile"]] as [string, number, number, string][]).map(([lk, x, z, e], i) => ch(lk, lk, t, [x, 0, z], c, 30 + i, K([[0, e]]), { pose: "idle", handR: i % 2 === 0 ? <Ph id="Camera_01" h={0.2} p={[0, -0.05, 0.08]} /> : undefined }))}
       {ch("tD", "tourD", t, [-1.0, 0.28, 3.2], c, 24, K([[0, "happy"]]))}</> },
   { id: "walk", at: WALK0, off: O.town, cam: (u, t) => { const w = walkPath(t); return { p: [w.x - 1.6, 1.0, 8.2], l: [w.x + 1.0, 0.8, w.z], fov: 44 }; }, keep: true, render: (t, c) => { const w = walkPath(t); return <><Town t={t} />
       <Cat t={t} p={[w.x, 0, w.z]} ry={PI / 2 - 0.1} scale={1.7} pose="walk" walk={w.ph} mood="happy" sash seed={3} />
       {ch("tA", "tourA", t, [3.6, 0, 4.4], c, 30, K([[0, "happy"]]))}{ch("tB", "tourB", t, [2.2, 0, 4.8], c, 31, K([[0, "grin"]]))}</>; } },
-  { id: "drink", at: WALK0 + WALKD, off: O.town, views: [FR([12.0, 0.8, 4.0], 1.1, 0.12, 0.1, 0.42), FR([12.1, 0.75, 4.0], 0.8, 0.25, 0.15, 0.5)], cam: (u) => ({ p: [11.8, 0.9, 7.5] as V3, l: [12.0, 0.8, 4.0] as V3, fov: 40 }), render: (t, c) => { const d = clamp((t - (WALK0 + WALKD)) / 0.6); const lap = Math.max(0, Math.sin((t - WALK0 - WALKD - 0.5) * 3)); return <><Town t={t} />
+  { id: "drink", at: WALK0 + WALKD, off: O.town, poses: [FP([12.0, 0.8, 4.0], 1.1, 0.12, 0.1, 0.42), FP([12.1, 0.75, 4.0], 0.8, 0.25, 0.15, 0.5)], cam: (u) => ({ p: [11.8, 0.9, 7.5] as V3, l: [12.0, 0.8, 4.0] as V3, fov: 40 }), render: (t, c) => { const d = clamp((t - (WALK0 + WALKD)) / 0.6); const lap = Math.max(0, Math.sin((t - WALK0 - WALKD - 0.5) * 3)); return <><Town t={t} />
       <Ph id="wooden_stool_01" p={[12.02, 0, 4.0]} h={0.38} /><WineGlass p={[12.02, 0.38, 4.0]} s={1.1} />
       <Cat t={t} p={[11.5, 0, 4.0]} ry={PI / 2} scale={1.8} pose="sit" dip={0.5 * sm(d) + 0.5 * sm(d) * (0.7 + 0.3 * lap)} mood="happy" sash seed={3} />
       {ch("wt", "tourC", t, [16.0, 0, 5.6], c, 29, K([[0, "smile"]]))}</>; } },
-  { id: "box", at: ST[2], off: O.town, views: [FR([-12.6, 0.5, 2.7], 0.95, 0.3, 0.25, 0.42), FR([-12.6, 0.45, 2.7], 0.8, 0.9, 0.3, 0.5)], cam: (u) => ({ p: [-10.6, 0.95, 6.2] as V3, l: [-12.6, 0.4, 2.5] as V3, fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} /><KittenBox t={t} c={c} />
+  { id: "box", at: ST[2], off: O.town, poses: [FP([-12.6, 0.5, 2.7], 0.95, 0.3, 0.25, 0.42), FP([-12.6, 0.45, 2.7], 0.8, 0.9, 0.3, 0.5)], cam: (u) => ({ p: [-10.6, 0.95, 6.2] as V3, l: [-12.6, 0.4, 2.5] as V3, fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} /><KittenBox t={t} c={c} />
       {ch("mg", "mgr", t, [-14.4, 0, 4.1], c, 25, K([[0, "worried"], [ST[2] + 3.0, "smile"]]))}</> },
-  { id: "pick", at: ST[3], off: O.town, views: [FR([-12.6, 0.55, 2.7], 0.9, 0.35, 0.2, 0.42), FR([-12.6, 0.6, 2.6], 0.55, 0.15, 0.2, 0.52)], cam: (u) => ({ p: [-10.6, 1.4, 6.2] as V3, l: [-12.6, 0.5, 2.6] as V3, fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} /><KittenBox t={t} c={c} stubbsLook />
+  { id: "pick", at: ST[3], off: O.town, poses: [FP([-12.6, 0.55, 2.7], 0.9, 0.35, 0.2, 0.42), FP([-12.6, 0.6, 2.6], 0.55, 0.15, 0.2, 0.52)], cam: (u) => ({ p: [-10.6, 1.4, 6.2] as V3, l: [-12.6, 0.5, 2.6] as V3, fov: 40 }), render: (t, c) => <><Town t={t} tod={0.1} /><KittenBox t={t} c={c} stubbsLook />
       {ch("mg", "mgr", t, [-14.4, 0, 4.1], c, 25, K([[0, "smile"], [ST[3] + 2.6, "happy"]]), { pose: "point" })}</> },
-  { id: "named", at: ST[4], off: O.store, views: [FR([-1.7, 1.45, -1.1], 0.75, 0.12, 0.12, 0.42), FR([-1.7, 1.45, -1.1], 0.75, 0.6, 0.1, 0.5)], cam: (u) => ({ p: lv([0.9, 1.55, 3.0], [0.0, 1.5, 2.3], ez(u)), l: [-1.7, 1.45, -1.1], fov: 38 }), render: (t, c) => <><StoreInside t={t} />
+  { id: "named", at: ST[4], off: O.store, poses: [FP([-1.7, 1.45, -1.1], 0.75, 0.12, 0.12, 0.42), FP([-1.7, 1.45, -1.1], 0.75, 0.6, 0.1, 0.5)], cam: (u) => ({ p: lv([0.9, 1.55, 3.0], [0.0, 1.5, 2.3], ez(u)), l: [-1.7, 1.45, -1.1], fov: 38 }), render: (t, c) => <><StoreInside t={t} />
       <Cat t={t} p={[-1.7, 1.11, -1.1]} ry={fc([-1.7, 0, -1.1], c)} scale={1.5} pose="sit" mood="happy" sash seed={3} />
       {ch("mg", "mgr", t, [-3.0, 0, -2.2], c, 25, K([[0, "smile"]]), { pose: "idle" })}</> },
-  { id: "letters", at: ST[4] + 2.6, off: O.town, views: [FR([0, 1.4, 6.6], 1.0, -0.4, 0.15, 0.45)], cam: (u) => ({ p: lv([5.4, 1.6, 9.4], [3.0, 1.9, 8.2], ez(u)), l: [0.4, 1.6, 3.0], fov: 46 }), keep: true, render: (t, c) => <><Town t={t} tod={0.2} /><Podium t={t} c={c} at={SP} />
+  { id: "letters", at: ST[4] + 2.6, off: O.town, poses: [FP([0, 1.4, 6.6], 1.0, -0.4, 0.15, 0.45)], cam: (u) => ({ p: lv([5.4, 1.6, 9.4], [3.0, 1.9, 8.2], ez(u)), l: [0.4, 1.6, 3.0], fov: 46 }), keep: true, render: (t, c) => <><Town t={t} tod={0.2} /><Podium t={t} c={c} at={SP} />
       <Letters t={t} from={[-8, 11, 16]} to={[0, 1.6, 6.4]} n={46} />
       {ch("mg", "mgr", t, [1.9, 0, 5.6], c, 25, K([[0, "happy"]]), { pose: "cheer" })}{ch("tA", "tourA", t, [-3.0, 0, 7.6], c, 21, K([[0, "happy"]]))}{ch("tB", "tourB", t, [3.2, 0, 7.9], c, 22, K([[0, "grin"]]))}</> },
-  { id: "bb", at: ST[5], off: O.town, views: [FR([-3.9, 0.45, 4.3], 0.8, 0.5, 0.15, 0.42), FR([-3.9, 0.45, 4.3], 0.8, -0.4, 0.2, 0.5)], cam: (u) => ({ p: lv([-1.6, 1.2, 4.4], [-2.2, 1.3, 3.9], ez(u)), l: [-4.6, 0.9, 1.5], fov: 44 }), render: (t, c) => <><Town t={t} tod={0.2} />
+  { id: "bb", at: ST[5], off: O.town, poses: [FP([-3.9, 0.45, 4.3], 0.8, 0.5, 0.15, 0.42), FP([-3.9, 0.45, 4.3], 0.8, -0.4, 0.2, 0.5)], cam: (u) => ({ p: lv([-1.6, 1.2, 4.4], [-2.2, 1.3, 3.9], ez(u)), l: [-4.6, 0.9, 1.5], fov: 44 }), render: (t, c) => <><Town t={t} tod={0.2} />
       <Ph id="Barrel_01" p={[-4.7, 0, 4.1]} h={1.0} /><Ph id="wooden_crate_01" p={[-5.3, 0, 4.7]} h={0.6} r={0.3} /><Cat t={t} p={[-3.9, 0, 4.3]} ry={fc([-3.9, 0, 4.3], c) + 0.3} scale={1.6} pose="lie" mood="scared" seed={3} look={0.5} />
       {ch("teenA", "teenA", t, [-13.0, 0, 9.2], c, 41, K([[0, "grin"]]), { pose: "point" })}{ch("teenB", "teenB", t, [-11.4, 0, 9.6], c, 42, K([[0, "laugh"]]), { pose: "idle" })}
       <GunSpark p={[-4.8, 1.0, 4.4]} t={t} t0={ST[5] + 0.9} /><GunSpark p={[-4.6, 0.6, 4.6]} t={t} t0={ST[5] + 2.1} /><GunSpark p={[-5.0, 0.9, 4.0]} t={t} t0={ST[5] + 3.4} /></> },
-  { id: "fryer", at: ST[6], off: O.kit, views: [FR([1.2, 1.85, -2.3], 0.95, 0.1, 0.3, 0.45), FR([1.2, 1.85, -2.3], 0.95, -0.4, 0.35, 0.52)], cam: (u) => ({ p: lv([0.7, 1.9, 1.2], [1.0, 1.7, 0.6], ez(u)), l: [1.2, 1.25, -2.3], fov: 40 }), render: (t, c) => { const s = t - ST[6]; const mood = s < 1.8 ? "surprised" : "calm"; return <><Kitchen t={t} />
+  { id: "fryer", at: ST[6], off: O.kit, poses: [FP([1.2, 1.85, -2.3], 0.95, 0.1, 0.3, 0.45), FP([1.2, 1.85, -2.3], 0.95, -0.4, 0.35, 0.52)], cam: (u) => ({ p: lv([0.7, 1.9, 1.2], [1.0, 1.7, 0.6], ez(u)), l: [1.2, 1.25, -2.3], fov: 40 }), render: (t, c) => { const s = t - ST[6]; const mood = s < 1.8 ? "surprised" : "calm"; return <><Kitchen t={t} />
       <Cat t={t} p={[1.2, 1.64, -2.3]} ry={fc([1.2, 0, -2.3], c)} scale={1.3} pose="sit" mood={mood as any} sash seed={3} /></>; } },
   { id: "truck", at: ST[6] + 4.0, off: O.town, cam: (u, t) => { const tx = -6 + (t - (ST[6] + 4.0)) * 7.5; return { p: [tx + 3.6, 3.3, 12.4], l: [tx + 2.4, 2.7, 8.6], fov: 44 }; }, keep: true, render: (t, c) => { const tx = -6 + (t - (ST[6] + 4.0)) * 7.5; return <><Town t={t} tod={0.3} /><Truck p={[tx, 0, 8.6]} wheel={tx * 1.7} />
       <Cat t={t} p={[tx + 2.4, 2.35, 8.6]} ry={PI / 2} scale={1.7} pose="sit" mood="calm" sash seed={3} />
       {ch("wv", "tourD", t, [4.6, 0, 5.4], c, 51, K([[0, "shock"]]))}</>; } },
-  { id: "vet", at: ST[7], off: O.vet, views: [FR([0, 1.2, -1.0], 0.55, 0.2, 0.15, 0.4), FR([0, 1.2, -1.0], 0.55, -0.55, 0.2, 0.5)], cam: (u) => ({ p: lv([0.7, 1.7, 1.4], [0.3, 1.55, 0.7], ez(u)), l: [0, 1.15, -1.0], fov: 38 }), render: (t, c) => <><VetRoom t={t} />
+  { id: "vet", at: ST[7], off: O.vet, poses: [FP([0, 1.2, -1.0], 0.55, 0.2, 0.15, 0.4), FP([0, 1.2, -1.0], 0.55, -0.55, 0.2, 0.5)], cam: (u) => ({ p: lv([0.7, 1.7, 1.4], [0.3, 1.55, 0.7], ez(u)), l: [0, 1.15, -1.0], fov: 38 }), render: (t, c) => <><VetRoom t={t} />
       <Cat t={t} p={[0, 1.0, -1.0]} ry={fc([0, 0, -1.0], c) + 0.3} scale={1.3} pose="lie" mood="sad" bandage seed={3} />
       {ch("vt", "vet", t, [-1.9, 0, -0.7], c, 61, K([[0, "worried"], [ST[7] + 3, "think"]]), { pose: "idle" })}{ch("mg", "mgr", t, [1.8, 0, -0.5], c, 25, K([[0, "worried"], [ST[7] + 3.5, "sad"]]))}</> },
-  { id: "money", at: ST[8], off: O.town, views: [FR([0.6, 0.8, 3.6], 1.3, 0.4, 0.15, 0.4)], cam: (u) => ({ p: lv([3.4, 1.5, 7.0], [1.4, 1.6, 6.2], ez(u)), l: [0.5, 0.9, 3.6], fov: 42 }), keep: true, render: (t, c) => <><Town t={t} tod={0.4} />
+  { id: "money", at: ST[8], off: O.town, poses: [FP([0.6, 0.8, 3.6], 1.3, 0.4, 0.15, 0.4)], cam: (u) => ({ p: lv([3.4, 1.5, 7.0], [1.4, 1.6, 6.2], ez(u)), l: [0.5, 0.9, 3.6], fov: 42 }), keep: true, render: (t, c) => <><Town t={t} tod={0.4} />
       <Letters t={t} from={[-18, 10, 16]} to={[0.6, 1.6, 3.4]} n={50} seed={8} />
       <group position={[0.6, 0.28, 3.6]}><CoinJar t={t} t0={ST[8] + 0.2} /></group>
       {ch("tA", "tourA", t, [-2.6, 0.28, 4.0], c, 21, K([[0, "happy"]]))}{ch("tD", "tourD", t, [4.0, 0, 6.2], c, 24, K([[0, "smile"]]))}{ch("mg", "mgr", t, [-1.2, 0.28, 2.6], c, 25, K([[0, "relieved"]]))}</> },
   { id: "home", at: ST[8] + 2.8, off: O.town, cam: (_u, t) => { const uu = clamp((t - (ST[8] + 2.8)) / 2.0); const x = 7.6 - uu * 5.4, z = 5.5 - uu * 0.4; return { p: [x + 2.6, 1.0, z + 3.6], l: [x - 0.4, 0.55, z], fov: 40 }; }, keep: true, render: (t, c) => { const u = clamp((t - (ST[8] + 2.8)) / 2.0); const x = 7.6 - u * 5.4, z = 5.5 - u * 0.4; return <><Town t={t} tod={0.4} />
       <Cat t={t} p={[x, 0, z]} ry={-PI / 2 + 0.2} scale={1.6} pose={u < 1 ? "walk" : "sit"} walk={(t * 1.1) % 1} mood="happy" bandage seed={3} />
       {ch("mg", "mgr", t, [0.6, 0.28, 3.2], c, 25, K([[0, "relieved"], [ST[8] + 4.5, "happy"]]), { pose: "cheer" })}{ch("tB", "tourB", t, [-3.2, 0.28, 3.6], c, 22, K([[0, "happy"]]))}{ch("tC", "tourC", t, [9.5, 0, 6.8], c, 23, K([[0, "smile"]]))}</>; } },
-  { id: "years", at: ST[9], off: O.town, views: [FR([0, 1.0, 6.6], 1.2, -0.4, 0.2, 0.4), FR([0, 1.0, 6.6], 1.2, 0.6, 0.15, 0.45)], cam: (u) => ({ p: lv([-2.8, 0.95, 5.2], [3.2, 1.8, 7.8], ez(u)), l: [0, 1.25, 1.8], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.45 + 0.4 * clamp((t - ST[9]) / (ST[10] - ST[9]))} /><Podium t={t} c={c} lie mood={t > ST[9] + 2.6 ? "sleepy" : "calm"} sash={false} at={SP} />
+  { id: "years", at: ST[9], off: O.town, poses: [FP([0, 1.0, 6.6], 1.2, -0.4, 0.2, 0.4), FP([0, 1.0, 6.6], 1.2, 0.6, 0.15, 0.45)], cam: (u) => ({ p: lv([-2.8, 0.95, 5.2], [3.2, 1.8, 7.8], ez(u)), l: [0, 1.25, 1.8], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.45 + 0.4 * clamp((t - ST[9]) / (ST[10] - ST[9]))} /><Podium t={t} c={c} lie mood={t > ST[9] + 2.6 ? "sleepy" : "calm"} sash={false} at={SP} />
       <Snow t={t} t0={ST[9]} leaf n={70} />{t > ST[9] + 2.4 ? <Snow t={t} t0={ST[9] + 2.4} n={100} /> : null}
       <Ph id="Lantern_01" p={[1.5, 0, 7.4]} h={0.4} emissive={0.8} />{[[-1.1, 7.6], [-0.7, 7.8], [-1.4, 7.3]].map(([x, z], i) => <Tree key={i} name="Flower_4_Clump" h={0.45} p={[x, 0, z]} ry={i} tint={["#c8a0b8", "#d8c070", "#e0d8c8"][i]} />)}</> },
-  { id: "vote", at: ST[10], off: O.town, views: [FR([-1.8, 1.2, 13.4], 1.6, 0.05, 0.12, 0.45), FR([-1.8, 1.2, 13.4], 1.6, -0.5, 0.15, 0.5)], cam: (u) => ({ p: lv([0.8, 1.9, 21.5], [-0.8, 1.7, 19.2], ez(u)), l: [-1.8, 1.15, 13.4], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} />
+  { id: "vote", at: ST[10], off: O.town, poses: [FP([-1.8, 1.2, 13.4], 1.6, 0.05, 0.12, 0.45), FP([-1.8, 1.2, 13.4], 1.6, -0.5, 0.15, 0.5)], cam: (u) => ({ p: lv([0.8, 1.9, 21.5], [-0.8, 1.7, 19.2], ez(u)), l: [-1.8, 1.15, 13.4], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} />
       {ch("vA", "voterA", t, [-3.2, 0, 11.6], c, 71, K([[0, "grin"]]))}{ch("vB", "voterB", t, [-1.8, 0, 10.9], c, 72, K([[0, "smile"]]))}{ch("vC", "voterC", t, [-0.4, 0, 11.6], c, 73, K([[0, "happy"]]))}
       <Ballot from={[-3.2, 1.3, 11.8]} to={[-1.92, 1.0, 13.8]} t={t} t0={ST[10] + 1.4} rot={0.3} /><Ballot from={[-1.8, 1.3, 11.1]} to={[-1.84, 1.012, 13.82]} t={t} t0={ST[10] + 2.6} rot={-0.4} /><Ballot from={[-0.4, 1.3, 11.8]} to={[-1.76, 1.024, 13.78]} t={t} t0={ST[10] + 3.8} rot={0.9} /></> },
-  { id: "myth", at: ST[11], off: O.town, views: [FR([-1.8, 1.3, 13.4], 1.4, 0.1, 0.12, 0.5), FR([-1.8, 1.3, 13.4], 1.4, 0.6, 0.1, 0.55)], cam: (u) => ({ p: lv([-0.4, 1.9, 18.2], [-1.2, 1.75, 17.0], ez(u)), l: [-1.8, 1.4, 13.4], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} mythT={ST[11] + 1.0} />
+  { id: "myth", at: ST[11], off: O.town, poses: [FP([-1.8, 1.3, 13.4], 1.4, 0.1, 0.12, 0.5), FP([-1.8, 1.3, 13.4], 1.4, 0.6, 0.1, 0.55)], cam: (u) => ({ p: lv([-0.4, 1.9, 18.2], [-1.2, 1.75, 17.0], ez(u)), l: [-1.8, 1.4, 13.4], fov: 38 }), render: (t, c) => <><Town t={t} tod={0.2} /><VoteStation t={t} c={c} mythT={ST[11] + 1.0} />
       {ch("vA", "voterA", t, [-3.2, 0, 11.6], c, 71, K([[0, "shock"]]))}{ch("vB", "voterB", t, [-1.8, 0, 10.9], c, 72, K([[0, "shock"], [ST[11] + 2.4, "embarrassed"]]), { pose: "shake" })}{ch("vC", "voterC", t, [-0.4, 0, 11.6], c, 73, K([[0, "shock"]]))}</> },
-  { id: "end", at: ST[12], off: O.town, views: [FR([0, 1.2, 6.6], 1.7, 0.1, 0.06, 0.4, 40, 0.5), FR([0, 1.2, 6.6], 1.7, -0.5, 0.1, 0.3, 40, 0.1)], cam: (u) => ({ p: lv([-1.4, 1.5, 12.0], [1.3, 1.7, 11.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.7} /><Podium t={t} c={c} mood="happy" at={SP} /><Crowd t={t} c={c} pose="idle" street /></> },
+  { id: "end", at: ST[12], off: O.town, poses: [FP([0, 1.2, 6.6], 1.7, 0.1, 0.06, 0.4, 40), FP([0, 1.2, 6.6], 1.7, -0.5, 0.1, 0.3, 40)], cam: (u) => ({ p: lv([-1.4, 1.5, 12.0], [1.3, 1.7, 11.4], ez(u)), l: [0.0, 1.9, 6.6], fov: 40 }), render: (t, c) => <><Town t={t} tod={0.7} /><Podium t={t} c={c} mood="happy" at={SP} /><Crowd t={t} c={c} pose="idle" street /></> },
 ];
 /** Rick's-style pacing: a new framing about every 2.5 s. Long static-world shots are split into pieces: same world, new framing (wide / closer / other side), one continuous camera path under each. */
 const VAR: { f: number; rot: number; fov: number; up: number }[] = [{ f: 1, rot: 0, fov: 1, up: 0 }, { f: 0.66, rot: 0.38, fov: 1, up: 0.05 }, { f: 0.9, rot: -0.42, fov: 0.88, up: 0.1 }];
 const SHOTS: Shot[] = (() => {
-  const out: Shot[] = [];
+  const out: Shot[] = []; let prevEnd: Cam | null = null; let prevOff = -1;
   SHOTS0.forEach((s, i) => {
     const end = SHOTS0[i + 1]?.at ?? ST_TOTAL; const d = end - s.at;
-    const vw = s.views; const n = s.keep || !vw ? 1 : Math.min(vw.length, d > 7.4 ? 3 : d > 4.8 ? 2 : 1); const pl = d / n;
-    for (let k = 0; k < n; k++) {
-      const at = s.at + (k * d) / n;
-      const cam = vw ? (_u: number, t: number) => vw[Math.min(k, vw.length - 1)](clamp((t - at) / pl)) : s.cam;
-      out.push({ id: k ? `${s.id}${k}` : s.id, at, off: s.off, cam, render: s.render });
-    }
+    let raw: (u: number, t: number) => Cam;
+    if (s.poses) {
+      const first = s.poses[0]; const near = prevEnd && prevOff === s.off && Math.hypot(prevEnd.p[0] - first.p[0], prevEnd.p[2] - first.p[2]) < 16;
+      const start = i === 0 ? first : near ? (prevEnd as Cam) : approach(first);
+      const f = camFromPoses(s.poses, start); raw = (u) => f(u);
+    } else raw = s.cam;
+    // glide: when the last camera is close by (same world), slide over from it instead of cutting
+    const glideFrom = prevEnd && prevOff === s.off && !s.poses ? prevEnd : null;
+    const cam = glideFrom ? (u: number, t: number) => { const g = clamp((t - s.at) / 1.2); const e = g * g * (3 - 2 * g); return g >= 1 ? raw(u, t) : mixCam(glideFrom, raw(u, t), e); } : raw;
+    out.push({ id: s.id, at: s.at, off: s.off, cam, render: s.render });
+    prevEnd = raw(1, end - 0.0001); prevOff = s.off;
   });
   return out;
 })();
@@ -232,7 +244,7 @@ export const StubbsVideo: React.FC = () => {
   const f = useCurrentFrame(); const { width, height } = useVideoConfig(); const t = f / FPS; const ok = useAssets();
   if (!ok) return <AbsoluteFill style={{ background: "#2a1c14" }} />;
   const si = shotIdx(t); const S = SHOTS[si]; const d = (SHOTS[si + 1]?.at ?? ST_TOTAL) - S.at; const s = t - S.at; const u = clamp(s / d);
-  const cam = S.cam(u, t); const ox = S.off; const jit = (a: number) => Math.sin(t * 0.9 + a) * 0.008;
+  const cam = S.cam(u, t); const ox = S.off; const jit = (_a: number) => 0;
   const p: V3 = [cam.p[0] + ox + jit(0), cam.p[1] + jit(1), cam.p[2] + jit(2)]; const l: V3 = [cam.l[0] + ox, cam.l[1] + jit(3) * 0.5, cam.l[2]];
   const focus = new THREE.Vector3(...p).distanceTo(new THREE.Vector3(...l)); const local: V3 = [p[0] - ox, p[1], p[2]];
   const content = S.render(t, local); const B = FOG[S.off];
@@ -241,7 +253,7 @@ export const StubbsVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: cam.fov, position: p }} gl={{ antialias: true }}>
-        <Rig p={p} l={l} fov={cam.fov} roll={(cam.roll ?? 0) + Math.sin(t * 0.6) * 0.004} />
+        <Rig p={p} l={l} fov={cam.fov} roll={0} />
         <color attach="background" args={[B.c]} /><fog attach="fog" args={[B.fog, B.n, B.f]} />
         <ShotAge.Provider value={s}><group position={[ox, 0, 0]} key={S.id}>{content}</group></ShotAge.Provider>
         <PostFX focus={Math.min(focus, 60)} range={Math.max(2.0, focus * 0.7)} bokeh={1.5} frame={f} grain={0.14} contrast={0.14} sat={0.16} />
