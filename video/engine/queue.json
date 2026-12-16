@@ -71,6 +71,14 @@
       "status": "queued",
       "approved": {},
       "youtube_id": null
+    },
+    {
+      "id": "elephant-koshik",
+      "project": "projects/elephant-koshik",
+      "date": "2026-12-16",
+      "status": "queued",
+      "approved": {},
+      "youtube_id": null
     }
   ]
 }

@@ -94,18 +94,20 @@ while ($true) {
         }
         if ((Test-Path $final) -and $ok) {
           $tag = "video-$($v.id)"
-          gh release edit $tag --draft=false 2>$null | Out-Null   # make sure it is public (a half-finished upload leaves a draft)
-          $assets = gh release view $tag --json assets --jq '[.assets[].name] | join(",")' 2>$null
-          $viewOk = $LASTEXITCODE
-          if ($viewOk -eq 0 -and $assets -notmatch "final.mp4") {
-            Log "uploading $($v.id) (release exists but has no video yet) ..."
-            gh release upload $tag $final (Join-Path $dir "cover.png") --clobber 2>&1 | Out-Null
-            gh release edit $tag --draft=false 2>&1 | Out-Null
-          }
-          if ($viewOk -ne 0 -and $null -eq $assets) {
-            Log "uploading $($v.id) to a GitHub release ..."
+          # does the release exist, and does it already hold final.mp4? (gh api works on every gh version)
+          $rj = gh api "repos/$repo/releases/tags/$tag" 2>$null
+          if ($LASTEXITCODE -ne 0 -or -not $rj) {
+            Log "uploading $($v.id) to a new GitHub release ..."
             gh release create $tag $final (Join-Path $dir "cover.png") --title "$($v.id)" --notes "Rendered by autopilot. Not posted yet." 2>&1 | Out-Null
-            Log "PUBLIC LINK: https://github.com/$repo/releases/download/$tag/final.mp4"
+            if ($LASTEXITCODE -eq 0) { Log "PUBLIC LINK: https://github.com/$repo/releases/download/$tag/final.mp4" } else { Log "UPLOAD FAILED for $($v.id) (will retry)" }
+          } else {
+            $names = @((($rj | ConvertFrom-Json).assets) | ForEach-Object { $_.name })
+            $isDraft = (($rj | ConvertFrom-Json).draft)
+            if ($names -notcontains "final.mp4") {
+              Log "uploading $($v.id) (release exists but has no video yet) ..."
+              gh release upload $tag $final (Join-Path $dir "cover.png") --clobber 2>&1 | Out-Null
+              if ($LASTEXITCODE -eq 0) { gh release edit $tag --draft=false 2>&1 | Out-Null; Log "PUBLIC LINK: https://github.com/$repo/releases/download/$tag/final.mp4" } else { Log "UPLOAD FAILED for $($v.id) (will retry)" }
+            } elseif ($isDraft) { gh release edit $tag --draft=false 2>&1 | Out-Null }
           }
         }
       } catch { Log "problem with $($v.id): $($_.Exception.Message)" }
