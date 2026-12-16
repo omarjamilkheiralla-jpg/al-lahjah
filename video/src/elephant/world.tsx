@@ -3,19 +3,26 @@ import React from "react";
 import { Bx, Cy, Sp, Glow, M, type V3 } from "../eiffel/kit";
 import { Env } from "../jar/pot";
 import { Ph } from "../showcase/ph";
-import { Tree } from "../tama/world";
+import { bake, texOf } from "../japan/models";
+import { memo } from "../eiffel/tex";
 import { rnd } from "../eiffel/tex";
 import { surf } from "../mincemeat/tx6";
 import { Land } from "../wojtek/world";
-import { Rocks, Tufts, Pines } from "../stubbs/world";
+import { Rocks, Tufts } from "../stubbs/world";
 import { sx9, bubKey } from "./tx9";
 
 const PI = Math.PI;
+const SPT: Record<string, { bark: string; leaf: string }> = { MapleTree: { bark: "MapleTree_Bark.jpg", leaf: "MapleTree_Leaves_BW.png" }, BirchTree: { bark: "BirchTree_Bark.jpg", leaf: "Leaves_BW.png" }, NormalTree: { bark: "MapleTree_Bark.jpg", leaf: "Leaves_BW.png" }, PineTree: { bark: "PineTree_Bark.jpg", leaf: "PineTree_Leaves.png" } };
+const tMat = (sp: string, leaf: boolean, tint: string) => memo(`etm${sp}${leaf}${tint}`, () => { const t = SPT[sp] ?? SPT.MapleTree; const m = new THREE.MeshStandardMaterial({ map: texOf(leaf ? t.leaf : t.bark) ?? null, roughness: 0.9, side: leaf ? THREE.DoubleSide : THREE.FrontSide, alphaTest: leaf ? 0.5 : 0, color: leaf ? tint : "#a08468" }); if (leaf) { m.emissive.set(tint); m.emissiveIntensity = 0.12; } return m; });
+/** a real tree model where every material group (bark / leaves) gets its own material */
+const Tree: React.FC<{ name: string; h: number; p: V3; ry: number; tint: string }> = ({ name, h, p, ry, tint }) => { const sp = name.split("_")[0]; return <group position={p} rotation={[0, ry, 0]}>{bake(name, h).map((part, i) => { const ms = part.kinds.map((k) => tMat(sp, k === "leaf" || k === "flower" || k === "grass", tint)); return <mesh key={i} geometry={part.geo} material={ms.length > 1 ? ms : ms[0]} castShadow />; })}</group>; };
 const mat = (c: string, rough = 0.6) => M(c, null, rough, undefined, 1, {});
 export const ELE_TEX = ["dry_ground_rocks", "grass_ground", "gravel_embedded_concrete", "weathered_planks", "floor_tiles_06", "wood_floor_worn", "brown_planks_03", "stony_dirt_path", "rocky_terrain", "grey_stone_path", "stone_wall", "mossy_rock", "painted_plaster_wall", "white_plaster_02", "laminate_floor_02", "red_brick_03", "concrete_floor_worn_001", "rubber_tiles", "wood_planks_dirt", "stone_tiles_02"];
 export const ELE_PH = ["boulder_01", "rock_07", "rock_09", "rock_moss_set_01", "rock_moss_set_02", "fern_02", "modular_chainlink_fence", "painted_wooden_bench", "street_lamp_01", "street_lamp_02", "wooden_picnic_table", "wooden_bucket_01", "wooden_bucket_02", "tree_stump_01", "tree_stump_02", "planter_box_01", "planter_box_02", "metal_trash_can", "wooden_crate_01", "wooden_crate_02", "SchoolChair_01", "WoodenTable_01", "WoodenTable_02", "Television_01", "desk_lamp_arm_01", "portable_cassette_player", "binoculars", "binder_notebook", "potted_plant_02", "potted_plant_04", "steel_frame_shelves_01", "wooden_bookshelf_worn", "hanging_picture_frame_01", "hanging_picture_frame_02", "alarm_clock_01", "Megaphone_01", "large_iron_gate", "Barrel_01", "cardboard_box_01", "dead_tree_trunk", "book_encyclopedia_set_01", "boombox"];
 
 /** speech bubble (billboard on the camera's yaw) */
+/** conifers and birches with natural greens (the shared Pines look dark red in daylight) */
+const Forest: React.FC<{ n: number; x0: number; x1: number; z0: number; z1: number; seed: number; h?: [number, number] }> = ({ n, x0, x1, z0, z1, seed, h = [8, 15] }) => { const r = rnd(seed); const nm = ["PineTree_1", "PineTree_2", "PineTree_3", "BirchTree_1", "PineTree_1", "BirchTree_2"]; const tn = ["#4e8e56", "#3f7c4c", "#5a9a5e", "#487f50"]; return <>{Array.from({ length: n }, (_, i) => <Tree key={i} name={nm[i % nm.length]} h={h[0] + r() * (h[1] - h[0])} p={[x0 + r() * (x1 - x0), 0, z0 + r() * (z1 - z0)]} ry={r() * 6} tint={nm[i % nm.length].startsWith("Birch") ? "#7fb260" : tn[i % tn.length]} />)}</>; };
 export const Bubble: React.FC<{ word: string; p: V3; c: V3; s?: number; pop?: number; }> = ({ word, p, c, s = 1, pop = 1 }) => {
   const yaw = Math.atan2(c[0] - p[0], c[2] - p[2]); const k = Math.min(1, Math.max(0, pop)); const ov = k < 1 ? 1 + 0.25 * Math.sin(k * PI) : 1; const sc = s * k * ov; if (sc <= 0.001) return null;
   return <group position={p} rotation={[0, yaw, 0]} scale={[sc, sc, sc]}><mesh renderOrder={5}><planeGeometry args={[1.28, 0.6]} /><meshBasicMaterial map={sx9(bubKey(word))} transparent alphaTest={0.05} depthWrite={false} toneMapped={false} /></mesh></group>;
@@ -51,7 +58,7 @@ export const Zoo: React.FC<{ t: number; tod?: number }> = ({ t, tod = 0 }) => {
       {/* hay heap: layered tufts */}
       <Tufts n={5} x0={-11} x1={-9} z0={6} z1={8} seed={35} per={14} tints={["#d8c070", "#c8aa58", "#e6d088"]} />
       {/* trees in the yard and around */}
-      <Pines n={34} x0={-90} x1={90} z0={-70} z1={-24} seed={41} h={[8, 15]} /><Pines n={16} x0={-70} x1={70} z0={24} z1={44} seed={42} h={[8, 13]} /><Pines n={6} x0={-20} x1={-14} z0={-12} z1={-6} seed={43} h={[7, 10]} /><Pines n={5} x0={14} x1={20} z0={-12} z1={-7} seed={44} h={[7, 10]} />
+      <Forest n={34} x0={-90} x1={90} z0={-70} z1={-24} seed={41} h={[8, 15]} /><Forest n={16} x0={-70} x1={70} z0={24} z1={44} seed={42} h={[8, 13]} /><Forest n={6} x0={-20} x1={-14} z0={-12} z1={-6} seed={43} h={[7, 10]} /><Forest n={5} x0={14} x1={20} z0={-12} z1={-7} seed={44} h={[7, 10]} />
       {Array.from({ length: 18 }, (_, i) => <Ph key={i} id="fern_02" h={0.5 + (i % 4) * 0.12} p={[-30 + i * 3.6 + (i % 3), 0, -11 - (i % 4) * 1.6]} r={i} />)}
       <Tufts n={60} x0={-60} x1={60} z0={-20} z1={-10} seed={37} /><Tufts n={30} x0={-60} x1={60} z0={21} z1={34} seed={38} per={8} />
       {/* low stone wall + steel rail fence between yard and visitors */}

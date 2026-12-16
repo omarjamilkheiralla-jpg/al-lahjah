@@ -36,3 +36,10 @@
 3. Run `tools/qa.py video` and `audio` on the finished file; run `tools/motion_check.py`.
 4. Run `tools/gemini_watch.py` (picture + sound review), write every finding into this log, fix, re-render, repeat until the review has no real problems.
 5. Never push a stamp while a render is running.
+
+## Models and world (added 2026-12-16, elephant video)
+- Trees looked dark red/brown ("dead") because `Tree` in `src/tama/world.tsx` paints a whole baked part with ONE material (the first kind = bark). RULE: use `Tree` from `src/elephant/world.tsx` (material array, bark + leaves) for real green trees; keep tints muted (neon otherwise).
+- Elephant stood half-buried: the model origin is not at the feet. RULE: after loading any new model, render it next to a ground plane in a side view before using it (`LIFT` in `src/elephant/realelephant.tsx`).
+- A test composition without `delayRender` renders blank: a test artefact, not a code error. RULE: add `useDelayRender` to every test composition that loads assets.
+- People stood between the camera and the subject (face filling the frame). RULE: put bystanders behind the visitor rail or beside the subject, outside the camera cone (rule 30).
+- The autopilot used `gh release view --json`, which failed silently, so an existing release never got its final.mp4 (Stubbs). RULE: use `gh api repos/.../releases/tags/<tag>` and check the asset list.
