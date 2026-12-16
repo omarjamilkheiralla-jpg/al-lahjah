@@ -1,6 +1,8 @@
 import { WojtekVideo, WojtekThumb, WJ_TOTAL, FPS as WJ_FPS } from "./wojtek/WojtekVideo";
 import { StubbsVideo, StubbsThumb, ST_TOTAL, FPS as ST_FPS } from "./stubbs/StubbsVideo";
 import { CatTest } from "./stubbs/CatTest";
+import { ElephantTest } from "./elephant/ElephantTest";
+import { ElephantVideo, ElephantThumb, ST_TOTAL as EL_TOTAL, FPS as EL_FPS } from "./elephant/ElephantVideo";
 import { BearTest } from "./wojtek/BearTest";
 import { MincemeatVideo, MincemeatThumb, MM_TOTAL, FPS as MM_FPS } from "./mincemeat/MincemeatVideo";
 import { SvalbardVideo, SvalbardThumb, SV_TOTAL, FPS as SV_FPS } from "./svalbard/SvalbardVideo";
@@ -90,7 +92,10 @@ export const Root: React.FC = () => {
       <Composition id="WojtekVideo" component={WojtekVideo} durationInFrames={Math.ceil(WJ_TOTAL * WJ_FPS)} fps={WJ_FPS} width={1080} height={1920} />
       <Composition id="WojtekThumb" component={WojtekThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="StubbsVideo" component={StubbsVideo} durationInFrames={Math.ceil(ST_TOTAL * ST_FPS)} fps={ST_FPS} width={1080} height={1920} />
+      <Composition id="ElephantVideo" component={ElephantVideo} durationInFrames={Math.ceil(EL_TOTAL * EL_FPS)} fps={EL_FPS} width={1080} height={1920} />
+      <Composition id="ElephantThumb" component={ElephantThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="StubbsThumb" component={StubbsThumb} durationInFrames={2} fps={30} width={1080} height={1920} />
+      <Composition id="ElephantTest" component={ElephantTest} durationInFrames={2} fps={30} width={1800} height={600} defaultProps={{ debug: true, view: "side" }} />
       <Composition id="CatTest" component={CatTest} durationInFrames={2} fps={30} width={1600} height={500} defaultProps={{ view: "side" }} />
       <Composition id="BearTest" component={BearTest} durationInFrames={2} fps={30} width={1080} height={1920} />
       <Composition id="MincemeatVideo" component={MincemeatVideo} durationInFrames={Math.ceil(MM_TOTAL * MM_FPS)} fps={MM_FPS} width={1080} height={1920} />
