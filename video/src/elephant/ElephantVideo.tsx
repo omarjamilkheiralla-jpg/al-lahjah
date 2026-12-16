@@ -63,7 +63,7 @@ const camFromPoses = (poses: Cam[], start: Cam) => (u: number): Cam => {
   if (loc < MOVE) { const q = loc / MOVE; const e = q * q * q * (q * (6 * q - 15) + 10); return mixCam(from, to, e); }
   return creep(to, CREEP * ((loc - MOVE) / (1 - MOVE)));
 };
-type Shot = { id: string; at: number; off: number; cam: (u: number, t: number) => Cam; render: (t: number, c: V3) => React.ReactNode; poses?: Cam[]; keep?: boolean };
+type Shot = { id: string; at: number; off: number; cam: (u: number, t: number) => Cam; render: (t: number, c: V3) => React.ReactNode; poses?: Cam[]; keep?: boolean; exact?: boolean };
 
 /* ---- looks ---- */
 const mk = (name: string, base: string, o: any) => { if (!LOOKS[name]) LOOKS[name] = { ...(LOOKS as any)[base], ...o, toon: true }; };
@@ -99,11 +99,11 @@ const zooPeople = (t: number, c: V3, keys?: Record<string, string>) => <>
   {ch("dad", "dadA", t, [-4.2, 0, 16.3], c, 34, K([[0, "happy"]]), { pose: "idle" })}
 </>;
 const SHOTS0: Shot[] = [
-  { id: "hook", at: 0, off: O.zoo, poses: [FP(HEAD, 1.9, -0.45, 0.04, 0.6), FP([1.0, 2.0, 3.8], 4.0, 0.1, 0.08, 0.5, 44)], cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} /><Ele t={t} c={c} mouth={clamp((t - 0.2) / 0.5)} />
-      <Bubble word="ANNYONG" p={BUB(0.4, 2.5)} c={c} s={1.7} pop={clamp((t - 0.7) / 0.3) * (1 - clamp((t - 4.2) / 0.3))} /><SoundRings p={MOUTHP} t={t} t0={0.7} dir={[0.4, 0, 1]} /><SoundRings p={MOUTHP} t={t} t0={2.2} dir={[0.4, 0, 1]} />
+  { id: "hook", at: 0, off: O.zoo, poses: [FP([1.0, 2.0, 3.8], 3.4, -0.5, 0.05, 0.55, 42), FP(HEAD, 1.9, -0.45, 0.04, 0.6)], exact: true, cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} /><Ele t={t} c={c} mouth={clamp((t - 0.1) / 0.4)} />
+      <Bubble word="ANNYONG" p={HEAD} dx={0} dy={2.2} c={c} s={1.3} pop={clamp((t - 0.7) / 0.3) * (1 - clamp((t - 4.2) / 0.3))} /><SoundRings p={MOUTHP} t={t} t0={0.7} dir={[0.4, 0, 1]} /><SoundRings p={MOUTHP} t={t} t0={2.2} dir={[0.4, 0, 1]} />
       {zooPeople(t, c, { k: "grin", kid: "shock" })}</> },
   { id: "words", at: ST[1], off: O.zoo, poses: [FP([1.0, 2.0, 3.8], 4.2, 0.3, 0.1, 0.55, 42), FP([1.2, 2.0, 3.8], 3.4, -0.4, 0.08, 0.5, 42)], cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} /><Ele t={t} c={c} mouth={0.8 + 0.2 * Math.sin(t * 5)} />
-      <Bubble word="SIT" p={BUB(1.2, 2.7)} c={c} s={1.4} pop={WORDS_T(t, ST[1] + 0.6, 1.4)} /><Bubble word="NO" p={BUB(-1.0, 3.0)} c={c} s={1.4} pop={WORDS_T(t, ST[1] + 2.0, 1.4)} /><Bubble word="GOOD" p={BUB(0.6, 3.2)} c={c} s={1.4} pop={WORDS_T(t, ST[1] + 3.4, 1.6)} />
+      <Bubble word="SIT" p={HEAD} dx={0.9} dy={2.3} c={c} s={1.1} pop={WORDS_T(t, ST[1] + 0.6, 1.4)} /><Bubble word="NO" p={HEAD} dx={-0.4} dy={2.6} c={c} s={1.1} pop={WORDS_T(t, ST[1] + 2.0, 1.4)} /><Bubble word="GOOD" p={HEAD} dx={0.5} dy={2.9} c={c} s={1.1} pop={WORDS_T(t, ST[1] + 3.4, 1.6)} />
       <SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[1] + 0.6} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[1] + 2.0} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[1] + 3.4} />
       {zooPeople(t, c, { k: "worried", kid: "grin" })}</> },
   { id: "name", at: ST[2], off: O.zoo, poses: [FP([-3, 1.6, 16], 3.4, -0.9, 0.2, 0.45, 42), FP([0, 1.8, 16], 3.0, 0.5, 0.1, 0.45, 42)], cam: () => ({ p: [-8, 2.4, 24], l: [0, 1.5, 6], fov: 42 }), render: (t, c) => <><Zoo t={t} /><Ele t={t} c={c} p={[2, 0, 1]} face={[8, 0, 20]} />
@@ -114,7 +114,7 @@ const SHOTS0: Shot[] = [
       <group position={[-6.5, 1.5, 6]} rotation={[0, 0.5, 0]}><Bx g={[2.4, 1.6, 0.12]} p={[0, 0, 0]} m={surf("weathered_planks", 2, 1.2, "#b89868", 0.9)} />{Array.from({ length: 7 }, (_, i) => t - ST[3] > 0.6 + i * 0.5 ? <Bx key={i} g={[0.07, 0.8, 0.05]} p={[-0.9 + i * 0.3, 0, 0.09]} m={mat("#2a1c10", 0.6)} /> : null)}</group></> },
   { id: "answer", at: ST[4], off: O.zoo, poses: [FP([-1.6, 1.7, 6.4], 3.2, 0.3, 0.1, 0.5, 42), FP([1.5, 2.1, 3.8], 2.8, 0.25, 0.06, 0.55, 40)], cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} /><Ele t={t} c={c} face={[-2.2, 0, 8]} mouth={clamp((t - ST[4] - 3.6) / 0.5)} />
       {ch("kpA", "keeperA", t, [-4.6, 0, 7.4], c, 31, K([[0, "smile"], [ST[4] + 3.4, "shock"]]), { pose: t - ST[4] < 2.6 ? "point" : "idle" })}<Bubble word="HELLO" p={[-4.6, 3.2, 7.4]} c={c} s={1.2} pop={WORDS_T(t, ST[4] + 0.8, 1.8)} />
-      <Bubble word="ANNYONG" p={BUB(0.6, 2.5)} c={c} s={1.6} pop={WORDS_T(t, ST[4] + 3.8, 1.2)} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[4] + 3.8} /></> },
+      <Bubble word="ANNYONG" p={HEAD} dx={0} dy={2.5} c={c} s={1.3} pop={WORDS_T(t, ST[4] + 3.8, 1.2)} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[4] + 3.8} /></> },
   { id: "trunk", at: ST[5], off: O.zoo, poses: [FP(HEAD, 1.7, -0.45, 0.03, 0.55, 38), FP([1.6, 2.0, 3.8], 2.0, -0.9, 0.05, 0.62, 36)], cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} /><Ele t={t} c={c} mouth={clamp((t - ST[5]) / 0.6)} />
       <SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[5] + 1.2} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[5] + 2.4} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[5] + 3.4} /></> },
   { id: "lab", at: ST[6], off: O.lab, poses: [FP([0, 1.6, 0.5], 4.0, 0.0, 0.2, 0.5, 46), FP([0, 1.6, 0.5], 4.4, 0.7, 0.15, 0.5, 46)], cam: () => ({ p: [0, 3, 8], l: [0, 1.5, 0], fov: 46 }), render: (t, c) => <><Lab t={t} />
@@ -124,9 +124,9 @@ const SHOTS0: Shot[] = [
   { id: "throat", at: ST[7], off: O.lab, poses: [FP([-2.6, 3.2, -6.7], 3.0, 0.1, 0.0, 0.55, 40), FP([-2.6, 3.0, -6.7], 3.0, 0.4, 0.0, 0.55, 40)], cam: () => ({ p: [0, 3, 8], l: [0, 1.5, 0], fov: 46 }), render: (t, c) => <><Lab t={t} />{ch("sci", "sci", t, [-0.1, 0, -5.4], c, 80, K([[0, "think"]]), { pose: "point" })}</> },
   { id: "bars", at: ST[8], off: O.lab, poses: [FP([2.8, 3.2, -6.7], 3.0, -0.1, 0.0, 0.55, 40), FP([2.8, 3.0, -6.7], 3.0, -0.4, 0.0, 0.55, 40)], cam: () => ({ p: [0, 3, 8], l: [0, 1.5, 0], fov: 46 }), render: (t, c) => <><Lab t={t} />{ch("sci", "sci", t, [5.5, 0, -5.2], c, 80, K([[0, "smile"]]), { pose: "idle" })}</> },
   { id: "bond", at: ST[9], off: O.zoo, poses: [FP([0.6, 1.8, 4.8], 2.4, 0.35, 0.08, 0.6, 38), FP([0.8, 1.7, 4.6], 3.4, -0.3, 0.1, 0.55, 40)], cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} tod={0.25} /><Ele t={t} c={c} face={[-3.6, 0, 7.4]} />
-      {ch("kpA", "keeperA", t, [-3.6, 0, 7.4], c, 31, K([[0, "smile"], [ST[9] + 3, "happy"]]), { pose: t - ST[9] > 3.4 ? "cheer" : "idle" })}<Bubble word="?" p={BUB(0.6, 2.6)} c={c} s={1.4} pop={WORDS_T(t, ST[9] + 0.6, 2.6)} /></> },
-  { id: "end", at: ST[10], off: O.zoo, poses: [FP([1.0, 2.4, 3.8], 4.6, -0.2, 0.08, 0.5, 44), FP(HEAD, 1.9, -0.45, 0.04, 0.6)], cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} tod={0.35} /><Ele t={t} c={c} mouth={clamp((t - ST[10] - 0.4) / 0.5)} />
-      {["HELLO", "SIT", "NO", "LIE DOWN", "GOOD"].map((w, i) => <Bubble key={w} word={w} p={BUB(-2.6 + i * 1.5, 2.9 + (i % 2) * 1.2)} c={c} s={1.6} pop={clamp((t - (ST[10] + 1.0 + i * 0.55)) / 0.3)} />)}
+      {ch("kpA", "keeperA", t, [-3.6, 0, 7.4], c, 31, K([[0, "smile"], [ST[9] + 3, "happy"]]), { pose: t - ST[9] > 3.4 ? "cheer" : "idle" })}<Bubble word="?" p={HEAD} dx={0.6} dy={2.6} c={c} s={1.4} pop={WORDS_T(t, ST[9] + 0.6, 2.6)} /></> },
+  { id: "end", at: ST[10], off: O.zoo, poses: [FP([1.0, 2.1, 3.8], 4.0, -0.25, 0.08, 0.5, 44), FP([1.0, 2.0, 3.8], 3.4, -0.5, 0.05, 0.55, 42)], exact: true, cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} tod={0.35} /><Ele t={t} c={c} mouth={clamp((t - ST[10] - 0.4) / 0.5)} />
+      {["HELLO", "SIT", "NO", "LIE DOWN", "GOOD"].map((w, i) => <Bubble key={w} word={w} p={HEAD} dx={-1.3 + i * 0.65} dy={2.4 + (i % 2) * 0.9} c={c} s={1.15} pop={clamp((t - (ST[10] + 1.0 + i * 0.55)) / 0.3)} />)}
       {zooPeople(t, c, { k: "smile", kid: "happy" })}</> },
 ];
 
@@ -140,7 +140,7 @@ const SHOTS: Shot[] = (() => {
     if (s.poses) {
       const rot = (c: Cam, a: number, m: number, dy = 1): Cam => { const dx = c.p[0] - c.l[0], dz = c.p[2] - c.l[2]; const co = Math.cos(a), si = Math.sin(a); return { p: [c.l[0] + (dx * co - dz * si) * m, c.l[1] + (c.p[1] - c.l[1]) * dy, c.l[2] + (dx * si + dz * co) * m] as V3, l: c.l, fov: c.fov }; };
       // zoom after zoom: a new move (out, in, swing) about every 2.6 s, always gliding
-      const base = s.poses; const want = Math.max(base.length, Math.round(d / 2.6)); const ps: Cam[] = [];
+      const base = s.poses; const want = s.exact ? base.length : Math.max(base.length, Math.round(d / 2.6)); const ps: Cam[] = [];
       for (let k = 0; k < want; k++) { const b = base[k % base.length]; const ph = k % 4; ps.push(ph === 0 ? b : ph === 1 ? rot(b, 0.35, 1.7, 1.15) : ph === 2 ? rot(b, -0.3, 0.72, 0.95) : rot(b, 0.18, 1.2, 1.05)); }
       
       const first = ps[0]; const start = i === 0 ? first : first;
@@ -205,11 +205,11 @@ export const ElephantVideo: React.FC = () => {
       <Captions t={t} />
       <Audio src={staticFile("elephant/narration.wav")} volume={1.3} />
       <Audio src={staticFile("music_cc0/field_of_dreams.mp3")} volume={duck} loop />
-      <Audio src={staticFile("japan/real_sfx/birds_morning_874864.mp3")} volume={(fr) => (zone(fr / FPS) === O.zoo ? 0.12 : 0)} loop />
+      <Audio src={staticFile("japan/real_sfx/birds_morning_874864.mp3")} volume={(fr) => (zone(fr / FPS) === O.zoo ? 0.2 : 0)} loop />
       <Audio src={staticFile("japan/real_sfx/wind_forest_854010.mp3")} volume={(fr) => (zone(fr / FPS) === O.zoo ? 0.07 : 0)} loop />
       {/* the elephant's words: deep synthesised voice (original), tied to the speech bubbles */}
-      {[["annyong", 0.7], ["sit", 0], ["annyong", 0]].slice(0, 1).map(([w, at]) => <Sequence key={`w${w}${at}`} from={Math.round((at as number) * FPS)} layout="none"><Audio src={staticFile(`elephant/word_${w}.wav`)} volume={0.55} /></Sequence>)}
-      {[["anja", ST[1] + 0.6], ["aniya", ST[1] + 2.0], ["choah", ST[1] + 3.4], ["annyong", ST[4] + 3.8]].map(([w, at]) => <Sequence key={`w${w}${at}`} from={Math.round((at as number) * FPS)} layout="none"><Audio src={staticFile(`elephant/word_${w}.wav`)} volume={0.55} /></Sequence>)}
+      {[["annyong", 0.7], ["sit", 0], ["annyong", 0]].slice(0, 1).map(([w, at]) => <Sequence key={`w${w}${at}`} from={Math.round((at as number) * FPS)} layout="none"><Audio src={staticFile(`elephant/word_${w}.wav`)} volume={0.42} /></Sequence>)}
+      {[["anja", ST[1] + 0.6], ["aniya", ST[1] + 2.0], ["choah", ST[1] + 3.4], ["annyong", ST[4] + 3.8]].map(([w, at]) => <Sequence key={`w${w}${at}`} from={Math.round((at as number) * FPS)} layout="none"><Audio src={staticFile(`elephant/word_${w}.wav`)} volume={0.42} /></Sequence>)}
       {[["annyong", 0], ["anja", 1], ["aniya", 2], ["nuo", 3], ["choah", 4]].map(([w, i]) => <Sequence key={`e${w}`} from={Math.round((ST[10] + 1.0 + (i as number) * 0.55) * FPS)} layout="none"><Audio src={staticFile(`elephant/word_${w}.wav`)} volume={0.5} /></Sequence>)}
       <Sequence from={Math.round((ST[5] + 1.2) * FPS)} layout="none"><Audio src={staticFile("elephant/rumble.wav")} volume={0.35} /></Sequence>
       <Sequence from={Math.round((ST[4] + 3.0) * FPS)} layout="none"><Audio src={staticFile("elephant/trumpet.wav")} volume={0.12} /></Sequence>

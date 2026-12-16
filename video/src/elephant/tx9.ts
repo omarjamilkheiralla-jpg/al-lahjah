@@ -47,8 +47,8 @@ const bubble = (txt: string, w = 640, h = 300) => () => cv(w, h, (g, W, H) => {
   outlined(g, txt, W / 2, y + bh / 2 + 4, txt.length > 8 ? 84 : 112, "#2a2a30", "rgba(255,255,255,0)");
 }, false);
 const daySky = () => cv(2048, 1024, (g, W, H) => {
-  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#3f86d0"); gr.addColorStop(0.35, "#7ab4e6"); gr.addColorStop(0.5, "#cfe6f4"); gr.addColorStop(0.52, "#dcecdc"); gr.addColorStop(1, "#9cb890"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  const r = rnd(77); for (let i = 0; i < 46; i++) { const x = r() * W, y = H * (0.18 + r() * 0.3), s = 80 + r() * 190; for (let k = 0; k < 9; k++) { const gx = x + (r() - 0.5) * s * 1.4, gy = y + (r() - 0.5) * s * 0.25, rr = s * (0.25 + r() * 0.3); const rg = g.createRadialGradient(gx, gy, 0, gx, gy, rr); rg.addColorStop(0, "rgba(255,255,255,0.55)"); rg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = rg; g.beginPath(); g.ellipse(gx, gy, rr * 1.5, rr * 0.55, 0, 0, 7); g.fill(); } }
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#3f86d0"); gr.addColorStop(0.35, "#7ab4e6"); gr.addColorStop(0.5, "#a8cce6"); gr.addColorStop(0.52, "#a8c4a8"); gr.addColorStop(1, "#7a9a70"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const r = rnd(77); for (let i = 0; i < 46; i++) { const x = r() * W, y = H * (0.08 + r() * 0.22), s = 80 + r() * 190; for (let k = 0; k < 9; k++) { const gx = x + (r() - 0.5) * s * 1.4, gy = y + (r() - 0.5) * s * 0.25, rr = s * (0.25 + r() * 0.3); const rg = g.createRadialGradient(gx, gy, 0, gx, gy, rr); rg.addColorStop(0, "rgba(255,255,255,0.4)"); rg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = rg; g.beginPath(); g.ellipse(gx, gy, rr * 1.5, rr * 0.55, 0, 0, 7); g.fill(); } }
 }, false);
 const WORDS = ["ANNYONG", "HELLO", "SIT", "NO", "GOOD", "LIE DOWN", "?"];
 Object.assign(T, {

@@ -44,5 +44,5 @@ export const RealElephant: React.FC<{ t: number; p?: V3; ry?: number; scale?: nu
   if (trunkRot) { ["Bone012", "Bone013", "Bone014"].forEach((n, i) => { const b = root.getObjectByName(n); if (b && trunkRot[i]) { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...trunkRot[i])); b.quaternion.multiply(q); } }); }
   root.updateMatrixWorld(true);
   if (log) { const o: any = {}; ["Bone003", "Bone012", "Bone013", "Bone014"].forEach((n) => { const b = root.getObjectByName(n); if (b) { const w = new THREE.Vector3(); b.getWorldPosition(w); o[n] = [+w.x.toFixed(2), +w.y.toFixed(2), +w.z.toFixed(2)]; } }); const box = new THREE.Box3().setFromObject(root); console.warn("ELELOG " + log + " " + JSON.stringify(o) + " box " + JSON.stringify([box.min.toArray().map((x) => +x.toFixed(2)), box.max.toArray().map((x) => +x.toFixed(2))])); }
-  return <group position={[p[0], p[1] + LIFT * scale, p[2]]} rotation={[0, ry, 0]} scale={scale}><primitive object={root} /></group>;
+  return <group position={[p[0], p[1] + LIFT * scale, p[2]]} rotation={[0.012 * Math.sin(t * 1.3), ry, 0.016 * Math.sin(t * 0.9 + 1)]} scale={scale * (1 + 0.006 * Math.sin(t * 2.2))}><primitive object={root} /></group>;
 };

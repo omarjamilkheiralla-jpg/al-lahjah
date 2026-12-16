@@ -23,8 +23,8 @@ export const ELE_PH = ["boulder_01", "rock_07", "rock_09", "rock_moss_set_01", "
 /** speech bubble (billboard on the camera's yaw) */
 /** conifers and birches with natural greens (the shared Pines look dark red in daylight) */
 const Forest: React.FC<{ n: number; x0: number; x1: number; z0: number; z1: number; seed: number; h?: [number, number] }> = ({ n, x0, x1, z0, z1, seed, h = [8, 15] }) => { const r = rnd(seed); const nm = ["PineTree_1", "PineTree_2", "PineTree_3", "BirchTree_1", "PineTree_1", "BirchTree_2"]; const tn = ["#4e8e56", "#3f7c4c", "#5a9a5e", "#487f50"]; return <>{Array.from({ length: n }, (_, i) => <Tree key={i} name={nm[i % nm.length]} h={h[0] + r() * (h[1] - h[0])} p={[x0 + r() * (x1 - x0), 0, z0 + r() * (z1 - z0)]} ry={r() * 6} tint={nm[i % nm.length].startsWith("Birch") ? "#7fb260" : tn[i % tn.length]} />)}</>; };
-export const Bubble: React.FC<{ word: string; p: V3; c: V3; s?: number; pop?: number; }> = ({ word, p, c, s = 1, pop = 1 }) => {
-  const yaw = Math.atan2(c[0] - p[0], c[2] - p[2]); const k = Math.min(1, Math.max(0, pop)); const ov = k < 1 ? 1 + 0.25 * Math.sin(k * PI) : 1; const sc = s * k * ov; if (sc <= 0.001) return null;
+export const Bubble: React.FC<{ word: string; p: V3; c: V3; s?: number; pop?: number; dx?: number; dy?: number }> = ({ word, p: p0, c, s = 1, pop = 1, dx = 0, dy = 0 }) => {
+  const yaw0 = Math.atan2(c[0] - p0[0], c[2] - p0[2]); const p: V3 = [p0[0] + Math.cos(yaw0) * dx, p0[1] + dy, p0[2] - Math.sin(yaw0) * dx]; const yaw = Math.atan2(c[0] - p[0], c[2] - p[2]); const k = Math.min(1, Math.max(0, pop)); const ov = k < 1 ? 1 + 0.25 * Math.sin(k * PI) : 1; const sc = s * k * ov; if (sc <= 0.001) return null;
   return <group position={p} rotation={[0, yaw, 0]} scale={[sc, sc, sc]}><mesh renderOrder={5}><planeGeometry args={[1.28, 0.6]} /><meshBasicMaterial map={sx9(bubKey(word))} transparent alphaTest={0.05} depthWrite={false} toneMapped={false} /></mesh></group>;
 };
 /** rings of sound that leave a point */
@@ -42,7 +42,7 @@ export const Zoo: React.FC<{ t: number; tod?: number }> = ({ t, tod = 0 }) => {
   const trees = React.useMemo(() => { const r = rnd(21); const names = ["MapleTree_1", "NormalTree_1", "BirchTree_1", "MapleTree_2", "NormalTree_2", "BirchTree_2"]; const tints = ["#9ac060", "#7ab050", "#b0cc70", "#8ab858", "#6aa048", "#a8c868"]; const L: { n: string; h: number; p: V3; ry: number; tint: string }[] = []; for (let i = 0; i < 40; i++) { const z = -26 - r() * 40, x = -80 + r() * 160; const k = Math.floor(r() * names.length); L.push({ n: names[k], h: 7 + r() * 6, p: [x, 0, z], ry: r() * 6, tint: tints[k] }); } for (let i = 0; i < 18; i++) { const z = 22 + r() * 30, x = -70 + r() * 140; if (Math.abs(x) < 6 && z < 30) continue; const k = Math.floor(r() * names.length); L.push({ n: names[k], h: 7 + r() * 5, p: [x, 0, z], ry: r() * 6, tint: tints[k] }); } return L; }, []);
   return (
     <group>
-      <Env dusk={tod > 0.35 ? 1 : 0} /><mesh><sphereGeometry args={[900, 40, 24]} /><meshBasicMaterial map={sx9("daySky")} side={THREE.BackSide} fog={false} depthWrite={false} color={tod > 0.3 ? "#ffd8b8" : "#ffffff"} /></mesh><Glow p={[200, 330, -520]} s={110} c="#fff6dc" o={0.22} />
+      <Env dusk={tod > 0.35 ? 1 : 0} /><mesh><sphereGeometry args={[900, 40, 24]} /><meshBasicMaterial map={sx9("daySky")} side={THREE.BackSide} fog={false} depthWrite={false} color={tod > 0.3 ? "#ffd8b8" : "#ffffff"} /></mesh><Glow p={[200, 330, -520]} s={80} c="#fff6dc" o={0.12} />
       <Land kind="scotland" w={900} d={520} z0={-250} />
       <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.03, 1.4]}><planeGeometry args={[34, 26]} /><primitive object={dirt} attach="material" polygonOffset polygonOffsetFactor={-2} /></mesh>
       <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.035, 20.2]}><planeGeometry args={[110, 4.6]} /><primitive object={gravel} attach="material" polygonOffset polygonOffsetFactor={-3} /></mesh>

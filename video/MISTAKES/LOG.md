@@ -43,3 +43,12 @@
 - A test composition without `delayRender` renders blank: a test artefact, not a code error. RULE: add `useDelayRender` to every test composition that loads assets.
 - People stood between the camera and the subject (face filling the frame). RULE: put bystanders behind the visitor rail or beside the subject, outside the camera cone (rule 30).
 - The autopilot used `gh release view --json`, which failed silently, so an existing release never got its final.mp4 (Stubbs). RULE: use `gh api repos/.../releases/tags/<tag>` and check the asset list.
+
+## Gemini review of the elephant video, pass 1 (2026-12-16) - what was valid and what I changed
+- Hook: first 3.5 s was an extreme close-up of the head, trunk-in-mouth unreadable. FIX: hook opens on a medium profile shot (head, trunk, front legs), then pushes to the head. RULE: show the key act whole and in profile first.
+- Bubbles cut off at the screen edge ("ELLO") and stacked. FIX: smaller, closer to the head, two short rows. RULE: check bubble positions for every camera pose (frame edges).
+- Sky blown out / washed horizon. FIX: bluer horizon, weaker sun glow.
+- Elephant looked frozen. FIX: sway/breathing on the root (Idle animation is subtle).
+- Ending did not loop. FIX: last pose of the end shot = first pose of the hook.
+- Sound: synthetic elephant words judged harsh; ambient too quiet. FIX: words softer (0.42), birds louder. NOT fixed: real Koshik recordings (rights unknown).
+- Not acted on (Gemini hallucinated or taste): "T-pose frozen" legs (it is the Idle clip), "2D characters inside 3D" (this is our house style), bubble font "Arial" (it is Lilita One).
