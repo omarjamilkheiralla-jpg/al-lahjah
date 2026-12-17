@@ -223,11 +223,11 @@ export const ElephantVideo: React.FC = () => {
 export const ElephantThumb: React.FC = () => {
   OUT.k = 1.35; const { width, height } = useVideoConfig(); const ok = useAssets();
   if (!ok) return <AbsoluteFill style={{ background: "#2a1c14" }} />;
-  const t = 1; const p: V3 = [1.6, 2.1, 9.2]; const l: V3 = [0, 1.9, 4.7];
+  const t = 1; const cm = FP([1.0, 2.05, 3.8], 3.2, -0.5, 0.05, 0.6, 42); const p: V3 = cm.p; const l: V3 = cm.l;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <ThreeCanvas width={width} height={height} flat shadows camera={{ fov: 40, position: p }} gl={{ antialias: true }}>
-        <Rig p={p} l={l} fov={40} roll={0} /><color attach="background" args={["#cfe0ee"]} /><fog attach="fog" args={["#d8e4ec", 80, 700]} />
+        <Rig p={p} l={l} fov={42} roll={0} /><color attach="background" args={["#b8d4ea"]} /><fog attach="fog" args={["#bcd2e4", 90, 800]} />
         <Zoo t={t} /><Ele t={t} c={p} mouth={1} />
         <PostFX focus={5} range={3} bokeh={1.3} frame={0} grain={0.12} contrast={0.14} sat={0.18} />
       </ThreeCanvas>
