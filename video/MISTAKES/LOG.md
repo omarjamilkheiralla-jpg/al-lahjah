@@ -59,3 +59,7 @@
 - REAL: "Koshik," shot had no clear subject (elephant out of frame). FIX: elephant moved to the fence, camera shows sign + elephant. RULE 30 again: name the subject for every shot.
 - Sound: music a bit faint in the lab, end word-sounds cluttered. FIX: music 0.09/0.045, end words 0.34.
 - Not acted on: "trunk clips through tusk" (it curls under the tusk, intended), "stiff elephant", "2D vs 3D mismatch" (house style), real Koshik recordings (rights).
+
+## Gemini review of the elephant video, pass 3 (2026-12-17)
+- REAL: at 0:52-0:54 the camera sat behind the elephant's flank and grey polygons blocked the lens for ~2 s; at 0:20 the camera drifted to empty dirt. CAUSE: the automatic "zoom variants" (rot) swing the camera to the other side of the animal. FIX: `exact: true` with 3 hand-placed profile poses for the lonely and bond shots. RULE: for any shot with a large animal as subject, hand-place the poses (profile/3-quarter only), never use the automatic swing variants.
+- Repeated taste notes (not acted on): mixed 2D/3D styles, real Koshik audio, Hangul text, X-ray diagram, ear flapping (the model has no ear bones).
