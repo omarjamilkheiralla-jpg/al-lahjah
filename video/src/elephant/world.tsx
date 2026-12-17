@@ -77,7 +77,7 @@ export const Zoo: React.FC<{ t: number; tod?: number }> = ({ t, tod = 0 }) => {
       {[-14, 14].map((x, i) => <Ph key={x} id={i ? "street_lamp_01" : "street_lamp_02"} p={[x, 0, 17.2]} h={4.6} />)}
       <Ph id="painted_wooden_bench" p={[-7, 0, 18.2]} h={0.9} r={PI} /><Ph id="painted_wooden_bench" p={[8, 0, 18.2]} h={0.9} r={PI} /><Ph id="metal_trash_can" p={[3, 0, 18.0]} h={0.95} /><Ph id="wooden_picnic_table" p={[-20, 0, 21]} h={0.9} r={0.2} />
       <Ph id="planter_box_01" p={[-3.4, 0, 16.4]} h={0.6} r={PI} /><Ph id="planter_box_02" p={[5.6, 0, 16.4]} h={0.6} r={PI} />
-      <SProp name="sign" p={[-1.5, 0, 16.2]} s={1.15} />
+      <group position={[-2.2, 0, 16.2]}><SProp name="sign" p={[0, 0, 0]} s={1.15} /><mesh position={[0, 1.99, 0.085]}><planeGeometry args={[2.06, 0.9]} /><meshStandardMaterial map={sx9("signKoshik")} roughness={0.5} /></mesh></group>
       <SProp name="trough" p={[-7.6, 0, 6.4]} ry={0.5} s={1.35} />
       {/* zoo gate far left */}
       <group position={[-34, 0, 18.4]}><Cy r={0.2} h={4.4} p={[-3.2, 2.2, 0]} m={surf("stone_wall", 1, 3, "#c0b8a8", 0.95)} s={12} /><Cy r={0.2} h={4.4} p={[3.2, 2.2, 0]} m={surf("stone_wall", 1, 3, "#c0b8a8", 0.95)} s={12} /><Bx g={[7.2, 0.5, 0.5]} p={[0, 4.4, 0]} m={surf("stone_wall", 6, 1, "#b8b0a0", 0.95)} /><mesh position={[0, 5.3, 0.1]}><planeGeometry args={[3.6, 1.6]} /><meshStandardMaterial map={sx9("signZoo")} roughness={0.5} /></mesh><Bx g={[3.8, 1.8, 0.2]} p={[0, 5.3, 0]} m={mat("#3a2a1a", 0.8)} /></group>

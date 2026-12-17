@@ -63,3 +63,9 @@
 ## Gemini review of the elephant video, pass 3 (2026-12-17)
 - REAL: at 0:52-0:54 the camera sat behind the elephant's flank and grey polygons blocked the lens for ~2 s; at 0:20 the camera drifted to empty dirt. CAUSE: the automatic "zoom variants" (rot) swing the camera to the other side of the animal. FIX: `exact: true` with 3 hand-placed profile poses for the lonely and bond shots. RULE: for any shot with a large animal as subject, hand-place the poses (profile/3-quarter only), never use the automatic swing variants.
 - Repeated taste notes (not acted on): mixed 2D/3D styles, real Koshik audio, Hangul text, X-ray diagram, ear flapping (the model has no ear bones).
+
+## Gemini review pass 4-5 and Sculta props (2026-12-17)
+- Sculta `text3d` lettering looked pixelated (real). FIX: Sculta builds the board/frame/posts; the lettering is our designed canvas texture on a plane in front. RULE: use Sculta for hard-surface shapes only, never for text.
+- Camera sat on the back of a sign; elephant tiny behind a fence in the "Koshik," shot (real). FIX: sign in front with elephant closer, both visible, two hand-placed poses.
+- Keeper's face filled the frame in the bond shot and the elephant walked out of frame (real). FIX: keeper stands in front of the elephant's face (>=3 m from the tusk), camera frames both with three exact poses. RULE: put the story's two actors in the SAME frame when the line is about their relationship.
+- New: `tools/motion_check.py` flags blocked lens and void bands; it passed the fixed render.
