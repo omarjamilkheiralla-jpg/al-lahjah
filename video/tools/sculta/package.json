@@ -1,0 +1,1 @@
+{"name":"sculta-tool","private":true,"version":"0.0.1","description":"Local install of sculta-3d (hard-surface 3D modeler for props). Installed with --ignore-scripts after reading the package.","dependencies":{"sculta-3d":"^0.4.7"}}
