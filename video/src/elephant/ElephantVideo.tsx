@@ -16,7 +16,7 @@ import { Tree } from "../tama/world";
 import { rnd } from "../eiffel/tex";
 import { loadSurfaces, surf } from "../mincemeat/tx6";
 import { RealElephant, loadElephant } from "../elephant/realelephant";
-import { Zoo, Lab, Bubble, SoundRings, ELE_TEX, ELE_PH } from "../elephant/world";
+import { Zoo, Lab, Bubble, SoundRings, ELE_TEX, ELE_PH, loadSculta } from "../elephant/world";
 import "../elephant/tx9";
 import { LAND_TEX } from "../wojtek/world";
 import timing from "./timing.json";
@@ -107,7 +107,7 @@ const SHOTS0: Shot[] = [
       <Bubble word="SIT" p={HEAD} dx={0.9} dy={2.3} c={c} s={1.1} pop={WORDS_T(t, ST[1] + 0.6, 1.4)} /><Bubble word="NO" p={HEAD} dx={-0.4} dy={2.6} c={c} s={1.1} pop={WORDS_T(t, ST[1] + 2.0, 1.4)} /><Bubble word="GOOD" p={HEAD} dx={0.5} dy={2.9} c={c} s={1.1} pop={WORDS_T(t, ST[1] + 3.4, 1.6)} />
       <SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[1] + 0.6} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[1] + 2.0} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[1] + 3.4} />
       {zooPeople(t, c, { k: "worried", kid: "grin" })}</> },
-  { id: "name", at: ST[2], off: O.zoo, poses: [FP([0.6, 1.7, 11], 4.4, -0.7, 0.18, 0.45, 42), FP([1.0, 1.8, 9], 4.0, 0.4, 0.12, 0.45, 42)], cam: () => ({ p: [-8, 2.4, 24], l: [0, 1.5, 6], fov: 42 }), render: (t, c) => <><Zoo t={t} /><Ele t={t} c={c} p={[1, 0, 7.2]} face={[-6, 0, 24]} />
+  { id: "name", at: ST[2], off: O.zoo, poses: [FP([-1.5, 1.8, 16.2], 2.6, 0.15, 0.1, 0.45, 42), FP([0.5, 1.8, 12], 4.6, 0.25, 0.12, 0.45, 42)], exact: true, cam: () => ({ p: [-8, 2.4, 24], l: [0, 1.5, 6], fov: 42 }), render: (t, c) => <><Zoo t={t} /><Ele t={t} c={c} p={[1, 0, 7.2]} face={[-6, 0, 24]} />
       {ch("w1", "momA", t, [-20 + (t - ST[2]) * 1.2, 0, 20.6], c, 41, K([[0, "happy"]]), { pose: "walk" })}{ch("w2", "dadA", t, [-22 + (t - ST[2]) * 1.2, 0, 20.0], c, 42, K([[0, "smile"]]), { pose: "walk" })}
       {ch("kpA", "keeperA", t, [7, 0, 8.2], c, 31, K([[0, "smile"]]), { pose: "idle" })}</> },
   { id: "alone", at: ST[3], off: O.zoo, poses: [FP([0.6, 1.3, 3.6], 3.8, -0.4, 0.1, 0.5, 42), FP([0.6, 1.5, 3.6], 4.6, -0.55, 0.12, 0.5, 42), FP([0.6, 1.3, 3.6], 3.2, -0.3, 0.08, 0.5, 40)], exact: true, cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} tod={0.15} /><Ele t={t} c={c} act="Eating" actT={t - ST[3]} p={[0, 0, 3.4]} />
@@ -118,10 +118,10 @@ const SHOTS0: Shot[] = [
       <Bubble word="ANNYONG" p={HEAD} dx={0} dy={2.5} c={c} s={1.3} pop={WORDS_T(t, ST[4] + 3.8, 1.2)} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[4] + 3.8} /></> },
   { id: "trunk", at: ST[5], off: O.zoo, poses: [FP(HEAD, 1.7, -0.45, 0.03, 0.55, 38), FP([1.6, 2.0, 3.8], 2.0, -0.9, 0.05, 0.62, 36)], cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} /><Ele t={t} c={c} mouth={clamp((t - ST[5]) / 0.6)} />
       <SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[5] + 1.2} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[5] + 2.4} /><SoundRings dir={[0.4, 0, 1]} p={MOUTHP} t={t} t0={ST[5] + 3.4} /></> },
-  { id: "lab", at: ST[6], off: O.lab, poses: [FP([0, 1.6, 0.5], 4.0, 0.0, 0.2, 0.5, 46), FP([0, 1.6, 0.5], 4.4, 0.7, 0.15, 0.5, 46)], cam: () => ({ p: [0, 3, 8], l: [0, 1.5, 0], fov: 46 }), render: (t, c) => <><Lab t={t} />
+  { id: "lab", at: ST[6], off: O.lab, poses: [FP([-0.5, 1.4, -4.3], 4.8, 0.05, 0.08, 0.5, 44), FP([0, 1.6, 0.5], 4.0, 0.0, 0.2, 0.5, 46), FP([0, 1.6, 0.5], 4.6, 0.6, 0.15, 0.5, 46)], exact: true, cam: () => ({ p: [0, 3, 8], l: [0, 1.5, 0], fov: 46 }), render: (t, c) => <><Lab t={t} />
       <Bx g={[10, 0.1, 1.1]} p={[0, 0.95, 0.4]} m={surf("wood_floor_worn", 5, 0.5, "#c8a878", 0.7)} /><Bx g={[10, 0.1, 1.1]} p={[0, 0.95, 3.4]} m={surf("wood_floor_worn", 5, 0.5, "#c8a878", 0.7)} />
       {Array.from({ length: 16 }, (_, i) => { const row = Math.floor(i / 8), col = i % 8; return ch(`ls${i}`, `ls${i}`, t, [-4.2 + col * 1.2, 0, 1.3 + row * 3.0], c, 60 + i, K([[0, ["think", "smile", "happy", "think"][i % 4]]]), { pose: i % 3 === 0 ? "hold" : "idle" }); })}
-      {ch("sci", "sci", t, [-2.5, 0, -3.6], c, 80, K([[0, "happy"]]), { pose: "point" })}<Ph id="boombox" p={[0.5, 0.0, -3.6]} h={0.7} /><SoundRings p={[0.5, 0.9, -3.4]} t={t} t0={ST[6] + 0.8} dir={[0, 0, 1]} /></> },
+      {ch("sci", "sci", t, [-1.2, 0, -4.1], c, 80, K([[0, "happy"]]), { pose: "point" })}<SoundRings p={[0.8, 1.3, -4.1]} t={t} t0={ST[6] + 0.8} dir={[0, 0, 1]} /></> },
   { id: "throat", at: ST[7], off: O.lab, poses: [FP([-2.6, 3.2, -6.7], 3.0, 0.1, 0.0, 0.55, 40), FP([-2.6, 3.0, -6.7], 3.0, 0.4, 0.0, 0.55, 40)], cam: () => ({ p: [0, 3, 8], l: [0, 1.5, 0], fov: 46 }), render: (t, c) => <><Lab t={t} />{ch("sci", "sci", t, [-0.1, 0, -5.4], c, 80, K([[0, "think"]]), { pose: "point" })}</> },
   { id: "bars", at: ST[8], off: O.lab, poses: [FP([2.8, 3.2, -6.7], 3.0, -0.1, 0.0, 0.55, 40), FP([2.8, 3.0, -6.7], 3.0, -0.4, 0.0, 0.55, 40)], cam: () => ({ p: [0, 3, 8], l: [0, 1.5, 0], fov: 46 }), render: (t, c) => <><Lab t={t} />{ch("sci", "sci", t, [5.5, 0, -5.2], c, 80, K([[0, "smile"]]), { pose: "idle" })}</> },
   { id: "bond", at: ST[9], off: O.zoo, poses: [FP([0.8, 1.8, 4.4], 3.4, -0.35, 0.1, 0.5, 40), FP([1.2, 2.0, 3.8], 2.4, -0.45, 0.06, 0.55, 38), FP([0.8, 1.8, 4.4], 4.0, -0.5, 0.1, 0.5, 42)], exact: true, cam: () => ({ p: [0, 2, 9], l: HEAD, fov: 40 }), render: (t, c) => <><Zoo t={t} tod={0.25} /><Ele t={t} c={c} face={[-3.6, 0, 7.4]} />
@@ -178,7 +178,7 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
 };
 export const useAssets = () => {
   const [ok, setOk] = React.useState(false); const { delayRender, continueRender } = useDelayRender();
-  React.useEffect(() => { const h = delayRender("assets"); Promise.all([loadFonts(), loadModels(), loadSurfaces([...ELE_TEX, ...LAND_TEX]), loadPh(ELE_PH), loadElephant()]).then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
+  React.useEffect(() => { const h = delayRender("assets"); Promise.all([loadFonts(), loadModels(), loadSurfaces([...ELE_TEX, ...LAND_TEX]), loadPh(ELE_PH), loadElephant(), loadSculta()]).then(() => { setOk(true); continueRender(h); }); }, [delayRender, continueRender]);
   return ok;
 };
 const SND = (cat: string, i: number, at: number, vol: number) => <Sequence key={`${cat}${i}${at}`} from={Math.max(0, Math.round(at * FPS))} layout="none"><Audio src={staticFile(sfx(cat, i))} volume={vol} /></Sequence>;

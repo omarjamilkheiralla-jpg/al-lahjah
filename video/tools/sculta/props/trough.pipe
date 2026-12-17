@@ -1,0 +1,5 @@
+body = box(1.8, 0.6, 0.4, z0=0.3) | shell(0.05, open_top=true) | mat("wood", color=(0.5,0.34,0.2), roughness=0.85)
+band1 = box(0.06, 0.66, 0.44, z0=0.28, at=(-0.55,0,0)) | mat("iron", color=(0.22,0.22,0.24), metallic=0.8, roughness=0.5)
+band2 = box(0.06, 0.66, 0.44, z0=0.28, at=(0.55,0,0)) | mat("iron2", color=(0.22,0.22,0.24), metallic=0.8, roughness=0.5)
+legs = box(0.12, 0.12, 0.3, at=[(-0.78,-0.22,0.15),(0.78,-0.22,0.15),(-0.78,0.22,0.15),(0.78,0.22,0.15)]) | mat("wood_dark", color=(0.3,0.2,0.12), roughness=0.9)
+hay = box(1.6, 0.46, 0.16, z0=0.5) | mat("hay", color=(0.86,0.72,0.34), roughness=1.0)

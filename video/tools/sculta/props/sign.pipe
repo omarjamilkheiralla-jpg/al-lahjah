@@ -1,0 +1,6 @@
+board = box(2.2, 0.12, 0.9, z0=1.3) | mat("sign_wood", color=(0.88,0.82,0.62), roughness=0.7)
+frame_top = box(2.36, 0.16, 0.08, at=(0,0,2.24)) | mat("frame", color=(0.22,0.4,0.28), roughness=0.6)
+frame_bot = box(2.36, 0.16, 0.08, at=(0,0,1.26)) | mat("frame2", color=(0.22,0.4,0.28), roughness=0.6)
+post_l = box(0.12, 0.12, 2.3, z0=0, at=(-1.05,0.0,0)) | mat("post", color=(0.35,0.24,0.14), roughness=0.85)
+post_r = box(0.12, 0.12, 2.3, z0=0, at=(1.05,0.0,0)) | mat("post2", color=(0.35,0.24,0.14), roughness=0.85)
+word = text3d("KOSHIK", height=0.34, depth=0.05) | rot(90,0,0) | move(0.13,-0.09,1.62) | mat("letters", color=(0.16,0.3,0.2), roughness=0.5)

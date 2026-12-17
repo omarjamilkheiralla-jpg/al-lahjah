@@ -4,6 +4,8 @@ import { Bx, Cy, Sp, Glow, M, type V3 } from "../eiffel/kit";
 import { Env } from "../jar/pot";
 import { Ph } from "../showcase/ph";
 import { bake, texOf } from "../japan/models";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { staticFile } from "remotion";
 import { memo } from "../eiffel/tex";
 import { rnd } from "../eiffel/tex";
 import { surf } from "../mincemeat/tx6";
@@ -14,6 +16,10 @@ import { sx9, bubKey } from "./tx9";
 const PI = Math.PI;
 const SPT: Record<string, { bark: string; leaf: string }> = { MapleTree: { bark: "MapleTree_Bark.jpg", leaf: "MapleTree_Leaves_BW.png" }, BirchTree: { bark: "BirchTree_Bark.jpg", leaf: "Leaves_BW.png" }, NormalTree: { bark: "MapleTree_Bark.jpg", leaf: "Leaves_BW.png" }, PineTree: { bark: "PineTree_Bark.jpg", leaf: "PineTree_Leaves.png" } };
 const tMat = (sp: string, leaf: boolean, tint: string) => memo(`etm${sp}${leaf}${tint}`, () => { const t = SPT[sp] ?? SPT.MapleTree; const m = new THREE.MeshStandardMaterial({ map: texOf(leaf ? t.leaf : t.bark) ?? null, roughness: 0.9, side: leaf ? THREE.DoubleSide : THREE.FrontSide, alphaTest: leaf ? 0.5 : 0, color: leaf ? tint : "#a08468" }); if (leaf) { m.emissive.set(tint); m.emissiveIntensity = 0.12; } return m; });
+/** props modelled with Sculta (tools/sculta/props/*.pipe -> public/elephant/props/*.glb) */
+const SP_FILES = ["trough", "mic", "bench", "sign"]; const spCache: Record<string, THREE.Group> = {}; let spPending: Promise<void> | null = null;
+export const loadSculta = () => (spPending ??= Promise.all(SP_FILES.map((n) => new GLTFLoader().loadAsync(staticFile(`elephant/props/${n}.glb`)).then((g) => { g.scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) o.material.roughness = Math.max(0.35, o.material.roughness ?? 0.6); } }); spCache[n] = g.scene; }))).then(() => undefined));
+export const SProp: React.FC<{ name: string; p: V3; ry?: number; s?: number }> = ({ name, p, ry = 0, s = 1 }) => { const m = React.useMemo(() => spCache[name]?.clone(true) ?? null, [name, !!spCache[name]]); return m ? <group position={p} rotation={[0, ry, 0]} scale={s}><primitive object={m} /></group> : null; };
 /** a real tree model where every material group (bark / leaves) gets its own material */
 const Tree: React.FC<{ name: string; h: number; p: V3; ry: number; tint: string }> = ({ name, h, p, ry, tint }) => { const sp = name.split("_")[0]; return <group position={p} rotation={[0, ry, 0]}>{bake(name, h).map((part, i) => { const ms = part.kinds.map((k) => tMat(sp, k === "leaf" || k === "flower" || k === "grass", tint)); return <mesh key={i} geometry={part.geo} material={ms.length > 1 ? ms : ms[0]} castShadow />; })}</group>; };
 const mat = (c: string, rough = 0.6) => M(c, null, rough, undefined, 1, {});
@@ -71,7 +77,8 @@ export const Zoo: React.FC<{ t: number; tod?: number }> = ({ t, tod = 0 }) => {
       {[-14, 14].map((x, i) => <Ph key={x} id={i ? "street_lamp_01" : "street_lamp_02"} p={[x, 0, 17.2]} h={4.6} />)}
       <Ph id="painted_wooden_bench" p={[-7, 0, 18.2]} h={0.9} r={PI} /><Ph id="painted_wooden_bench" p={[8, 0, 18.2]} h={0.9} r={PI} /><Ph id="metal_trash_can" p={[3, 0, 18.0]} h={0.95} /><Ph id="wooden_picnic_table" p={[-20, 0, 21]} h={0.9} r={0.2} />
       <Ph id="planter_box_01" p={[-3.4, 0, 16.4]} h={0.6} r={PI} /><Ph id="planter_box_02" p={[5.6, 0, 16.4]} h={0.6} r={PI} />
-      <group position={[0, 0, 16.2]}><Cy r={0.07} h={1.6} p={[-0.9, 0.8, 0]} m={mat("#4a3020")} s={10} /><Cy r={0.07} h={1.6} p={[0.9, 0.8, 0]} m={mat("#4a3020")} s={10} /><mesh position={[0, 1.5, 0.06]}><planeGeometry args={[1.9, 0.9]} /><meshStandardMaterial map={sx9("signKoshik")} roughness={0.5} /></mesh><mesh position={[0, 1.5, 0.04]}><boxGeometry args={[2.0, 1.0, 0.06]} /><meshStandardMaterial color="#4a3020" roughness={0.8} /></mesh></group>
+      <SProp name="sign" p={[-1.5, 0, 16.2]} s={1.15} />
+      <SProp name="trough" p={[-7.6, 0, 6.4]} ry={0.5} s={1.35} />
       {/* zoo gate far left */}
       <group position={[-34, 0, 18.4]}><Cy r={0.2} h={4.4} p={[-3.2, 2.2, 0]} m={surf("stone_wall", 1, 3, "#c0b8a8", 0.95)} s={12} /><Cy r={0.2} h={4.4} p={[3.2, 2.2, 0]} m={surf("stone_wall", 1, 3, "#c0b8a8", 0.95)} s={12} /><Bx g={[7.2, 0.5, 0.5]} p={[0, 4.4, 0]} m={surf("stone_wall", 6, 1, "#b8b0a0", 0.95)} /><mesh position={[0, 5.3, 0.1]}><planeGeometry args={[3.6, 1.6]} /><meshStandardMaterial map={sx9("signZoo")} roughness={0.5} /></mesh><Bx g={[3.8, 1.8, 0.2]} p={[0, 5.3, 0]} m={mat("#3a2a1a", 0.8)} /></group>
       {/* keeper hut at the back left */}
@@ -101,6 +108,7 @@ export const Lab: React.FC<{ t: number }> = ({ t }) => {
       <group position={[-2.6, 3.2, -6.88]}><Bx g={[4.6, 3.0, 0.12]} p={[0, 0, -0.04]} m={mat("#c8ccd0", 0.4)} /><mesh position={[0, 0, 0.04]}><planeGeometry args={[4.4, 2.75]} /><meshStandardMaterial map={sx9("boardThroat")} roughness={0.4} /></mesh></group>
       <group position={[2.8, 3.2, -6.88]}><Bx g={[4.6, 3.0, 0.12]} p={[0, 0, -0.04]} m={mat("#c8ccd0", 0.4)} /><mesh position={[0, 0, 0.04]}><planeGeometry args={[4.4, 2.75]} /><meshStandardMaterial map={sx9("boardBars")} roughness={0.4} /></mesh></group>
       <mesh position={[0, 5.55, -6.9]}><planeGeometry args={[4, 1.1]} /><meshStandardMaterial map={sx9("signLab")} roughness={0.5} /></mesh>
+      <SProp name="bench" p={[1.3, 0, -4.6]} ry={0} s={0.7} /><SProp name="mic" p={[-0.3, 0, -3.9]} ry={0.3} s={1.0} />
       <Ph id="wooden_bookshelf_worn" p={[7.8, 0, -4.5]} h={2.4} r={-PI / 2} /><Ph id="steel_frame_shelves_01" p={[7.9, 0, 0.5]} h={2.3} r={-PI / 2} />
       <Ph id="potted_plant_02" p={[-8, 0, -5.8]} h={1.2} /><Ph id="potted_plant_04" p={[8, 0, -6.2]} h={1.0} />
       <Ph id="hanging_picture_frame_01" p={[8.9, 3.4, -2]} h={0.9} r={-PI / 2} /><Ph id="alarm_clock_01" p={[0, 0.0, 0]} h={0.001} />
