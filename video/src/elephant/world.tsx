@@ -77,7 +77,7 @@ export const Zoo: React.FC<{ t: number; tod?: number }> = ({ t, tod = 0 }) => {
       {/* keeper hut at the back left */}
       <group position={[-12, 0, -11]}><Bx g={[7, 3.2, 4.4]} p={[0, 1.6, 0]} m={surf("red_brick_03", 3, 1.4, "#d8b0a0", 0.9)} /><mesh position={[0, 3.6, 0]} rotation={[0, 0, 0]}><boxGeometry args={[7.6, 0.3, 5.0]} /><meshStandardMaterial color="#5a4034" roughness={0.8} /></mesh><Bx g={[1.1, 2.1, 0.12]} p={[-1.8, 1.05, 2.26]} m={surf("brown_planks_03", 1, 2, "#6a4a30", 0.8)} /><mesh position={[1.7, 1.9, 2.24]}><planeGeometry args={[1.5, 1.1]} /><meshStandardMaterial color="#f6d8a0" emissive="#f6c878" emissiveIntensity={0.55} /></mesh></group>
       <directionalLight color={lc} intensity={2.5 + 0.8 * tod} position={[-30, 28 - 14 * tod, 24]} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-30} shadow-camera-right={30} shadow-camera-top={26} shadow-camera-bottom={-26} shadow-bias={-0.0004} />
-      <hemisphereLight args={[hc, "#6a7a48", 1.0]} />
+      <hemisphereLight args={[hc, "#6a7a48", 1.0]} /><directionalLight color="#8f7ed0" intensity={0.55} position={[24, 8, -14]} />
     </group>
   );
 };

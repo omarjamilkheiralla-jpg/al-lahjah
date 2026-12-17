@@ -36,9 +36,10 @@ const K = (l: [number, string][]): FaceKey[] => l.map(([t, e]) => ({ t, e }));
 const TINT = "#fff0dc";
 const PALETTE: Record<string, string[]> = { happy: ["happy", "grin", "smile", "laugh"], grin: ["grin", "laugh", "happy", "smug"], smile: ["smile", "happy", "hopeful", "smug"], worried: ["worried", "nervous", "sad", "hopeful"], shock: ["shock", "panic", "nervous", "worried"], relieved: ["relieved", "happy", "smile"], determined: ["determined", "smug", "angry"], sad: ["sad", "worried", "relieved"], embarrassed: ["embarrassed", "nervous", "smile"], laugh: ["laugh", "grin", "happy"] };
 /** expressions never sit still: a new face every ~1.1-2 s, different for every person */
+/** faces change on the words, not on a timer: one feeling per narration phrase (start of every sentence), each held for the whole phrase, a different pick for every person */
 const alive = (keys: FaceKey[], seed: number): FaceKey[] => {
-  if (keys.length > 1) return keys; const base = keys[0].e; const pal = PALETTE[base] ?? [base, "smile", "deadpan"]; const out: FaceKey[] = []; let tt = 0; let i = 0; const r = rnd(seed * 13 + 5);
-  while (tt < 90) { out.push({ t: tt, e: i % 2 === 0 ? base : pal[Math.floor(r() * pal.length)] }); tt += 0.9 + r() * 1.1; i++; }
+  if (keys.length > 1) return keys; const base = keys[0].e; const pal = PALETTE[base] ?? [base, "smile", "deadpan"]; const out: FaceKey[] = [{ t: 0, e: base }]; const r = rnd(seed * 13 + 5);
+  SENT.forEach((s, i) => { if (i === 0) return; out.push({ t: s.start + 0.05, e: i % 2 === 1 ? pal[Math.floor(r() * pal.length)] : base }); });
   return out;
 };
 const ch = (id: string, look: string, t: number, p: V3, c: V3, seed: number, keys: FaceKey[], extra: Partial<React.ComponentProps<typeof Char>> = {}) =>
@@ -84,7 +85,7 @@ const scl = (r: [number, number, number][], k: number) => r.map((a) => a.map((x)
 /** the elephant: act, how far the trunk is in the mouth (0..1) and a little head sway */
 const Ele: React.FC<{ t: number; c: V3; p?: V3; face?: V3; act?: any; actT?: number; mouth?: number; scale?: number }> = ({ t, c, p = EP, face, act = "Idle", actT, mouth = 0, scale = 0.5 }) => {
   const ry = face ? fc(p, face) : 1.1;
-  return <RealElephant t={t} actT={actT ?? t} p={p} ry={ry} scale={scale} act={act} trunkRot={mouth > 0.001 ? scl(MOUTH, mouth) : undefined} />;
+  return <><mesh rotation={[-PI / 2, 0, ry]} position={[p[0], 0.045, p[2]]} scale={[1.0, 2.1, 1]} renderOrder={1}><circleGeometry args={[0.9 * (scale / 0.5), 40]} /><meshBasicMaterial color="#1c1430" transparent opacity={0.34} depthWrite={false} /></mesh><RealElephant t={t} actT={actT ?? t} p={p} ry={ry} scale={scale} act={act} trunkRot={mouth > 0.001 ? scl(MOUTH, mouth) : undefined} /></>;
 };
 const kRail = (x: number): V3 => [x, 0, 13.6];
 const WORDS_T = (t: number, t0: number, dur: number) => clamp((t - t0) / 0.22) * (1 - clamp((t - (t0 + dur)) / 0.22));
@@ -214,6 +215,7 @@ export const ElephantVideo: React.FC = () => {
       <Sequence from={Math.round((ST[5] + 1.2) * FPS)} layout="none"><Audio src={staticFile("elephant/rumble.wav")} volume={0.35} /></Sequence>
       <Sequence from={Math.round((ST[4] + 3.0) * FPS)} layout="none"><Audio src={staticFile("elephant/trumpet.wav")} volume={0.12} /></Sequence>
       {SND("scribble_pen", 0, ST[6] + 1.0, 0.18)}{SND("scribble_pen", 1, ST[6] + 3.0, 0.16)}{SND("paper_page", 0, ST[6] + 2.0, 0.14)}{SND("footsteps_grass", 0, ST[2], 0.1)}{SND("sigh_sad", 0, ST[3] + 0.6, 0.12)}{SND("pop_click_ui", 0, ST[1] + 0.6, 0.14)}{SND("pop_click_ui", 1, ST[1] + 2.0, 0.14)}{SND("pop_click_ui", 2, ST[1] + 3.4, 0.14)}{SND("reveal_riser", 0, ST[7] - 0.3, 0.1)}{SND("notification_ding", 0, ST[8] + 1.2, 0.12)}
+      <Audio src={staticFile(sfx("office_ambience", 0))} volume={(fr) => (zone(fr / FPS) === O.lab ? 0.1 : 0)} loop />
       {SHOTS.slice(1).map((x, i) => SND("whoosh", i % 6, x.at - 0.1, 0.12))}
     </AbsoluteFill>
   );
