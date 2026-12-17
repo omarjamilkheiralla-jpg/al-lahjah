@@ -84,18 +84,19 @@ export const Zoo: React.FC<{ t: number; tod?: number }> = ({ t, tod = 0 }) => {
 
 /** a small lab / classroom for the sound study */
 export const Lab: React.FC<{ t: number }> = ({ t }) => {
-  const floor = surf("laminate_floor_02", 5, 3, "#e8d8c0", 0.7); const wall = surf("painted_plaster_wall", 4, 1.6, "#d8e4ec", 0.9);
+  const floor = surf("laminate_floor_02", 7, 6, "#e8d8c0", 0.7); const wall = surf("painted_plaster_wall", 6, 1.6, "#d8e4ec", 0.9);
   return (
     <group>
-      <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0, 0]}><planeGeometry args={[18, 14]} /><primitive object={floor} attach="material" /></mesh>
-      <mesh position={[0, 3.2, -7]}><planeGeometry args={[18, 6.4]} /><primitive object={wall} attach="material" /></mesh>
-      <mesh position={[-9, 3.2, 0]} rotation={[0, PI / 2, 0]}><planeGeometry args={[14, 6.4]} /><primitive object={wall} attach="material" /></mesh>
-      <mesh position={[9, 3.2, 0]} rotation={[0, -PI / 2, 0]}><planeGeometry args={[14, 6.4]} /><primitive object={wall} attach="material" /></mesh>
-      <mesh position={[0, 3.2, 7]} rotation={[0, PI, 0]}><planeGeometry args={[18, 6.4]} /><primitive object={wall} attach="material" /></mesh>
-      <mesh position={[0, 6.4, 0]} rotation={[PI / 2, 0, 0]}><planeGeometry args={[18, 14]} /><meshStandardMaterial color="#f2f0ea" roughness={0.95} /></mesh>
+      {/* a big room (60 x 40) so no camera can ever see past a wall or the floor edge */}
+      <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[60, 40]} /><primitive object={floor} attach="material" /></mesh>
+      <mesh position={[0, 3.2, -7]}><planeGeometry args={[60, 6.4]} /><primitive object={wall} attach="material" /></mesh>
+      <mesh position={[-20, 3.2, 5]} rotation={[0, PI / 2, 0]}><planeGeometry args={[40, 6.4]} /><primitive object={wall} attach="material" /></mesh>
+      <mesh position={[20, 3.2, 5]} rotation={[0, -PI / 2, 0]}><planeGeometry args={[40, 6.4]} /><primitive object={wall} attach="material" /></mesh>
+      <mesh position={[0, 3.2, 27]} rotation={[0, PI, 0]}><planeGeometry args={[60, 6.4]} /><primitive object={wall} attach="material" /></mesh>
+      <mesh position={[0, 6.4, 5]} rotation={[PI / 2, 0, 0]}><planeGeometry args={[60, 40]} /><meshStandardMaterial color="#f2f0ea" roughness={0.95} /></mesh>
       <Bx g={[18, 0.14, 0.1]} p={[0, 0.07, -6.95]} m={mat("#8a6a4a", 0.8)} />
       {/* windows with daylight on the left wall */}
-      {[-3.6, 3.2].map((z, i) => <group key={i} position={[-8.94, 3.0, z]} rotation={[0, PI / 2, 0]}><mesh><planeGeometry args={[2.6, 2.2]} /><meshStandardMaterial color="#cfe8ff" emissive="#bcdcff" emissiveIntensity={1.0} /></mesh><Bx g={[2.8, 0.1, 0.1]} p={[0, 1.15, 0.02]} m={mat("#f2f2ee", 0.6)} /><Bx g={[2.8, 0.1, 0.1]} p={[0, -1.15, 0.02]} m={mat("#f2f2ee", 0.6)} /><Bx g={[0.1, 2.3, 0.1]} p={[0, 0, 0.02]} m={mat("#f2f2ee", 0.6)} /></group>)}
+      {[-3.6, 3.2].map((z, i) => <group key={i} position={[-19.94, 3.0, z]} rotation={[0, PI / 2, 0]}><mesh><planeGeometry args={[2.6, 2.2]} /><meshStandardMaterial color="#cfe8ff" emissive="#bcdcff" emissiveIntensity={1.0} /></mesh><Bx g={[2.8, 0.1, 0.1]} p={[0, 1.15, 0.02]} m={mat("#f2f2ee", 0.6)} /><Bx g={[2.8, 0.1, 0.1]} p={[0, -1.15, 0.02]} m={mat("#f2f2ee", 0.6)} /><Bx g={[0.1, 2.3, 0.1]} p={[0, 0, 0.02]} m={mat("#f2f2ee", 0.6)} /></group>)}
       {/* whiteboard wall: two boards */}
       <group position={[-2.6, 3.2, -6.88]}><Bx g={[4.6, 3.0, 0.12]} p={[0, 0, -0.04]} m={mat("#c8ccd0", 0.4)} /><mesh position={[0, 0, 0.04]}><planeGeometry args={[4.4, 2.75]} /><meshStandardMaterial map={sx9("boardThroat")} roughness={0.4} /></mesh></group>
       <group position={[2.8, 3.2, -6.88]}><Bx g={[4.6, 3.0, 0.12]} p={[0, 0, -0.04]} m={mat("#c8ccd0", 0.4)} /><mesh position={[0, 0, 0.04]}><planeGeometry args={[4.4, 2.75]} /><meshStandardMaterial map={sx9("boardBars")} roughness={0.4} /></mesh></group>

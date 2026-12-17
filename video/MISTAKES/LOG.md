@@ -52,3 +52,10 @@
 - Ending did not loop. FIX: last pose of the end shot = first pose of the hook.
 - Sound: synthetic elephant words judged harsh; ambient too quiet. FIX: words softer (0.42), birds louder. NOT fixed: real Koshik recordings (rights unknown).
 - Not acted on (Gemini hallucinated or taste): "T-pose frozen" legs (it is the Idle clip), "2D characters inside 3D" (this is our house style), bubble font "Arial" (it is Lilita One).
+
+## Gemini review of the elephant video, pass 2 (2026-12-17) - valid findings and fixes
+- REAL BUG: in the Sound Lab the camera left the room (walls/floor ended, white void at the bottom of the frame). FIX: room is now 60 x 40. RULE: every interior must be bigger than any camera orbit; check the lowest and widest pose.
+- REAL: end bubbles overlapped. FIX: one column, alternating, smaller. RULE: lay bubbles out on a grid before placing.
+- REAL: "Koshik," shot had no clear subject (elephant out of frame). FIX: elephant moved to the fence, camera shows sign + elephant. RULE 30 again: name the subject for every shot.
+- Sound: music a bit faint in the lab, end word-sounds cluttered. FIX: music 0.09/0.045, end words 0.34.
+- Not acted on: "trunk clips through tusk" (it curls under the tusk, intended), "stiff elephant", "2D vs 3D mismatch" (house style), real Koshik recordings (rights).

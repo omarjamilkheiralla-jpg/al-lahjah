@@ -1,0 +1,63 @@
+[model gemini-3.5-flash]
+Here is a detailed, timestamped QA review of the video, broken down by category:
+
+---
+
+### 1. CAMERA
+* **00:05 - 00:07:** Sudden camera teleport/snap back to a wide shot of the elephant; the transition is abrupt and disruptive.
+* **00:13 - 00:15:** The camera jerks quickly to the right across the fence, stopping awkwardly on empty space before cutting.
+* **00:20 - 00:23:** Rapid orbital camera movement around the elephant that feels mechanical and disorienting.
+* **00:34 - 00:36:** Camera zooms out in the Sound Lab, revealing the raw edges/borders of the 3D interior wall floating in space.
+* **00:52 - 00:54:** Camera cuts to a close-up that awkwardly clips off both the elephant’s head and legs, focusing on an empty grey flank.
+
+---
+
+### 2. POPPING/CLIPPING
+* **00:02 - 00:04 & 00:26 - 00:28:** Elephant's trunk clips directly through its own white tusk mesh when bending toward the mouth.
+* **00:11 - 00:14:** The wooden feeding trough in the foreground appears to float slightly above the dirt texture.
+* **00:35:** Background wall edge clips out into black space during the wide shot pan-out.
+* **00:55 - 00:57:** Speech bubbles ("HELLO", "SIT", "NO", "LIE DOWN", "GOOD") pop into existence instantaneously without any scale/fade transition.
+
+---
+
+### 3. ANIMATION
+* **00:00 - 00:10:** Elephant body is extremely rigid; legs and tail remain completely frozen while the trunk moves like a stiff robotic hinge.
+* **00:11 - 00:14:** The zookeeper is a completely static 2D/3D stick figure with no idle animation, breathing, or eye blinking.
+* **00:31 - 00:35:** All 16 Korean speakers in the audience are entirely static cutout sprites with no head movement or facial expressions.
+* **00:46 - 00:52:** Elephant turns towards the keeper without proper leg walking cycle (sliding across the dirt ground).
+
+---
+
+### 4. LOOK
+* **00:00 - 00:30:** Low-poly terrain textures look flat and muddy, with visible UV stretch marks near the hill slopes.
+* **00:31 - 00:35:** High visual mismatch between the low-poly 3D world in the main scene and the 2D stick-figure art style in the Sound Lab.
+* **00:55 - 01:00:** Speech bubbles overlap and clutter the top quarter of the vertical 9:16 frame.
+* **Captions:** Dynamic captions at the bottom occasionally overlap with lower third graphics or screen margins.
+
+---
+
+### 5. SOUND
+* **Elephant SFX:** The synth-humming sound used for the elephant's voice is slightly robotic; higher frequency audio processing would make it sound more like Koshik's real recorded vocalizations.
+* **00:22 - 00:30:** Background music is too faint during the explanation phase, leaving dead space behind the narration.
+* **00:55 - 01:00:** Multiple overlapping sound triggers at the end create audio clutter against the voiceover.
+
+---
+
+### 6. STORY/HOOK
+* **Hook (00:00 - 00:03):** Strong, immediate hook statement ("A zoo elephant in Korea put his trunk in his mouth and said hello").
+* **Pacing:** Story structure flows logically from introduction -> backstory -> science explanation -> emotional conclusion.
+* **Looping:** The ending (01:00) does not seamlessly seamlessly loop back to the opening statement (00:00).
+
+---
+
+### 7. IMPROVEMENTS FOR HIGHER VIEWS & RETENTION
+1. **Fix Trunk Physics:** Use soft-body/spline rigging for the trunk so it curves fluidly into the mouth instead of clipping through tusks.
+2. **Add Actual Audio Clips:** Include real archival audio of Koshik speaking Korean alongside the animated elephant for authentic viral appeal.
+3. **Unify Art Style:** Align the 2D stick figures and 3D low-poly environment so scenes don't feel like mismatched assets.
+4. **Smooth Camera Moves:** Apply easing curves (ease-in/ease-out) to all camera transitions to remove robotic camera snaps.
+5. **Add Character Idle Animations:** Give the elephant subtle ear flappings, tail wiggles, and breathing idle motions to keep visual interest high.
+6. **Improve Speech Bubble FX:** Animate text bubbles with pop-and-bounce scale effects when words are uttered.
+7. **Enhance Background Details:** Add animated foliage, particle dust, and better lighting in the zoo enclosure.
+8. **Seamless Sound Transition:** Boost background acoustic music during the middle "Sound Lab" section to prevent pacing drops.
+9. **Interactive On-Screen Graphics:** Highlight the anatomical throat diagram with glowing callouts to better illustrate how the elephant changes sound pitch.
+10. **Seamless Loop Ending:** End the video on a frame/line that smoothly connects back to the opening line "Annyong!" to boost re-watch loop percentage.
