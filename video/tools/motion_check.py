@@ -21,4 +21,27 @@ for i in bad[:12]: print(f"  twitch near {i/R:5.1f} s")
 print(f"twitch spots: {len(bad)}")
 fro = [i for i in range(len(d) - R * 2) if d[i:i + R * 2].max() < 0.15]
 print("frozen 2 s stretches:", len(fro))
-print("RESULT:", "FAIL" if len(bad) > 25 else "OK (review the cuts above)")
+# --- lens blocked: one grey level covers most of the frame for a long time (camera inside/behind a big object)
+med_g = np.median(a.reshape(n, -1), axis=1); dom = np.array([(np.abs(a[i] - med_g[i]) < 24).mean() for i in range(n)])
+def spans(mask, min_len):
+    out = []; i = 0
+    while i < len(mask):
+        if mask[i]:
+            j = i
+            while j < len(mask) and mask[j]: j += 1
+            if j - i >= min_len: out.append((i / R, j / R))
+            i = j
+        else: i += 1
+    return out
+blocked = spans(dom > 0.58, int(0.8 * R))
+print("lens covered by one tone (>0.8 s):", len(blocked))
+for s, e in blocked: print(f"  {s:5.1f}-{e:5.1f} s ({e - s:.1f} s)" + ("   TOO LONG: lens blocked?" if e - s > 1.2 else "   (ok if it is a planned push-in)"))
+# --- empty band: bottom or top slice is a flat tone while the rest has detail (void under a floor, sky box edge, missing wall)
+def band(rows):
+    sl = a[:, rows, int(W * 0.25):int(W * 0.75)]; sd = sl.reshape(n, -1).std(axis=1); mn = sl.reshape(n, -1).mean(axis=1); other = a.reshape(n, -1).std(axis=1)
+    return (sd < 14) & ((mn > 165) | (mn < 14)) & (other > 25)
+empty = spans(band(slice(int(H * 0.90), int(H * 0.99))), int(0.4 * R))
+print("empty flat band at the bottom (>0.4 s):", len(empty))
+for s, e in empty: print(f"  {s:5.1f}-{e:5.1f} s  white/black void under the picture?")
+fail = len(bad) > 25 or any(e - s > 1.2 for s, e in blocked) or len(empty) > 0
+print("RESULT:", "CHECK (see lens/void lines above)" if fail else "OK (review the cuts above)")

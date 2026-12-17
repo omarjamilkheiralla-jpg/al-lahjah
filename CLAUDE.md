@@ -215,3 +215,7 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 - Autopilot facts: if status page `autopilot-status` is stale, the PC is asleep or the autopilot stopped: user double-clicks `video\install-autopilot.bat`. Upload bug fixed 2026-12-16 (uses `gh api`).
 - Character style boards (5 styles) in `video/reference/character_boards/`; user has not chosen yet.
 - Saved idea: The Man Who Ate an Airplane (Lotito). Ideas file `video/IDEAS_2026-12-16.md`.
+
+## METHOD NOTES 2026-12-17 (from a paid skill the user bought; do NOT copy its files, licence forbids sharing)
+- Our own notes: `video/METHOD_ADOPTED_2026-12-17.md`. `video/tools/motion_check.py` now also flags a blocked lens (>1.2 s one tone) and a void band under the picture: RUN IT on every render before showing the user (QA step, with `qa.py video` and `qa.py audio`).
+- Sculta (hard-surface prop modeler, GPL) is installed in `video/tools/sculta/` (README there). Props only, not organic things.
