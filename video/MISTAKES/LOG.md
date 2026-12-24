@@ -69,3 +69,10 @@
 - Camera sat on the back of a sign; elephant tiny behind a fence in the "Koshik," shot (real). FIX: sign in front with elephant closer, both visible, two hand-placed poses.
 - Keeper's face filled the frame in the bond shot and the elephant walked out of frame (real). FIX: keeper stands in front of the elephant's face (>=3 m from the tusk), camera frames both with three exact poses. RULE: put the story's two actors in the SAME frame when the line is about their relationship.
 - New: `tools/motion_check.py` flags blocked lens and void bands; it passed the fixed render.
+
+## Raft film look test (2026-12-24, `src/poon/`)
+- Drew the ship sinking at NIGHT because it looks good; Guinness says the torpedoes hit at 11:45 a.m. RULE: check time of day, weather and place of every shot against a source BEFORE building it.
+- Small stills hid real faults (loose outline caps, planks through the hull, water inside the boat, goggle eyes). RULE: look at every shot at full 1080x1920 and zoom on faces before showing it.
+- Lofted boat hull closed itself with a flat lid, flickering against the inner hull. RULE: open hulls use `loft(..., open = true)`.
+- A held object floated between the hands. RULE: place the object at the hand, not the hand near the object, and check in a still.
+- Black frames in the cloud: this software GPU cannot do 4x multisampled HalfFloat buffers, and stills were captured before the first draw. FIX in `src/poon/Poon.tsx` (samples 0 on SwiftShader, capture held until the first real draw).

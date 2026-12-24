@@ -219,3 +219,7 @@ Working branch: `claude/magical-cannon-9igec5`. Commit and push everything. No p
 ## METHOD NOTES 2026-12-17 (from a paid skill the user bought; do NOT copy its files, licence forbids sharing)
 - Our own notes: `video/METHOD_ADOPTED_2026-12-17.md`. `video/tools/motion_check.py` now also flags a blocked lens (>1.2 s one tone) and a void band under the picture: RUN IT on every render before showing the user (QA step, with `qa.py video` and `qa.py audio`).
 - Sculta (hard-surface prop modeler, GPL) is installed in `video/tools/sculta/` (README there). Props only, not organic things.
+
+## NEW LOOK KIT 2026-12-24 (`video/src/poon/`): sculpted 3D toon characters + real ocean
+- `body.ts` = the channel's toon look as a real 3D body (cream head, brush hair locks, ink outline, neck, hands, feet; IK poses; `paintFace` with real lids). Takes light and works from any camera angle, so it fixes the flat-people and neck complaints. `sea.ts` = ocean + sky + moods (waves shared with floating objects). `props.ts` = raft, shark, steamer, sailboat, fish, smoke, rain. `shots.ts` = 9 shots. Entry `src/poon/index.ts` (own small bundle; test with a small `--public-dir`).
+- Topic: Poon Lim, 133 days alone on a raft. Draft script + sources + open fact checks: `projects/poon-lim/SCRIPT_DRAFT.md`. Stills: `reference/poon_look/`. NOT approved by the user yet, no voice, no full video, nothing scheduled. Not tested on the user's PC GPU.
