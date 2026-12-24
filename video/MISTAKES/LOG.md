@@ -76,3 +76,6 @@
 - Lofted boat hull closed itself with a flat lid, flickering against the inner hull. RULE: open hulls use `loft(..., open = true)`.
 - A held object floated between the hands. RULE: place the object at the hand, not the hand near the object, and check in a still.
 - Black frames in the cloud: this software GPU cannot do 4x multisampled HalfFloat buffers, and stills were captured before the first draw. FIX in `src/poon/Poon.tsx` (samples 0 on SwiftShader, capture held until the first real draw).
+- Raft film: captions sat on his face in the water shots. RULE: captions live at about 78% of the height; keep faces above 70%.
+- Raft film: the lifebuoy named the ship that had already sunk in the "back to sea" ending. RULE: check every written word in the world against the story time.
+- Raft film: "counted full moons" had no real source and was cut. RULE: look for the person's own interview first; it had better lines than any retelling.
