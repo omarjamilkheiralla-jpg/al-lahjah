@@ -85,3 +85,8 @@
 - 2026-12-25 Raft film: a downloaded food prop had Russian writing on it (British raft, 1942). RULE: read all lettering on downloaded props at full size.
 - 2026-12-25 A 374 MB file took 10 minutes to upload and the first try died. RULE: `--crf=21` for grainy scenes.
 - 2026-12-25 A finished render can sit in a hidden DRAFT release (upload cut off). RULE: list `releases?per_page=30`, the tag address does not show drafts.
+
+## 2026-12-25 raft film, second PC render
+- Storm: the raft floated on `t * 0.75` while the sea ran on `t`, so the waves climbed over the deck and only a white foam square was left. RULE: anything that floats uses exactly the sea's own time. Check a floating shot at its END, not only its first second.
+- Plane "left too" while hidden behind his head. RULE: the thing the voice names must stay in clear sky for the whole line; check 6+ frames per shot.
+- "He even caught a shark" showed a free shark. RULE: the picture must show the verb (caught = line in its mouth), not just the noun.
