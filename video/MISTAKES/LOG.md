@@ -79,3 +79,9 @@
 - Raft film: captions sat on his face in the water shots. RULE: captions live at about 78% of the height; keep faces above 70%.
 - Raft film: the lifebuoy named the ship that had already sunk in the "back to sea" ending. RULE: check every written word in the world against the story time.
 - Raft film: "counted full moons" had no real source and was cut. RULE: look for the person's own interview first; it had better lines than any retelling.
+- 2026-12-25 The SHARK shot was a plain WHITE screen for 1.5 s in the first PC render (cloud stills looked fine). Cause: `pow()` of a slightly negative number at the edges of the light rays (real GPUs smooth edges, the cloud one does not) = a broken pixel (NaN), and the glow spread it over the whole picture. My safety filter did not work: Windows drops `isnan()`, and its blend mode mixed the bad pixel back in. RULES: `max(x, 1e-4)` inside every `pow()`; the filter tests raw bits and uses `BlendFunction.SRC` (`Clean` in `src/poon/Poon.tsx`); test the filter by injecting a NaN on purpose; look at EVERY shot in the PC render, `qa.py video` did not catch this (`motion_check.py` did: "lens blocked").
+- 2026-12-25 Raft film: foam round the raft was a solid white sheet like cut paper. RULE: foam = torn lace with gaps, checked close up on the raft shots.
+- 2026-12-25 Raft film: line "he walked ashore by himself" showed him SITTING in a boat. RULE: compare each shot with its own sentence, verb by verb, before rendering.
+- 2026-12-25 Raft film: a downloaded food prop had Russian writing on it (British raft, 1942). RULE: read all lettering on downloaded props at full size.
+- 2026-12-25 A 374 MB file took 10 minutes to upload and the first try died. RULE: `--crf=21` for grainy scenes.
+- 2026-12-25 A finished render can sit in a hidden DRAFT release (upload cut off). RULE: list `releases?per_page=30`, the tag address does not show drafts.

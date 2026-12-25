@@ -13,7 +13,9 @@ import { SHOTS } from "./film";
 import type { Ctx } from "./shots";
 import timing from "./timing.json";
 
-class Clean extends Effect { constructor() { super("Clean", "void mainImage(const in vec4 i, const in vec2 uv, out vec4 o){ vec3 c=i.rgb; if(isnan(c.r)||isnan(c.g)||isnan(c.b)||isinf(c.r)||isinf(c.g)||isinf(c.b)) c=vec3(0.); o=vec4(clamp(c,0.,40.),1.); }"); } }
+/** one broken pixel (NaN / infinity) would be spread over the whole picture by the glow. Windows (HLSL) removes isnan(), so the raw bits are tested; a bad pixel takes a good neighbour's colour. */
+class Clean extends Effect { constructor() { super("Clean", `bool bad(vec3 c){ uvec3 b=floatBitsToUint(c)&uvec3(0x7f800000u); return b.r==0x7f800000u||b.g==0x7f800000u||b.b==0x7f800000u; }
+  void mainImage(const in vec4 i, const in vec2 uv, out vec4 o){ vec3 c=i.rgb; if(bad(c)){ c=vec3(0.); for(int k=1;k<4;k++){ vec2 s=texelSize*float(k); vec3 q=texture2D(inputBuffer,uv+vec2(s.x,0.)).rgb; if(!bad(q)){ c=q; break; } q=texture2D(inputBuffer,uv-vec2(s.x,0.)).rgb; if(!bad(q)){ c=q; break; } q=texture2D(inputBuffer,uv+vec2(0.,s.y)).rgb; if(!bad(q)){ c=q; break; } q=texture2D(inputBuffer,uv-vec2(0.,s.y)).rgb; if(!bad(q)){ c=q; break; } } } o=vec4(clamp(c,0.,40.),1.); }`, { blendFunction: BlendFunction.SRC }); } }
 export const FPS = 30; export const POON_TOTAL = (timing as any).total as number;
 type W = { w: string; t0: number; t1: number }; const SENT = (timing as any).sentences as { text: string; start: number; end: number; words: W[] }[]; const S = (i: number) => SENT[i].start;
 const word = (s: number, w: string, nth = 0) => { const l = SENT[s].words.filter((x) => x.w === w || x.w.replace(/[.,]/g, "") === w); if (!l[nth]) throw new Error(`no word "${w}" in sentence ${s}`); return l[nth].t0; };
@@ -68,7 +70,7 @@ const Wash: React.FC<{ t: number }> = ({ t }) => {
 };
 
 const CH = (() => { const out: { t0: number; t1: number; w: W[] }[] = []; SENT.forEach((s) => { let cur: W[] = []; s.words.forEach((w, i) => { cur.push(w); const n = s.words[i + 1]; if (/[.,!?:]$/.test(w.w) || cur.length >= 3 || !n) { out.push({ t0: cur[0].t0, t1: w.t1, w: cur }); cur = []; } }); }); return out; })();
-const Captions: React.FC<{ t: number }> = ({ t }) => { let i = -1; CH.forEach((c, k) => { if (c.t0 <= t + 0.03) i = k; }); if (i < 0) return null; const c = CH[i], n = CH[i + 1]; if (t > c.t1 + 0.35 && !(n && n.t0 - c.t1 < 0.15)) return null; let k = 0; c.w.forEach((w, j) => { if (w.t0 <= t + 0.03) k = j; });
+const Captions: React.FC<{ t: number }> = ({ t }) => { let i = -1; CH.forEach((c, k) => { if (c.t0 <= t + 0.03) i = k; }); if (i < 0) return null; const c = CH[i], n = CH[i + 1]; if (t > c.t1 + 0.14 && !(n && n.t0 - c.t1 < 0.15)) return null; let k = 0; c.w.forEach((w, j) => { if (w.t0 <= t + 0.03) k = j; });
   return <div style={{ position: "absolute", left: 60, right: 60, bottom: 372, display: "flex", flexWrap: "wrap", justifyContent: "center", columnGap: 26, fontFamily: "'Lilita One', sans-serif", fontSize: 90, lineHeight: 1.08, WebkitTextStroke: "13px #151018", paintOrder: "stroke fill", textShadow: "0 7px 0 rgba(0,0,0,.45)" } as React.CSSProperties}>{c.w.map((w, j) => <span key={j} style={{ display: "inline-block", whiteSpace: "pre", transformOrigin: "50% 80%", color: j === k ? "#ffd84a" : "#fff", transform: j === k ? `scale(${1 + 0.09 * Math.max(0, 1 - (t - w.t0) / 0.18)})` : "none" }}>{w.w}</span>)}</div>; };
 
 /* ---------- sound ---------- */
@@ -78,18 +80,18 @@ const One: React.FC<{ src: string; t: number; v: number; len?: number; rate?: nu
 const Bed: React.FC<{ src: string; ids: Record<string, number> }> = ({ src, ids }) => { const rs = Object.entries(ids).map(([k, v]) => [at(k), en(k), v] as const); return <Audio src={staticFile(src)} loop volume={(f) => { const t = f / FPS; let v = 0; for (const [a, b, k] of rs) v = Math.max(v, k * clamp((t - a) / 0.25 + 0.5) * clamp((b - t) / 0.25 + 0.5)); return v; }} />; };
 const P = "poon/sfx/";
 const Sound: React.FC = () => <>
-  <Audio src={staticFile("poon/narration.wav")} volume={1.3} />
+  <Audio src={staticFile("poon/narration_mix.wav")} volume={1} />
   <Audio src={staticFile("music_cc0/snowfall.mp3")} loop volume={(f) => { const t = f / FPS; const talk = SENT.some((s) => t > s.start - 0.2 && t < s.end + 0.25); return (talk ? 0.075 : 0.13) * clamp(t / 0.6) * clamp((POON_TOTAL - t) / 0.8) * (shotAt(t) === LINE.findIndex((l) => l.id === "storm") ? 0.4 : 1); }} />
   <Bed src={P + "lap.mp3"} ids={{ wide: 0.22, craft: 0.26, moon: 0.24, rescue: 0.2, aboard: 0.24, end: 0.26 }} />
   <Bed src={sfx("sea_waves", 1)} ids={{ sink: 0.22, board: 0.16, pass: 0.16, feast: 0.16, plane: 0.2, storm: 0.3, serve: 0.08, back: 0.1 }} />
   <Bed src={P + "under.wav"} ids={{ shark: 0.5 }} /><Bed src={sfx("rain_loop", 0)} ids={{ storm: 0.3 }} /><Bed src={sfx("wind_howl", 0)} ids={{ storm: 0.2, plane: 0.06, sink: 0.05 }} /><Bed src={sfx("fire_crackle", 0)} ids={{ sink: 0.12 }} /><Bed src={P + "engine.mp3"} ids={{ serve: 0.07, back: 0.07 }} />
   <One src={sfx("footsteps_wood", 0)} t={at("serve") + 0.1} v={0.22} len={1.6} /><One src={P + "dishes.mp3"} t={at("serve") + 0.5} v={0.09} len={3} /><One src={P + "dishes.mp3"} t={at("back") + 0.2} v={0.07} len={2} />
-  <One src={sfx("explosion", 0)} t={at("sink") - 0.04} v={0.42} len={3} /><One src={sfx("rumble_earthquake", 0)} t={at("sink") + 0.3} v={0.16} len={2.6} /><One src={P + "groan.mp3"} t={at("sink") + 0.9} v={0.1} rate={0.55} len={2.4} />
+  <One src={sfx("explosion", 0)} t={at("sink") - 0.04} v={0.34} len={3} /><One src={sfx("rumble_earthquake", 0)} t={at("sink") + 0.3} v={0.16} len={2.6} /><One src={P + "groan.mp3"} t={at("sink") + 0.9} v={0.1} rate={0.55} len={2.4} />
   <One src={P + "splash.mp3"} t={at("board") + 0.2} v={0.12} /><One src={sfx("ship_horn", 0)} t={at("pass") + 0.5} v={0.09} len={2.6} /><One src={sfx("fire_crackle", 1)} t={word(4, "sent")} v={0.12} len={2} /><One src={sfx("whoosh", 2)} t={word(4, "sent")} v={0.1} />
   <One src={sfx("metal_clang_soft", 0)} t={word(6, "bent")} v={0.05} len={1} /><One src={sfx("cloth_rustle", 0)} t={at("craft") + 0.3} v={0.1} /><One src={P + "splash.mp3"} t={at("feast") + 0.9} v={0.34} /><One src={P + "splash.mp3"} t={at("feast") + 1.5} v={0.16} rate={0.8} />
-  <One src={sfx("stinger_suspense", 1)} t={at("shark")} v={0.13} len={2.2} /><One src={sfx("thunder", 0)} t={at("storm") + 0.5} v={0.4} len={3} /><One src={P + "plane.mp3"} t={at("plane") - 0.2} v={0.26} len={5.6} />
+  <One src={sfx("stinger_suspense", 1)} t={at("shark")} v={0.13} len={2.2} /><One src={sfx("thunder", 0)} t={at("storm") + 0.5} v={0.33} len={3} /><One src={P + "plane.mp3"} t={at("plane") - 0.2} v={0.26} len={5.6} />
   {["pass", "feast", "rescue", "aboard", "end"].map((k, i) => <One key={k} src={P + "gulls.wav"} t={at(k) + 0.4 + 0.3 * i} v={k === "end" ? 0.07 : 0.09} rate={1 - 0.05 * i} />)}
-  <One src={sfx("footsteps_wood", 1)} t={word(4, "turned")} v={0.1} len={0.9} /><One src={sfx("sigh_sad", 0)} t={word(9, "too.") + 0.35} v={0.1} />
+  <One src={sfx("footsteps_grass", 0)} t={at("aboard") + 0.35} v={0.1} len={2.6} /><One src={sfx("footsteps_wood", 1)} t={word(4, "turned")} v={0.1} len={0.9} /><One src={sfx("sigh_sad", 0)} t={word(9, "too.") + 0.35} v={0.1} />
   {LINE.filter((l) => l.tr === "wave").map((l, i) => <One key={l.id} src={sfx(i % 2 ? "whoosh" : "whoosh", i)} t={l.at - 0.28} v={0.11} />)}{LINE.filter((l) => l.tr === "wave").map((l) => <One key={"w" + l.id} src={P + "splash.mp3"} t={l.at - 0.12} v={0.1} rate={0.7} />)}
 </>;
 

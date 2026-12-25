@@ -73,12 +73,12 @@ export class Sea {
           vP=p; vN=n; vJ=J; vH=p.y; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
       fragmentShader: `varying vec3 vP; varying vec3 vN; varying float vJ; varying float vH; uniform vec3 uDeep,uScat,uFoamC,uFogC,uFire,uFireC; uniform float uFoam,uRough,uRip,uFog,uUnder,uSunI; uniform vec4 uRaft,uBoat; ${NOISE}${SKY}
         vec2 rip(vec2 p){ float e=.07; float a=fbm(p,4); return vec2(fbm(p+vec2(e,0.),4)-a,fbm(p+vec2(0.,e),4)-a)/e; }
-        void main(){ if(uBoat.w>0.){ vec2 q=vP.xz-uBoat.xy; float a=cos(uBoat.z),b=sin(uBoat.z); q=vec2(a*q.x-b*q.y,b*q.x+a*q.y); float hu=q.y/6.2+.5; if(q.y>-2.3&&q.y<1.0&&abs(q.x)<.94*pow(max(sin(3.14159*min(1.,.13+.867*hu)),.0001),.62)) discard; } vec3 V=cameraPosition-vP; float dist=length(V); V/=dist; vec3 N=normalize(vN);
+        void main(){ gl_FragDepth=gl_FragCoord.z; if(uBoat.w>0.){ vec2 q=vP.xz-uBoat.xy; float a=cos(uBoat.z),b=sin(uBoat.z); q=vec2(a*q.x-b*q.y,b*q.x+a*q.y); float hu=q.y/6.2+.5; if(q.y>-2.3&&q.y<1.0&&abs(q.x)<.94*pow(max(sin(3.14159*min(1.,.13+.867*hu)),.0001),.62)) gl_FragDepth=.99999; } vec3 V=cameraPosition-vP; float dist=length(V); V/=dist; vec3 N=normalize(vN);
           float fd=1./(1.+dist*.028); vec2 r1=rip(vP.xz*.9+vec2(uT*.35,uT*.2)), r2=rip(vP.xz*2.7-vec2(uT*.5,-uT*.3)); vec2 rr=(r1*.26+r2*.16*fd)*uRip*mix(.35,1.,fd); N=normalize(N+vec3(-rr.x,0.,-rr.y));
           vec3 c;
           if(!gl_FrontFacing==false && uUnder>.5 || uUnder>.5){ // seen from below: Snell window
             vec3 Nd=-N; vec3 I=-V; vec3 R=refract(I,-N,1.33); float w=0.; vec3 sk=vec3(0.); if(dot(R,R)>.01){ R=normalize(R); sk=skyBase(vec3(R.x,abs(R.y),R.z)); vec4 k=clouds(vec3(R.x,abs(R.y),R.z),4); sk=mix(sk,k.rgb,k.a); sk+=uSunCol*pow(max(dot(vec3(R.x,abs(R.y),R.z),uSun),0.),60.)*2.2; w=1.; }
-            float ca=max(dot(I,vec3(0.,1.,0.)),0.); float win=smoothstep(.60,.72,ca+(rr.x+rr.y)*.5); vec3 tir=mix(uDeep*1.2,uScat*.8,pow(ca,1.5)); c=mix(tir,sk*vec3(.55,.92,.95)*.9+uScat*.2,win*w); float ca2=pow(1.-abs(vn(vP.xz*1.7+rr*3.+uT*.2)*2.-1.),7.); c+=uScat*ca2*.9*(1.-exp(-ca*3.));
+            float ca=max(dot(I,vec3(0.,1.,0.)),0.); float win=smoothstep(.60,.72,ca+(rr.x+rr.y)*.5); vec3 tir=mix(uDeep*1.2,uScat*.8,pow(ca,1.5)); c=mix(tir,sk*vec3(.55,.92,.95)*.9+uScat*.2,win*w); float ca2=pow(max(1.-abs(vn(vP.xz*1.7+rr*3.+uT*.2)*2.-1.),1e-4),7.); c+=uScat*ca2*.9*(1.-exp(-ca*3.));
             if(uRaft.w>0.){ vec2 q=vP.xz-uRaft.xy; float c1=cos(uRaft.z),s1=sin(uRaft.z); q=vec2(c1*q.x-s1*q.y,s1*q.x+c1*q.y); float bx=max(abs(q.x),abs(q.y))-1.2; c*=mix(.05,1.,smoothstep(-.03,.05,bx)); } c=mix(uFogC,c,exp(-dist*uFog)); gl_FragColor=vec4(c,1.); return; }
           if(dot(N,V)<0.02) N=normalize(N+V*(0.02-dot(N,V)));
           float nv=max(dot(N,V),0.); float F=.02+.98*pow(max(1.-nv,1e-4),5.); F=mix(F,F*.72,smoothstep(40.,500.,dist));
@@ -91,7 +91,7 @@ export class Sea {
           if(uFireC.r>0.){ vec3 fl=uFire-vP; float fl2=length(fl); vec3 fH=normalize(fl/fl2+V); float fn=pow(max(dot(N,fH),0.),70.); c+=uFireC*(fn*9.+.10*max(dot(N,fl/fl2),0.))*(60./(60.+fl2*1.1)); }
           // foam: folds of the surface, torn by noise, with a crisp lit edge
           float tex=fbm(vP.xz*.85+vec2(uT*.12,0.),6); float lace=1.-abs(vn(vP.xz*2.4+tex*3.)*2.-1.); float ff=smoothstep(.30,.95,vJ*uFoam+tex*.62-.18+.12*lace); float edge=smoothstep(.34,.42,ff*(.55+.45*lace)); float soft=ff*.35;
-          float rb=0.; if(uRaft.w>0.){ vec2 q=vP.xz-uRaft.xy; float ca=cos(uRaft.z),sa=sin(uRaft.z); q=vec2(ca*q.x-sa*q.y,sa*q.x+ca*q.y); float bx=max(abs(q.x),abs(q.y))-1.28; float ring=smoothstep(.42,.0,abs(bx-.06)); rb=smoothstep(.74,.80,ring*.50+tex*.52+lace*.16+.03*sin(uT*2.+q.x*3.)); c*=mix(.38,1.,smoothstep(-.1,.75,bx)); }
+          float rb=0.; if(uRaft.w>0.){ vec2 q=vP.xz-uRaft.xy; float ca=cos(uRaft.z),sa=sin(uRaft.z); q=vec2(ca*q.x-sa*q.y,sa*q.x+ca*q.y); float bx=max(abs(q.x),abs(q.y))-1.28; float wob=.10*sin(uT*1.7+q.x*2.3+q.y*1.9)+.30*(tex-.5); float ring=1.-smoothstep(.02,.34+wob,abs(bx-.05)); float fil=1.-abs(vn(q*5.5+tex*4.+uT*.15)*2.-1.); rb=smoothstep(.62,.98,ring*(.52+.55*fil)+.22*(tex-.45))*.8; c*=mix(.38,1.,smoothstep(-.1,.75,bx)); }
           float fo=clamp(max(edge*.9+soft,rb*.85),0.,1.)*mix(1.,.55,smoothstep(60.,900.,dist)); vec3 fcol=uFoamC*(.72+.34*lace)*(.45+.6*max(dot(N,uSun),0.)*uSunI+.1); c=mix(c,fcol,fo);
           vec3 fd3=normalize(vec3(-V.x,.012,-V.z)); vec3 fogc=skyBase(fd3); c=mix(c,fogc,(1.-exp(-pow(max(dist*uFog,1e-5),1.35)))); gl_FragColor=vec4(c,1.); }` });
     this.water = new THREE.Mesh(geo, this.seaMat); this.water.frustumCulled = false; this.water.renderOrder = -50; this.g.add(this.sky, this.water);
