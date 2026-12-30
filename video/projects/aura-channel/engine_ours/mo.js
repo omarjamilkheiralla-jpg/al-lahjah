@@ -1,0 +1,37 @@
+// MO: always half asleep, huge yellow raincoat, broken umbrella, cracker in his mouth. Shapes: parts_mo.mjs. In a film: const MO=X.own("mo",mo())
+import{THREE,V3,mat,M,grp}from"./gl.js";import{nz,handQ}from"./rig.js";import{merge}from"./chars.js";import{Drape,Swing}from"./nphys.js";import{body,ring,outw,toy,legCaps}from"./cast.js";
+const{sin,cos,PI,abs,max}=Math;
+const paintGeo=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set(typeof c==="function"?c(i):c,i*4);g.setAttribute("col",new THREE.BufferAttribute(a,4));return g};
+export function umbrella(){const g=grp(),L=[],I=()=>new THREE.Matrix4(),at=(x,y,z,r=[0,0,0])=>I().compose(V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),V3(1,1,1));const BK=[.030,.032,.042,4],MT=[.55,.57,.60,2],WD=[.34,.13,.045,3],RD=[.62,.045,.03,1];
+ // handle: straight grip and hook
+ L.push([new THREE.CylinderGeometry(.115,.105,1.5,20),at(0,.05,0),WD]);const hk=new THREE.CatmullRomCurve3([[0,.75,0],[0,1.02,0],[.12,1.32,0],[.42,1.46,0],[.73,1.32,0],[.86,1.02,0],[.85,.70,0]].map(p=>V3(...p)));L.push([new THREE.TubeGeometry(hk,40,.115,14),I(),WD],[new THREE.SphereGeometry(.118,14,10),at(.85,.70,0),WD],[new THREE.CylinderGeometry(.135,.135,.14,20),at(0,-.72,0),MT],[new THREE.CylinderGeometry(.06,.06,.7,12),at(0,-1.05,0),MT],[new THREE.CylinderGeometry(.05,.025,.55,12),at(0,-5.75,0),MT]);
+ // folded cloth with eight folds that turn round the stick
+ const N=128,K=60,pos=[],ix=[];for(let k=0;k<=K;k++){const u=k/K,y=-1.15-4.4*u;for(let i=0;i<=N;i++){const a=i/N*2*PI,f=Math.pow(abs(sin(a*4+u*1.6)),.7),top=Math.min(1,u*9);const r=(.05+.42*Math.pow(1-u,.62))*(.62+.38*f)*(.55+.45*top)*(1-.24*Math.exp(-Math.pow((u-.36)/.05,2)));pos.push(r*sin(a),y+.10*f*(1-top),r*cos(a))}}
+ for(let k=0;k<K;k++)for(let i=0;i<N;i++){const a=k*(N+1)+i,b=a+N+1;ix.push(a,b,a+1,a+1,b,b+1)}const c=new THREE.BufferGeometry();c.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));c.setIndex(ix);c.computeVertexNormals();L.push([c,I(),BK]);
+ // strap, bent rib with a torn piece, tape
+ L.push([new THREE.TorusGeometry(.262,.05,8,32),at(0,-2.73,0,[PI/2,0,0]),RD]);const rb=new THREE.CatmullRomCurve3([[.16,-2.1,.10],[.42,-1.72,.16],[.72,-1.52,.20],[1.05,-1.72,.22]].map(p=>V3(...p)));L.push([new THREE.TubeGeometry(rb,24,.026,8),I(),MT],[new THREE.SphereGeometry(.055,12,8),at(1.05,-1.72,.22),MT]);
+ {const A=[.40,-1.72,.15],B=[.98,-1.68,.22],C=[.36,-2.55,.22],s=new THREE.BufferGeometry(),p=[],q=[],n=10;for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const a=i/n,b=j/n*(1-a*.0),v=[0,1,2].map(e=>A[e]+(B[e]-A[e])*a+(C[e]-A[e])*b*(1-a*.8));v[2]+=.07*sin(a*5+b*4);p.push(...v)}for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j;q.push(a,a+1,a+n+1,a+1,a+n+2,a+n+1,a,a+n+1,a+1,a+1,a+n+1,a+n+2)}s.setAttribute("position",new THREE.Float32BufferAttribute(p,3));s.setIndex(q);s.computeVertexNormals();L.push([s,I(),BK])}
+ M(merge(L),toy(),null,g);return g}
+export function cracker(){const s=.56,sh=new THREE.Shape(),n=9;const P=[];for(let e=0;e<4;e++)for(let i=0;i<n*4;i++){const u=i/(n*4)*2-1,w=s+.028*cos(u*PI*n);const q=[[u*s,w],[w,-u*s],[-u*s,-w],[-w,u*s]][e];P.push(q)}
+ // one corner is already eaten
+ const B=[.50,.50];P.forEach((p,i)=>{for(const[bx,by,r]of[[.56,.34,.21],[.34,.56,.21],[.50,.50,.24]]){const x=p[0]-bx,y=p[1]-by,l=Math.hypot(x,y);if(l<r){const k=Math.hypot(bx,by);p[0]=bx-bx/k*r+(y*.35);p[1]=by-by/k*r+(x*.35)}}sh[i?"lineTo":"moveTo"](...p)});
+ const h=[-.33,-.11,.11,.33];for(const a of h)for(const b of h)if(a+b<.5){const c=new THREE.Path();c.absarc(a,b,.028,0,2*PI,true);sh.holes.push(c)}
+ const g=new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelSize:.018,bevelThickness:.022,bevelSegments:2,curveSegments:10});g.translate(0,0,-.035);
+ return M(g,mat(21,{code:`{float n=fbm(o*5.)*.6+vn(o*22.)*.4;float e=smoothstep(.34,.60,max(abs(o.x),abs(o.y)));s.a=mix(vec3(.80,.50,.20),vec3(.50,.20,.045),clamp(e*.75+n*.55-.12,0.,1.));s.r=.8;s.w=.2;on=bumpO(on,GRAD(rough3,o*6.,.02),.12);}`}))}
+export function mo(){const skin=[.60,.37,.25],H=body({},{skin,sx:2.66,up:"mUpper",fo:"mFore",hs:1.12,pants:[.035,.050,.095],boot:"mBoot"});H.name="mo";
+ M("mBody",toy(),null,H.torso);H.face=mat(2,{vc:1,cA:skin,kA:1,kB:0,uF:[0,.4,0,0],uE:[0,0,1,-1]});M("head",H.face,null,H.head);M("mHood",toy(),null,H.head);M("mHair",mat(3,{vc:1,cA:[.075,.030,.014],kA:1}),null,H.head);
+ // tired lines under the eyes and a small round nose
+ for(const e of[-1,1]){const q=new THREE.CatmullRomCurve3([[-.20,.04,-.02],[-.08,-.035,.012],[.08,-.035,.012],[.20,.04,-.02]].map(p=>V3(...p)));M(new THREE.TubeGeometry(q,20,.020,6),mat(9,{cA:[.36,.17,.14],kA:.8,kB:.3}),[e*.42,1.13,1.205],H.head)}
+ M(new THREE.SphereGeometry(.13,20,14),mat(9,{cA:[.66,.33,.22],kA:.5,kB:.4}),[0,.98,1.22],H.head,{s:[1.1,.9,.8]});
+ // lower half of the raincoat: heavy cloth with a silver band
+ const top=ring(2.62,1.52,3.8,.30,23,-.92);H.coat=new Drape({anchor:H.torso,top,out:outw(top),len:2.75,flare:.30,nv:8,g:60,drag:1.0,sg:-1,th:.11,caps:()=>[...legCaps(H,1.04),[H.hips,[-1,-.3,0],H.hips,[1,-.3,0],1.36]],
+  m:mat(21,{vc:1,code:`{if(dot(s.n,V)<0.)s.n=-s.n;bool in_=vC.z>.5;vec2 q=vC.xy;float n=fbm(o*1.7+3.);float hm=min(min(q.x,1.-q.x)*16.,(1.-q.y)*2.75);vec3 y=vec3(.90,.385,.012)*(.84+.3*n);y=mix(y,vec3(.60,.215,.008),smoothstep(.13,.10,hm));float b=smoothstep(.17,.15,abs((1.-q.y)*2.75-.80));y=mix(y,vec3(.62,.66,.70),b);s.a=in_?vec3(.03,.20,.22)*(.7+.5*n):y;s.r=in_?.9:.30;s.f0=.05;s.w=.15;on=bumpO(on,GRAD(rough3,o*1.1,.05),.05);}`})});H.soft.push(H.coat);
+ // cracker hangs between his lips
+ H.crk=grp([-.14,.46,1.20],H.head);const c=cracker();H.crk.add(c);c.scale.setScalar(.80);c.position.set(0,-.33,.03);c.rotation.set(0,0,.62);H.crkS=new Swing(H.crk,{rest:[-.14,-.62,.88],f:4.2,z:.18,grav:.2,L:.9,k:.5,wind:.1,lim:d=>{if(d.z<.72)d.z=.72}});H.soft.push(H.crkS);
+ H.umb=umbrella();H.root.add(H.umb);
+ // umbrella as a walking stick: fist i closes over the top of the hook. p = hook top, up = umbrella axis, d = where the hook points (torso space)
+ H.umb.scale.setScalar(.90);
+ H.stick=(i=0,o={})=>{const p=o.p??[-3.25,1.34,1.75],m=i?1:-1,D=V3(...(o.d??[-.12,.0,1])).normalize(),up=V3(...(o.up??[-.02,1,.02])).normalize();up.addScaledVector(D,-up.dot(D)).normalize();const Ds=V3(D.x*m,D.y,D.z),pn=V3(-1,-.15,0);pn.addScaledVector(Ds,-pn.dot(Ds)).normalize();const f=Ds.clone().cross(pn),q=handQ(f,pn),w=V3(0,-.92,.46).multiplyScalar(1.08).applyQuaternion(q);H.arm[i].hand.scale.setScalar(1.12);H.arm[i].ik(V3(p[0]*m,p[1],p[2]).sub(w),{pole:o.pole??[.8,-.2,-1],f,p:pn});H.arm[i].setHand("fist");
+  H.root.updateMatrixWorld(true);const mt=new THREE.Matrix4().makeBasis(D,up,D.clone().cross(up)),qt=new THREE.Quaternion().setFromRotationMatrix(mt),iq=H.root.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(H.torso.getWorldQuaternion(new THREE.Quaternion())),c=H.torso.localToWorld(V3(...p));H.root.worldToLocal(c);H.umb.quaternion.copy(iq.multiply(qt));H.umb.position.copy(c).sub(V3(.42,1.46,0).multiplyScalar(.90).applyQuaternion(H.umb.quaternion))};
+ H.idle=(ts,o={})=>{H.stand(ts,o.k??1,{lean:.05,...o});H.headPose((o.hx??.09)+.03*sin(ts*1.3),(o.hy??0)+.03*nz(ts*.5,2),(o.hz??.07)+.03*nz(ts*.4,3));H.stick(0,o.stick??{});H.arm[1].ik([3.85,.45,.70],{pole:[1,.1,-.8],f:[-.05,-1,.2],p:[-1,0,.15]});H.arm[1].setHand("relax");H.arm[1].hand.scale.setScalar(1.12)};
+ H.idle(0);H.expr({eye:.34,smile:0,slant:-.10,brow:.06});return H}

@@ -1,0 +1,7 @@
+// only Mo. 0 front, 1 three-quarter, 2 side, 3 back, 4 face, 4.8 face awake
+import{THREE,V3,G,mat,M}from"./gl.js";import{mo}from"./mo.js";import{Sim}from"./nphys.js";
+export async function build(F){const W=new THREE.Scene(),c=mo(),S=new Sim();W.add(c.root);
+ M(new THREE.PlaneGeometry(400,400),mat(9,{cA:[.060,.080,.13],kA:.35}),[0,0,0],W,{r:[-Math.PI/2,0,0]});M(new THREE.SphereGeometry(180,32,24),mat(21,{code:`{vec3 d=normalize(vO);oC=vec4(mix(vec3(.10,.20,.34),vec3(.03,.035,.10),smoothstep(-.05,.6,d.y)),1);return;}`}),null,W,{noCast:1});
+ const shots=[],mk=(t0,len,a,cam,R,focus,ex)=>{const sh={t0,t1:t0+len,scene:W,N:24,R,skyR:R*1.05,sunSize:.12,cast:[c],wind:[4,0,2],look:{vig:.45,sat:1.05,con:.42,bloom:.35,th:1.3},raw:ts=>{G.uFogD.value=0;G.uSunCol.value.set(2.3,1.85,1.45);G.uHor.value.set(.34,.40,.50);G.uZen.value.set(.16,.20,.34);G.uGnd.value.set(.05,.08,.14);G.uBnc.value.set(.05,.07,.11);G.uRim.value.set(.35,.65,1.0);G.uRimD.value.set(-.5,.4,-1);c.root.rotation.y=a;c.idle(ts);c.expr(ex&&ts-t0>.6?{eye:1.1,brow:.10,wide:1.05}:{eye:.34,brow:.06,slant:-.10});return{cam,focus,sun:V3(.75,.8,1)}}};sh.pose=ts=>{const r=sh.raw(ts);S.apply(sh,ts);return r};shots.push(sh)};
+ const B={p:V3(0,7.6,41),t:V3(0,6.9,0),fov:24,ap:0},f={p:V3(0,12.2,17),t:V3(0,11.9,0),fov:24,ap:0};[0,.62,1.5708,3.1416].forEach((a,i)=>mk(i,1,a,B,10.5,V3(0,7,0)));mk(4,1,.12,f,7,V3(0,12,0),1);
+ return{shots,enter(){},overlay:null}}
