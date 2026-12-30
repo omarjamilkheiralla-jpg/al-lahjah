@@ -1,0 +1,23 @@
+# Sources: The Baboon Who Worked on the Railway (read 2026-12-30)
+
+| Line | Claim | Source | Status |
+|---|---|---|---|
+| 1, 7 | A baboon worked the signal levers at Uitenhage (Cape Colony) for nine years up to 1890 | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt>, <https://www.nature.com/articles/347704a0.pdf> | confirmed. Fitzsimons 1919 (book page 61 on) and a 1990 letter in Nature that calls the story well documented. Bought in 1881 per Wikipedia and TheCollector. Two writers, but both go back to the same people (Howe 1890, Fitzsimons) |
+| 2 | 'Best friend': Fitzsimons calls Jack Wide's 'one and only friend' | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt> | confirmed (our wording) |
+| 3 | Knocked down by a train in 1877, both legs cut off; walked on wooden pegs | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt>, <https://www.nature.com/articles/347704a0.pdf> | confirmed. How it happened is conflicting: popular pages say he fell while jumping between cars, Fitzsimons only says a train knocked him down. We do not say how |
+| 4 | Home was some distance from the signal box; walking was hard and slow; bought a half-grown baboon at the market | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt> | confirmed in one primary-type source. The story that Jack was already leading an ox cart is only on popular pages, so it is left out |
+| 5 | Jack pushed Wide to work on a trolley on the rails | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt>, <https://www.nature.com/articles/347704a0.pdf> | confirmed. At first a dog pulled and Jack helped; after the dog was killed Jack pushed alone. The script shortens this |
+| 6 | Four whistles meant a driver needed the coal-yard key; Jack once fetched it first, then always did it | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt> | confirmed (Fitzsimons only; repeated on Wikipedia) |
+| 8 | Passengers protested because of the risk | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt>, <https://www.nature.com/articles/347704a0.pdf> | confirmed |
+| 9 | He 'never failed during his many years of work' | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt>, <https://www.nature.com/articles/347704a0.pdf> | confirmed as a CLAIM by Fitzsimons (Nature quotes the same sentence, so it is not independent). No railway record seen, so the line says 'the man who recorded their story said' |
+| 10 | Wide hurt his arm and Jack did all his signal duties until he recovered | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt>, <https://www.nature.com/articles/347704a0.pdf> | confirmed |
+| 11 | One arm round his master's neck, the other hand stroking his face | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt> | confirmed (George Howe's own words from his 1890 visit, quoted by Fitzsimons) |
+| 12 | After nine years Jack got tuberculosis and died on 9 April 1890 | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt> | confirmed |
+| 13 | Wide sobbed while telling the story and declared it 'the happiest time of his life' | <https://archive.org/download/naturalhistoryof01fitziala/naturalhistoryof01fitziala_djvu.txt> | confirmed (Fitzsimons was in the room). Interview year not stated; Wide was alive in December 1918 |
+| 14 | A photo of Wide, Jack and the trolley on the tracks exists | <https://www.nature.com/articles/347704a0.pdf> | confirmed (printed in Nature 1990, about 1890, collection G. B. Howe) |
+| not used | Paid 20 cents a day and beer; officially employed; tested by officials; dismissed and rehired | <https://www.thecollector.com/jack-baboon-signalman-railway/>, <https://en.wikipedia.org/wiki/Jack_(baboon)> | UNVERIFIED. TheCollector says the pay cannot be verified. Left out on purpose; do not add to the description |
+| not used | Skull kept in the Albany Museum | <https://www.thecollector.com/jack-baboon-signalman-railway/>, <https://en.wikipedia.org/wiki/Jack_(baboon)> | unverified (no museum page opened). Left out |
+
+Not opened: The Barrier Miner, 10 April 1920 (Trove refused the request); Nature 24 July 1890 (only described in the 1990 letter); the New Zealand 1920 newspaper copies.
+
+Faces, clothes and set layout are our design.
