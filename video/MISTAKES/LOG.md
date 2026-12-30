@@ -90,3 +90,8 @@
 - Storm: the raft floated on `t * 0.75` while the sea ran on `t`, so the waves climbed over the deck and only a white foam square was left. RULE: anything that floats uses exactly the sea's own time. Check a floating shot at its END, not only its first second.
 - Plane "left too" while hidden behind his head. RULE: the thing the voice names must stay in clear sky for the whole line; check 6+ frames per shot.
 - "He even caught a shark" showed a free shark. RULE: the picture must show the verb (caught = line in its mouth), not just the noun.
+
+## 2026-12-30 aura film (The Last Seat), draft check
+- Cloth (Tank's robe) whipped through his belly after a fast landing and looked like a hole: only a MOVING draft showed it. RULE: every character with cloth needs body capsules at belly and chest (`caps`), and every fast-motion shot is checked with 6 frames per second, not one still.
+- The hero entered the first shot only after 1.3 s. RULE: check frame 0 of the film itself: the hero must already be visible.
+- A wait script counted GitHub's "404 Not Found" text as "ready". RULE: accept only a number as an asset id.
