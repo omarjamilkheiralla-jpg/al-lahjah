@@ -1,0 +1,28 @@
+// Renders "The Last Seat" on the user's PC. Called by render.bat (autopilot).
+// The aura-reel engine is a paid skill and is NOT in this public repository: it is taken from the user's own aura-reel-skill.zip on this PC.
+import fs from"fs";import path from"path";import os from"os";import{spawnSync,execFileSync}from"child_process";import{fileURLToPath}from"url";
+const HERE=path.dirname(fileURLToPath(import.meta.url)),OURS=path.join(HERE,"..","engine_ours"),WORK=path.join(process.env.LOCALAPPDATA||os.homedir(),"aura-reel-work"),ENG=path.join(WORK,"engine"),LEN=40.75;
+const say=(...a)=>console.log("[last-seat]",...a);
+const home=os.homedir(),roots=[path.join(home,"Downloads"),path.join(home,"Desktop"),path.join(home,"Documents"),path.join(home,"OneDrive"),path.join(home,"OneDrive","Desktop"),path.join(home,"OneDrive","Documents"),path.join(home,"OneDrive","Downloads"),path.join(home,".claude","skills"),home,...["D:\\","E:\\"]];
+function find(){for(const r of roots){const st=[[r,0]];while(st.length){const[d,k]=st.shift();let L;try{L=fs.readdirSync(d,{withFileTypes:true})}catch{continue}for(const e of L){const p=path.join(d,e.name);if(e.isFile()&&/aura.?reel.*\.zip$/i.test(e.name))return{zip:p};if(e.isDirectory()){if(e.name==="aura-reel"&&fs.existsSync(path.join(p,"engine","gl.js")))return{dir:p};if(k<(r===home||/^[DE]:/.test(r)?0:2)&&!/^(node_modules|AppData|\.git|al-lahjah)$/i.test(e.name))st.push([p,k+1])}}}}return null}
+if(!fs.existsSync(path.join(ENG,"gl.js"))){const f=find();if(!f){say("Error: Cannot find aura-reel-skill.zip on this PC. Put it into the Downloads folder.");process.exit(1)}
+ fs.mkdirSync(WORK,{recursive:true});let src=f.dir;if(f.zip){say("using",f.zip);const x=path.join(WORK,"unzip");fs.rmSync(x,{recursive:true,force:true});fs.mkdirSync(x,{recursive:true});execFileSync(process.platform==="win32"?path.join(process.env.SystemRoot||"C:\\Windows","System32","tar.exe"):"unzip",process.platform==="win32"?["-xf",f.zip,"-C",x]:["-q",f.zip,"-d",x]);src=path.join(x,"aura-reel")}
+ fs.cpSync(path.join(src,"music"),path.join(WORK,"music"),{recursive:true});fs.cpSync(path.join(src,"engine"),ENG,{recursive:true})}
+for(const f of fs.readdirSync(OURS))fs.copyFileSync(path.join(OURS,f),path.join(ENG,f));
+const run=(args,env={})=>{const r=spawnSync(process.execPath,args,{cwd:ENG,env:{...process.env,...env},encoding:"utf8",maxBuffer:1<<28});const o=(r.stdout||"")+(r.stderr||"");process.stdout.write(o.slice(-6000)+"\n");if(r.status)throw Error(args.join(" ")+" failed (code "+r.status+")");return o};
+try{
+ run(["setup.mjs"]);run(["bake.mjs",..."mBody mUpper mFore mHood mHair mBoot tBody tBelt tShorts tShin tBoot tUpper tFore tGlove tHair tBeard tEar pg sHead sJaw sBank sHand sMini".split(" ")]);
+ const M="./film_seat.js",sec=o=>+[...o.matchAll(/(\d+)\/\d+ (\d+)s/g)].at(-1)[2];
+ // measure one second first (without the start), then choose the quality so that the film needs at most about 100 minutes
+ let Q=process.env.AURA_Q;if(!Q){run(["render.mjs","still","out/gpu","12.5"],{S:"1",Q:"1",M,GPU:"1"});const a=sec(run(["render.mjs","video","out/t1.mp4","1","12","12.25"],{S:"1",Q:"1",M,LEN:""+LEN})),b=sec(run(["render.mjs","video","out/t2.mp4","1","12","13"],{S:"1",Q:"1",M,LEN:""+LEN})),f=Math.max(.05,(b-a)/18),min=f*978/60/1.4;Q=min<100?"1":min<170?".6":min<280?".36":".22";say("one picture takes",f.toFixed(2)+"s, whole film about",min.toFixed(0),"min at full quality, using Q="+Q)}
+ const TEST=/test$/.test(fs.readFileSync(path.join(HERE,"RERENDER"),"utf8").trim());
+ if(TEST){const{ffmpeg}=await import("file://"+path.join(ENG,"tools.mjs").replace(/\\/g,"/")),tm=[];for(const[i,t0,t1]of[[0,16,18.5],[1,32,33.5]]){run(["render.mjs","video","out/test"+i+".mp4","2",""+t0,""+t1],{S:"1",Q,M,LEN:""+LEN});tm.push(path.join(ENG,"out","test"+i+".mp4"))}execFileSync(ffmpeg(),["-v","error","-y",...tm.flatMap(f=>["-i",f]),"-filter_complex","concat=n=2:v=1:a=0","-c:v","libx264","-crf","18","-pix_fmt","yuv420p",path.join(HERE,"final.mp4")]);run(["render.mjs","still","out/cover","33.2"],{S:"1",Q:"1.5",M});execFileSync(ffmpeg(),["-v","error","-y","-i",path.join(ENG,"out","cover","33.20.jpg"),path.join(HERE,"cover.png")]);fs.writeFileSync(path.join(HERE,"final_info.txt"),"Q="+Q);say("test done");process.exit(0)}
+ const stamp=fs.readFileSync(path.join(HERE,"RERENDER"),"utf8").trim(),old=path.join(ENG,"out","stamp.txt"),same=fs.existsSync(old)&&fs.readFileSync(old,"utf8")===stamp+Q;fs.mkdirSync(path.join(ENG,"out"),{recursive:true});if(!same)fs.rmSync(path.join(ENG,"out","film.mp4_parts"),{recursive:true,force:true});fs.writeFileSync(old,stamp+Q);
+ say("rendering the film, quality",Q,same?"(goes on where it stopped)":"");run(["render.mjs","video","out/film.mp4","2"],{S:"1",Q,M,LEN:""+LEN,...(same?{RESUME:"1"}:{})});
+ run(["sound.mjs",path.join(HERE,"sound.json"),path.join(ENG,"out","sound.wav")]);
+ run(["render.mjs","still","out/cover","33.2"],{S:"1",Q:"1.5",M});
+ const{ffmpeg}=await import("file://"+path.join(ENG,"tools.mjs").replace(/\\/g,"/"));execFileSync(ffmpeg(),["-v","error","-y","-i",path.join(ENG,"out","cover","33.20.jpg"),path.join(HERE,"cover.png")]);
+ // final.mp4 = without the song (public link, song is added inside the app). The version with the song stays only on this PC
+ for(const[s,o]of[["sound.wav","last-seat-with-song.mp4"],["sound_no-song.wav","final_tmp.mp4"]]){const p=path.join(HERE,o);fs.rmSync(p,{force:true});run(["finish.mjs","out/film.mp4","out/"+s,p])}
+ fs.renameSync(path.join(HERE,"final_tmp.mp4"),path.join(HERE,"final.mp4"));say("done")}
+catch(e){say("Error:",String(e.stack||e).slice(0,1500));process.exit(1)}

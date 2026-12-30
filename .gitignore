@@ -11,3 +11,10 @@ video/projects/*/cover.png
 video/projects/*/thumbnail.png
 video/projects/*/.rerender_done
 video/autopilot.log
+video/projects/aura-channel/*/final.mp4
+video/projects/aura-channel/*/final_tmp.mp4
+video/projects/aura-channel/*/*-with-song.mp4
+video/projects/aura-channel/*/cover.png
+video/projects/aura-channel/*/render.log
+video/projects/aura-channel/*/.rerender_done
+video/projects/aura-channel/*/final_info.txt
