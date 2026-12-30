@@ -1,0 +1,19 @@
+// TANK: giant boxing champion, loud and proud. Shapes: parts_tank.mjs. In a film: const TK=X.own("tank",tank()). T.expr like the king (L R eyes, sl angry, look, wide, m mouth, bl br brows)
+import{THREE,V3,mat,M,grp,geo}from"./gl.js";import{nz}from"./rig.js";import{rig}from"./chars.js";import{Drape,Swing}from"./nphys.js";import{ring,outw,toy}from"./cast.js";
+const{sin,cos,PI,abs,max}=Math;
+export function tank(){const skin=[.50,.205,.100],T=rig({},{hy:5.35,neck:[0,4.95,.12],sh:[3.35,3.85,0],el:[.42,-2.15,0],wr:[-.04,-2.0,0],lh:[1.30,0,0],kn:[.02,-2.35,0],an:[0,-1.88,0],feet:[[-1.75,1.24,0],[1.75,1.24,0]],arm:{T:[5.0,.60,.9],f:[-.05,-1,.25],p:[-1,0,.15],pole:[1,0,-.8]}});T.name="tank";T.soft=[];
+ M("tBody",toy(),null,T.torso);M("tBelt",toy(),null,T.torso);M(new THREE.CylinderGeometry(1.02,1.22,1.5,32),mat(9,{cA:skin,kA:.6}),[0,.0,-.05],T.neck);
+ T.face=mat(2,{vc:1,cA:skin,kA:1,kB:2,uF:[0,.8,.8,.35],uE:[0,0,0,0]});M("head",T.face,null,T.head);T.head.scale.setScalar(1.20);
+ const bl=[.70,.43,.10];M("tHair",mat(3,{vc:1,cA:[.50,.27,.055],kA:1}),null,T.head);M("tBeard",mat(24,{vc:1,cA:bl}),null,T.head);for(const s of[-1,1])M("tEar",toy(),[s*1.30,1.08,-.12],T.head,{s:[s,1,1]});
+ T.brow=[-1,1].map(s=>{const g=grp([s*.10,1.78,1.20],T.head);g.scale.x=s;M("wBrow",mat(24,{vc:1,cA:[.46,.24,.05],kA:1}),null,g,{s:[1.02,1.25,1.15]});return g});
+ // broken nose with a plaster
+ M(new THREE.SphereGeometry(.23,26,20),mat(9,{cA:[.58,.205,.115],kA:.5,kB:.4}),[.04,.92,1.26],T.head,{s:[1.25,.92,.85]});M(new THREE.CapsuleGeometry(.10,.52,6,16),mat(9,{cA:[.80,.60,.40],kA:.85}),[.02,1.10,1.33],T.head,{s:[1,1,.55],r:[0,0,PI/2+.10]});
+ {const g=new THREE.PlaneGeometry(2.1,2.1,28,28),p=g.attributes.position.array;for(let i=0;i<p.length;i+=3)p[i+2]=-.05*p[i]*p[i];g.computeVertexNormals();T.mouth=M(g,mat(25),[0,.40,1.27],T.head,{noCast:1});T.gold=M(new THREE.BoxGeometry(.155,.15,.05),mat(5,{cA:[.95,.58,.12],kA:.22}),[-.24,.60,1.29],T.head)}
+ T.expr=(o={})=>{const F=T.face.U.uF.value,Q=T.face.U.uE.value;F.set(0,o.L??.80,o.R??.80,o.sl??.35);Q.set(o.look?.[0]??0,o.look?.[1]??-.02,o.wide??0,o.wide??0);const m=o.m??0;T.mouth.visible=m>.03;T.gold.visible=m>.35;T.mouth.scale.set((.80+.06*m)*(o.mw??1),.10+.27*m,1);T.mouth.position.set(0,.56-.12*m,1.23);T.gold.position.y=.56-.12*m+(.10+.27*m)*.46;T.mouth.material.U.kB.value=o.smile??0;[o.bl??[0,0],o.br??[0,0]].forEach(([y,r],i)=>{const g=T.brow[i];g.position.y=1.78+y;g.rotation.z=(i?1:-1)*(.20+r)})};
+ T.arm.forEach(a=>{M("tUpper",toy(),null,a.sh);M("tFore",toy(),null,a.el);a.hand=M("tGlove",toy(),null,a.hg,{s:1.12});a.setHand=()=>{}});T.leg.forEach(l=>{M("tShorts",toy(),null,l.hip);M("tShin",toy(),null,l.knee);M("tBoot",toy(),null,l.ank)});
+ // robe tails under the belt
+ const top=ring(2.58,1.96,2.9,1.45,23,-.10);T.robe=new Drape({anchor:T.torso,top,out:outw(top),len:5.3,flare:.20,nv:11,g:60,drag:1.0,sg:-1,th:.12,caps:()=>[...T.leg.flatMap(l=>[[l.hip,[0,.2,0],l.knee,[0,0,0],1.74],[l.knee,[0,0,0],l.ank,[0,0,0],1.42],[l.ank,[0,-.35,-.1],l.ank,[0,-.55,1.5],1.36]]),[T.hips,[-1.1,-.3,0],T.hips,[1.1,-.3,0],1.78]],
+  m:mat(21,{vc:1,code:`{if(dot(s.n,V)<0.)s.n=-s.n;bool in_=vC.z>.5;vec2 q=vC.xy;float n=fbm(o*1.5+3.),e=min(min(q.x,1.-q.x)*13.,(1.-q.y)*5.3);vec3 p=vec3(.125,.014,.250)*(.75+.5*n);float g=smoothstep(.40,.37,e);float ln=smoothstep(.03,.0,abs(e-.56)-.02);g=max(g,ln);if(in_){s.a=vec3(.50,.012,.03)*(.7+.5*n);s.r=.45;}else{s.a=mix(p,vec3(.95,.48,.055),g);s.m=.85*g;s.r=mix(.30,.30,g);s.e=vec3(1.,.55,.1)*.10*g;}s.f0=.06;s.w=.15;on=bumpO(on,GRAD(rough3,o*.8,.05),.05);}`})});T.soft.push(T.robe);
+ // idle: broad stance, fists on the hips or hanging, chest out
+ T.idle=(ts,o={})=>{const b=sin(ts*1.9);T.pose({hp:[.10*nz(ts*.5,1),-.10+.03*b,0],hr:[0,.03*nz(ts*.4,2),0],tr:[-.05+.02*b,.04*nz(ts*.45,3),0],h:[-.04+.03*sin(ts*1.7),.06*nz(ts*.5,5),.02*nz(ts*.4,6)],feet:[[-1.85,1.24,.1],[1.85,1.24,-.1]],ft:[{y:.28},{y:.28}],...o})};
+ T.idle(0);T.expr();return T}
