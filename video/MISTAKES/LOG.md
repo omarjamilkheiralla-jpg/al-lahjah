@@ -104,3 +104,6 @@
 - The camera started a shot inside the shelter: the bench blocked the top of the picture for 0.6 s. RULE: check the FIRST frame of every shot, not only its middle.
 - The edge of the clearing sky was so bright that it became a white patch at 34 s and 40 s. RULE: test the middle of every slow change (sky, light), not only start and end.
 - Neon signs glowed so much that BUS STOP could not be read. RULE: judge glow on a sharp full-size render.
+
+## 2026-12-31: the user's laptop crashed during the full-load render
+- Two browsers at 100% graphics load with only 2.7 GB memory free. RULE: aura renders use ONE browser and a 0.3 s rest after each picture (`make.mjs`: AURA_N 1, COOL 300). Finished pieces are kept after a crash.
