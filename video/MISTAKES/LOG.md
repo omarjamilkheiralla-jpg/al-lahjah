@@ -107,3 +107,6 @@
 
 ## 2026-12-31: the user's laptop crashed during the full-load render
 - Two browsers at 100% graphics load with only 2.7 GB memory free. RULE: aura renders use ONE browser and a 0.3 s rest after each picture (`make.mjs`: AURA_N 1, COOL 300). Finished pieces are kept after a crash.
+
+## 2026-12-31: promised to post through Buffer before testing the posting step
+- Upload worked, so I said I could post; Buffer's free plan then refused automatic YouTube posts. RULE: "connected" and "upload works" do not prove posting works. Say what is untested before promising.
