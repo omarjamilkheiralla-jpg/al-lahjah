@@ -110,3 +110,6 @@
 
 ## 2026-12-31: promised to post through Buffer before testing the posting step
 - Upload worked, so I said I could post; Buffer's free plan then refused automatic YouTube posts. RULE: "connected" and "upload works" do not prove posting works. Say what is untested before promising.
+
+## 2026-12-31: episode 2 (The Moon), first/last picture of every shot checked
+- A street wire crossed the Moon's face and Mo's finger covered his eyes in the pinch, the best moment. RULE: in the main moment nothing may cross a face: check wires, fingers and props at 4 pictures per second, not one still.
