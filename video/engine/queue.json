@@ -87,14 +87,6 @@
       "status": "queued",
       "approved": {},
       "youtube_id": null
-    },
-    {
-      "id": "aura-last-seat",
-      "project": "projects/aura-channel/last-seat",
-      "date": "2027-03-01",
-      "status": "queued",
-      "approved": {},
-      "youtube_id": null
     }
   ]
 }
