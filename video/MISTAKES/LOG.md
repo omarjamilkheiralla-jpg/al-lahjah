@@ -95,3 +95,7 @@
 - Cloth (Tank's robe) whipped through his belly after a fast landing and looked like a hole: only a MOVING draft showed it. RULE: every character with cloth needs body capsules at belly and chest (`caps`), and every fast-motion shot is checked with 6 frames per second, not one still.
 - The hero entered the first shot only after 1.3 s. RULE: check frame 0 of the film itself: the hero must already be visible.
 - A wait script counted GitHub's "404 Not Found" text as "ready". RULE: accept only a number as an asset id.
+
+## 2026-12-31: the PC render went silent for 19 hours and nobody knew why
+- The full film of The Last Seat crashed once (encoder, out of memory is likely), then the PC sent nothing for 19 hours. Silence was read as "it is rendering", which hid a stuck or sleeping PC.
+- RULE: long PC renders must report progress and stop themselves when stuck. `last-seat/guard.mjs` sends `progress.txt` to the `autopilot-status` release every 3 minutes and kills a render that writes nothing for 30 minutes.
