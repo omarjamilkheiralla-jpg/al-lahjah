@@ -87,6 +87,14 @@
       "status": "queued",
       "approved": {},
       "youtube_id": null
+    },
+    {
+      "id": "aura-moon",
+      "project": "projects/aura-channel/moon",
+      "date": "2027-03-02",
+      "status": "queued",
+      "approved": {},
+      "youtube_id": null
     }
   ]
 }
