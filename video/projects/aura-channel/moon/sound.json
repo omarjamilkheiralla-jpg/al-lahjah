@@ -1,0 +1,327 @@
+{
+"length": 26,
+"voices": [
+{
+"file": "voices/narrator.wav",
+"from": 0,
+"to": 1.19,
+"at": 0.05,
+"room": "small",
+"pitch": 1,
+"speed": 1,
+"gain": 1.0
+},
+{
+"file": "voices/pip.wav",
+"from": 0,
+"to": 1.05,
+"at": 2.6,
+"room": "small",
+"pitch": 1,
+"speed": 1,
+"gain": 0.95
+},
+{
+"file": "voices/moon.wav",
+"from": 1.58,
+"to": 3.95,
+"at": 4.34,
+"room": "hall",
+"pitch": 0.86,
+"speed": 1.02,
+"gain": 1.2
+},
+{
+"file": "voices/moon.wav",
+"from": 4.8,
+"to": 5.95,
+"at": 6.58,
+"room": "hall",
+"pitch": 0.86,
+"speed": 1,
+"gain": 1.3
+},
+{
+"file": "voices/mini.wav",
+"from": 0.5,
+"to": 1.59,
+"at": 8.2,
+"room": "small",
+"pitch": 1.35,
+"speed": 1,
+"gain": 0.95
+},
+{
+"file": "voices/moon2.wav",
+"from": 0,
+"to": 0.88,
+"at": 11.34,
+"room": "hall",
+"pitch": 0.92,
+"speed": 1,
+"gain": 1.15
+},
+{
+"file": "voices/mo2.wav",
+"from": 2.46,
+"to": 3.0,
+"at": 13.98,
+"room": "small",
+"pitch": 0.96,
+"speed": 1,
+"gain": 1.35
+},
+{
+"file": "voices/pip.wav",
+"from": 4.1,
+"to": 5.5,
+"at": 18.3,
+"room": "small",
+"pitch": 1,
+"speed": 1,
+"gain": 0.9
+},
+{
+"file": "voices/moon.wav",
+"from": 12.62,
+"to": 13.4,
+"at": 22.68,
+"room": "small",
+"pitch": 1.38,
+"speed": 1,
+"gain": 0.95
+},
+{
+"file": "../last-seat/voices/narrator.wav",
+"from": 3.9,
+"to": 4.88,
+"at": 24.55,
+"room": "small",
+"pitch": 1,
+"speed": 1,
+"gain": 1.0
+}
+],
+"fx": [
+{
+"do": "wind",
+"at": 0.1,
+"gain": 0.1,
+"len": 8.5
+},
+{
+"do": "sparkle",
+"at": 0.3,
+"gain": 0.04,
+"len": 1.6
+},
+{
+"do": "cloth",
+"at": 2.4,
+"gain": 0.15
+},
+{
+"do": "whoosh",
+"at": 2.45,
+"gain": 0.12,
+"len": 0.8
+},
+{
+"do": "tick",
+"at": 3.6,
+"gain": 0.05
+},
+{
+"do": "inhale",
+"at": 6.38,
+"gain": 0.18,
+"len": 0.35
+},
+{
+"do": "rumble",
+"at": 6.6,
+"gain": 0.22,
+"len": 1.0
+},
+{
+"do": "step",
+"at": 9.42,
+"gain": 0.34
+},
+{
+"do": "step",
+"at": 9.85,
+"gain": 0.34
+},
+{
+"do": "step",
+"at": 10.28,
+"gain": 0.34
+},
+{
+"do": "step",
+"at": 10.71,
+"gain": 0.34
+},
+{
+"do": "wind",
+"at": 11.1,
+"gain": 0.22,
+"len": 1.9
+},
+{
+"do": "rumble",
+"at": 11.5,
+"gain": 0.32,
+"len": 1.5
+},
+{
+"do": "riser",
+"at": 11.2,
+"gain": 0.22,
+"len": 1.6
+},
+{
+"do": "cloth",
+"at": 11.5,
+"gain": 0.2
+},
+{
+"do": "glass",
+"at": 12.2,
+"gain": 0.08
+},
+{
+"do": "tick",
+"at": 13.15,
+"gain": 0.1
+},
+{
+"do": "cloth",
+"at": 13.6,
+"gain": 0.14
+},
+{
+"do": "heart",
+"at": 13.2,
+"gain": 0.22,
+"dry": true
+},
+{
+"do": "heart",
+"at": 14.55,
+"gain": 0.3,
+"dry": true
+},
+{
+"do": "pop",
+"at": 15.0,
+"gain": 0.9
+},
+{
+"do": "boom",
+"at": 15.0,
+"gain": 1.0,
+"len": 2.0
+},
+{
+"do": "hit",
+"at": 15.0,
+"gain": 0.7
+},
+{
+"do": "whoosh",
+"at": 15.04,
+"gain": 0.65,
+"len": 1.5
+},
+{
+"do": "splat",
+"at": 15.75,
+"gain": 0.25
+},
+{
+"do": "splat",
+"at": 15.95,
+"gain": 0.2
+},
+{
+"do": "wind",
+"at": 15.2,
+"gain": 0.25,
+"len": 2
+},
+{
+"do": "ring",
+"at": 17.25,
+"gain": 0.22,
+"len": 2,
+"freq": 660,
+"echo": 0.4
+},
+{
+"do": "hit",
+"at": 17.25,
+"gain": 0.25
+},
+{
+"do": "sparkle",
+"at": 18.2,
+"gain": 0.12,
+"len": 1.7,
+"echo": 0.4
+},
+{
+"do": "cloth",
+"at": 20.2,
+"gain": 0.12
+},
+{
+"do": "whoosh",
+"at": 20.35,
+"gain": 0.1,
+"len": 0.6
+},
+{
+"do": "pop",
+"at": 21.1,
+"gain": 0.6
+},
+{
+"do": "ring",
+"at": 21.1,
+"gain": 0.2,
+"len": 1.2,
+"freq": 1320,
+"echo": 0.4
+},
+{
+"do": "sparkle",
+"at": 21.15,
+"gain": 0.1,
+"len": 0.8
+},
+{
+"do": "pop",
+"at": 22.35,
+"gain": 0.28
+},
+{
+"do": "splat",
+"at": 22.36,
+"gain": 0.1
+},
+{
+"do": "cloth",
+"at": 24.3,
+"gain": 0.08
+}
+],
+"slow": [],
+"music": {
+"hits": [
+15.0
+],
+"open": 0.8
+}
+}
