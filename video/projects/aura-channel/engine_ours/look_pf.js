@@ -1,0 +1,7 @@
+// profile picture: Mo's face on one clean colour. 0 = purple, 1 = teal
+import{THREE,V3,G,mat,M}from"./gl.js";import{mo}from"./mo.js";import{Sim}from"./nphys.js";
+export async function build(F){const S=new Sim(),shots=[];
+ [["vec3(.42,.16,.95)","vec3(.10,.03,.34)"],["vec3(.05,.55,.62)","vec3(.01,.10,.22)"]].forEach(([a,b],i)=>{const W=new THREE.Scene(),c=mo();W.add(c.root);
+  M(new THREE.SphereGeometry(180,48,32),mat(21,{code:`{vec2 q=gl_FragCoord.xy/vec2(textureSize(uNo,0));vec3 d=normalize(vO);float r=length(d.xy-vec2(0.,-.01))/.24;oC=vec4(mix(${a},${b},smoothstep(.05,1.,r)),1);return;}`.replace("vec2 q=gl_FragCoord.xy/vec2(textureSize(uNo,0));","")}),null,W,{noCast:1});
+  const sh={t0:i,t1:i+1,scene:W,N:24,R:7,skyR:7.4,sunSize:.10,cast:[c],wind:[0,0,0],look:{vig:.12,sat:1.08,con:.40,bloom:.16,th:1.5},pose:ts=>{G.uFogD.value=0;G.uSunCol.value.set(2.5,2.15,1.85);G.uHor.value.set(.46,.44,.60);G.uZen.value.set(.26,.26,.42);G.uGnd.value.set(.10,.08,.18);G.uBnc.value.set(.10,.08,.14);G.uRim.value.set(.75,.55,1.3);G.uRimD.value.set(-.6,.35,-1);c.root.rotation.y=.20;c.idle(0,{hx:.05,hy:0,hz:.05});c.expr({eye:.50,brow:.10,slant:.16,wide:1,smile:.55,look:.0});return{cam:{p:V3(-.34,12.3,20),t:V3(-.34,12.05,0),fov:26.5,ap:0},focus:V3(0,12,2),sun:V3(.65,.75,1)}}};const pose=sh.pose;sh.pose=ts=>{const r=pose(ts);S.apply(sh,ts);return r};sh.raw=pose;shots.push(sh)});
+ return{shots,enter(){},overlay:null}}
