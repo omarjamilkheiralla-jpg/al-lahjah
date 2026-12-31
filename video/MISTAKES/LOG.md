@@ -110,3 +110,9 @@
 
 ## 2026-12-31: promised to post through Buffer before testing the posting step
 - Upload worked, so I said I could post; Buffer's free plan then refused automatic YouTube posts. RULE: "connected" and "upload works" do not prove posting works. Say what is untested before promising.
+
+## 2026-12-31 UT engine (Blender)
+- A voice request contained an instruction word and the voice read it aloud ("Confident,"). RULE (old, repeated): send only the script lines to the voice, never a style word.
+- Built a whole character before the user had asked for one in this step; they wanted only the environment. RULE: when a brief has many parts, show the first part early.
+- Glass from the Poly Haven packs loads as a solid pane (dark clock faces). RULE: `ut/assets.py` swaps it for clear glass; look at every clock and cabinet.
+- Things on shelves cut into the shelf sides. RULE: run `ut/qa.py`; it finds this, eyes on small pictures do not.

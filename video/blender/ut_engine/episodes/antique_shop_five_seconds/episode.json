@@ -1,0 +1,174 @@
+{
+ "id": "antique_shop_five_seconds",
+ "title": "The Apple",
+ "fps": 30,
+ "length": 5.0,
+ "set": "antique_shop",
+ "exposure": 0.0,
+ "camera": {
+  "lens": 40,
+  "fstop": 2.0,
+  "soft": 0.9,
+  "aim_soft": 1.1,
+  "path": [
+   [
+    0,
+    [
+     -1.62,
+     -1.5,
+     1.2
+    ]
+   ],
+   [
+    2.35,
+    [
+     0.66,
+     -1.48,
+     1.17
+    ]
+   ],
+   [
+    3.0,
+    [
+     0.98,
+     -1.48,
+     1.02
+    ]
+   ],
+   [
+    5.0,
+    [
+     1.16,
+     -1.3,
+     0.58
+    ]
+   ]
+  ],
+  "aim": [
+   [
+    0,
+    [
+     -1.4,
+     0,
+     1.14
+    ]
+   ],
+   [
+    2.35,
+    [
+     0.86,
+     0,
+     1.12
+    ]
+   ],
+   [
+    3.0,
+    [
+     1.12,
+     -0.1,
+     0.52
+    ]
+   ],
+   [
+    5.0,
+    [
+     1.2,
+     0,
+     0.2
+    ]
+   ]
+  ],
+  "focus": [
+   [
+    0,
+    "apple"
+   ],
+   [
+    2.2,
+    "vase"
+   ]
+  ]
+ },
+ "physics": {
+  "support": [
+   "counter_top"
+  ],
+  "fixed": [
+   "counter_body",
+   "counter_foot"
+  ],
+  "bodies": [
+   {
+    "prop": "apple",
+    "mass": 0.32,
+    "friction": 0.55,
+    "bounce": 0.35,
+    "spin_damp": 0.05,
+    "start": {
+     "velocity": [
+      1.0,
+      0,
+      0
+     ]
+    },
+    "shape": "SPHERE"
+   },
+   {
+    "prop": "vase",
+    "mass": 0.3,
+    "friction": 0.4,
+    "bounce": 0.45,
+    "spin_damp": 0.25
+   }
+  ]
+ },
+ "sound": {
+  "bed": [
+   {
+    "file": "clock_tick/42139.mp3",
+    "gain": 0.13
+   },
+   {
+    "file": "city_ambience/473723.mp3",
+    "gain": 0.05
+   }
+  ],
+  "roll": {
+   "gain": 0.2
+  },
+  "props": {
+   "vase": {
+    "knock": [
+     [
+      "impact_hit/424424.mp3",
+      0.45
+     ]
+    ],
+    "impact": [
+     [
+      "impact_hit/321482.mp3",
+      0.95
+     ],
+     [
+      "impact_hit/653370.mp3",
+      0.7
+     ]
+    ]
+   },
+   "apple": {
+    "knock": [
+     [
+      "impact_hit/653370.mp3",
+      0.25
+     ]
+    ],
+    "impact": [
+     [
+      "impact_hit/653370.mp3",
+      0.65
+     ]
+    ]
+   }
+  }
+ }
+}
