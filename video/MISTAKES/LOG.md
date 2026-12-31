@@ -99,3 +99,8 @@
 ## 2026-12-31: the PC render went silent for 19 hours and nobody knew why
 - The full film of The Last Seat crashed once (encoder, out of memory is likely), then the PC sent nothing for 19 hours. Silence was read as "it is rendering", which hid a stuck or sleeping PC.
 - RULE: long PC renders must report progress and stop themselves when stuck. `last-seat/guard.mjs` sends `progress.txt` to the `autopilot-status` release every 3 minutes and kills a render that writes nothing for 30 minutes.
+
+## 2026-12-31: first full render of The Last Seat (three faults only seen in the whole film)
+- The camera started a shot inside the shelter: the bench blocked the top of the picture for 0.6 s. RULE: check the FIRST frame of every shot, not only its middle.
+- The edge of the clearing sky was so bright that it became a white patch at 34 s and 40 s. RULE: test the middle of every slow change (sky, light), not only start and end.
+- Neon signs glowed so much that BUS STOP could not be read. RULE: judge glow on a sharp full-size render.
