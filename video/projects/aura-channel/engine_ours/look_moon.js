@@ -1,0 +1,7 @@
+// the Moon alone. 0 sleepy, 1 KNEEL, 2 three-quarter, 3 side, 4 tiny and happy asleep, 5 on the seat (street), 6 with Mo
+import{THREE,V3,G,mat,M}from"./gl.js";import{moon}from"./moon.js";import{Sim}from"./nphys.js";
+export async function build(F){const W=new THREE.Scene(),c=moon(),S=new Sim();W.add(c.root);
+ M(new THREE.PlaneGeometry(400,400),mat(9,{cA:[.050,.060,.12],kA:.35}),[0,-.4,0],W,{r:[-Math.PI/2,0,0]});M(new THREE.SphereGeometry(180,32,24),mat(21,{code:`{vec3 d=normalize(vO);oC=vec4(mix(vec3(.12,.12,.34),vec3(.02,.02,.08),smoothstep(-.05,.6,d.y)),1);return;}`}),null,W,{noCast:1});
+ const shots=[],E=[[0,{},{}],[.0,{open:.95,sl:.34,m:1,smile:0,br:.05,pu:.22,glow:.7},{}],[.70,{},{}],[1.5708,{},{}],[.1,{open:-.05,smile:.8,glow:.9},{}]];
+ E.forEach(([a,e,o],i)=>{const sh={t0:i,t1:i+1,scene:W,N:24,R:5,skyR:5.2,sunSize:.12,cast:[c],wind:[1,0,1],look:{vig:.4,sat:1.05,con:.42,bloom:.35,th:1.3}};const raw=ts=>{G.uFogD.value=0;G.uSunCol.value.set(2.0,1.75,1.55);G.uHor.value.set(.30,.32,.50);G.uZen.value.set(.16,.18,.36);G.uGnd.value.set(.05,.06,.14);G.uBnc.value.set(.05,.06,.12);G.uRim.value.set(.6,.7,1.3);G.uRimD.value.set(-.5,.4,-1);c.root.rotation.y=a;c.idle(ts,o);c.expr(e);return{cam:{p:V3(0,3.0,18),t:V3(0,2.5,0),fov:24,ap:0},focus:V3(0,2.2,0),sun:V3(.7,.8,1)}};sh.raw=raw;sh.pose=ts=>{const r=raw(ts);S.apply(sh,ts);return r};shots.push(sh)});
+ return{shots,enter(){},overlay:null}}
