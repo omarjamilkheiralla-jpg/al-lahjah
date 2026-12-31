@@ -8,7 +8,7 @@
 - YouTube: a second channel on the same Google account (Settings > Add or manage your channels > Create a channel). Not "made for kids". Category: Film & Animation.
 
 ## Episode 1
-- File: `last-seat-ep1.mp4` on release `video-aura-last-seat` (no song; add Aura Eyes in the app, drop at 0:32)
+- File: `last-seat-ep1.mp4` sent to the user in chat 2026-12-31 (no song; add Aura Eyes in the app, drop at 0:32)
 - Title / first line: `He took the wrong seat 🐸`
 - Description: `At this bus stop, you never take the last seat. There's a secret frog in this episode. What second did you see it? #animation #3danimation #aura #shorts`
 - Pinned comment: `What second did you find the frog? 🐸 And who should take the seat next: the MOON or TIME?`
