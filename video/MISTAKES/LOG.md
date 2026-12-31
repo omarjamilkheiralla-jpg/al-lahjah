@@ -116,3 +116,5 @@
 - Built a whole character before the user had asked for one in this step; they wanted only the environment. RULE: when a brief has many parts, show the first part early.
 - Glass from the Poly Haven packs loads as a solid pane (dark clock faces). RULE: `ut/assets.py` swaps it for clear glass; look at every clock and cabinet.
 - Things on shelves cut into the shelf sides. RULE: run `ut/qa.py`; it finds this, eyes on small pictures do not.
+## 2026-12-31: episode 2 (The Moon), first/last picture of every shot checked
+- A street wire crossed the Moon's face and Mo's finger covered his eyes in the pinch, the best moment. RULE: in the main moment nothing may cross a face: check wires, fingers and props at 4 pictures per second, not one still.
