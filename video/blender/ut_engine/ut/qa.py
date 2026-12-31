@@ -34,6 +34,7 @@ def run(ctx, path):
         ctx.log("PASS" if ok else "FAIL", name, value, *list(bad)[:6])
 
     moving = set(ctx.sim)
+    moved = {ctx.named[n].name for n in moving}              # Blender may have added .001 to the name
     sc.frame_set(1)
     props = [p for p in ctx.props]
     objs = {p["obj"].name: p for p in props}
@@ -65,7 +66,7 @@ def run(ctx, path):
 
     # 2 nothing is inside anything else: lifted by a few millimetres, no two surfaces may still cut each other
     cut = []
-    names = [q for q in objs if q not in moving]             # moving things are measured in rule 3
+    names = [q for q in objs if q not in moved]             # moving things are measured in rule 3
     for i, n in enumerate(names):
         o = objs[n]["obj"]
         M = o.matrix_world.copy()
@@ -84,7 +85,7 @@ def run(ctx, path):
 
     # 3 simulated things, every frame: never inside the room, the furniture or each other
     deep, where = 0.0, []
-    still = [(n, t, b) for n, t, b in all_trees if n not in moving]
+    still = [(n, t, b) for n, t, b in all_trees if n not in moved]
     jumps = 0.0
     last = {}
     for f in range(1, ctx.frames + 1):

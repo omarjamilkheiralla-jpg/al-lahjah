@@ -20,3 +20,6 @@ Out come `frames_<quality>/0001.png ...`, `events.json`, `qa_report.json`. Then 
 python3 tools/mix_audio.py episodes/antique_shop_five_seconds/episode.json OUT OUT/frames_final OUT/video.mp4
 ```
 New place: copy `sets/antique_shop.py`. New shot: copy the episode folder and change the numbers.
+
+## environment.py
+The antique shop and everything it needs in **one file**: open it in Blender's Scripting tab and press Run Script. It downloads its models once (about 90 MB) if they are not next to it. Made by `python3 tools/make_single_file.py > environment.py`; after a change in `ut/` or `sets/`, make it again.
