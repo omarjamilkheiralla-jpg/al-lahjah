@@ -45,6 +45,8 @@ for name, cast in cast_list.items():
     ctx.actors[name] = Actor(ctx, name, cast["look"])
 ctx.log("cast", round(time.time() - t0, 1), "s")
 ctx.freeze_marks()
+if ep.get("pixel_cast"):                                # glossy pixel people, acted to the recorded words
+    importlib.import_module("cast." + ep["pixel_cast"]).direct(ctx)
 
 
 def perform():

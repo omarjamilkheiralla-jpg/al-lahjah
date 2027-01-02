@@ -92,6 +92,7 @@ EPISODE = {
 }
 QUALITY = {
     "layout": dict(percent=25, samples=8, noise=0.2, bounces=2),
+    "motion": dict(percent=33.3334, samples=10, noise=0.2, bounces=2),       # 360x640, only to judge the movement
     "draft": dict(percent=34, samples=16, noise=0.1, bounces=3),
     "review": dict(percent=50, samples=32, noise=0.05, bounces=4),
     "preview": dict(percent=53.3334, samples=16, noise=0.08, bounces=3),       # 576x1024, good enough to judge, about 40 s a frame on 4 cores
@@ -258,6 +259,8 @@ def place(point, ctx, t):
     """A look target: 'camera', a mark or prop of the set, an actor, or a point."""
     if isinstance(point, (list, tuple)):
         return Vector(point)
+    if point == "aim":                                   # whatever the camera points at (fast pans)
+        return Vector(ctx.cam_aim[max(0, min(ctx.frames - 1, int(round(t * ctx.fps))))])
     if point == "camera":
         return Vector(ctx.camera_at(t))
     if callable(ctx.marks.get(point)):

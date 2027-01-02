@@ -210,6 +210,7 @@ def reels(name, rows):
 
 
 reels("reels_777", [["BAR", "7", "cherry"], ["cherry", "7", "BAR"], ["BAR", "7", "star"]])
+reels("reel_drum", [["BAR", "cherry", "star", "BAR", "7", "cherry", "BAR", "star", "cherry"], ["star", "BAR", "cherry", "cherry", "7", "BAR", "star", "cherry", "BAR"], ["cherry", "star", "BAR", "BAR", "7", "star", "cherry", "BAR", "star"]])
 reels("reels_mix", [["7", "BAR", "star"], ["BAR", "cherry", "7"], ["star", "7", "BAR"]])
 reels("reels_west", [["49er", "star", "shoe"], ["shoe", "star", "7"], ["7", "star", "49er"]])
 reels("reels_west2", [["shoe", "7", "star"], ["star", "49er", "7"], ["7", "shoe", "49er"]])

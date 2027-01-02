@@ -155,6 +155,18 @@ class Build:
             U.append([(u0, i / n), (u1, i / n), (u1, (i + 1) / n), (u0, (i + 1) / n)])
         return self.add(V, F, mat, U, True)
 
+    def drum(self, x0, x1, r, mat, u0, u1, n=54):
+        """Turning reel about the X axis; the middle row of the picture faces -Y."""
+        V, F, U = [], [], []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            V += [(x0, -r * math.cos(a), r * math.sin(a)), (x1, -r * math.cos(a), r * math.sin(a))]
+        for i in range(n):
+            j, a, b = (i + 1) % n, 0.5 + i / n, 0.5 + (i + 1) / n
+            F.append((i * 2, i * 2 + 1, j * 2 + 1, j * 2))
+            U.append([(u0, a), (u1, a), (u1, b), (u0, b)])
+        return self.add(V, F, mat, U, True)
+
     def mesh(self, name):
         me = bpy.data.meshes.new(name)
         me.from_pydata([tuple(p) for p in self.v], [], self.f)

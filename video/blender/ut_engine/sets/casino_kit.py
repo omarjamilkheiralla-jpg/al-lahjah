@@ -21,7 +21,7 @@ class Kit:
         self.black = materials.simple("lacquer", (0.018, 0.013, 0.014), 0.22, 0.0, 0.5, 0.02)
         self.leather = materials.pbr("brown_leather", 0.5, (1.5, 0.36, 0.30), 0.7, 0.8)
         self.red = materials.simple("red_enamel", (0.50, 0.018, 0.016), 0.18, 0.0, 0.25, 0.01)
-        self.warm = materials.lamp("bulb_warm", (1.0, 0.62, 0.24), 7.0)
+        self.warm = [materials.lamp(f"bulb_warm{i}", (1.0, 0.62, 0.24), 7.0 + i * 0.001) for i in range(3)]      # three groups: the light can run
         self.shade = materials.lamp("lamp_shade", (1.0, 0.50, 0.17), 1.5)
         self.button = [materials.lamp(f"button{i}", c, 0.75) for i, c in enumerate(((0.95, 0.62, 0.12), (0.80, 0.03, 0.01), (0.95, 0.30, 0.02)))]
         self.candle = [materials.lamp(f"candle{i}", c, 1.5) for i, c in enumerate(((1, 0.70, 0.36), (1, 0.36, 0.05), (0.90, 0.07, 0.02)))]
@@ -31,8 +31,9 @@ class Kit:
         return materials.art(A + name, glow, **k)
 
     # -- slot machine: 0.58 wide, front faces -Y, stands on z = 0, 2.06 high with its candle
-    def machine(self, top, reels, meter, credits=0, west=False):
-        key = ("machine", top, reels, meter, credits, west)
+    def machine(self, top, reels, meter, credits=0, west=False, hero=False):
+        """hero = no painted reels: real drums are put in and can turn."""
+        key = ("machine", top, reels, meter, credits, west, hero)
         if key in self._m:
             return self._m[key]
         b = Build()
@@ -64,13 +65,14 @@ class Kit:
         cheek = [(-0.215, 0.872), (-0.165, 1.362), (0.30, 1.362), (0.30, 0.872)]
         b.prism(cheek, -0.29, -0.238, W, 0.005)
         b.prism(cheek, 0.238, 0.29, W, 0.005)
-        b.box((-0.238, 0.05, 0.872), (0.238, 0.30, 1.362), self.black)
+        b.box((-0.238, 0.22 if hero else 0.05, 0.872), (0.238, 0.30, 1.362), self.black)
         b.box((-0.238, -0.205, 0.872), (0.238, 0.05, 0.900), self.black, 0.004)
         b.prism([(-0.178, 1.196), (-0.161, 1.362), (0.05, 1.362), (0.05, 1.196)], -0.238, 0.238, self.black, 0.004)
         R = self.art(reels, 0.55, rough=0.3)
         for i in range(3):
             x = -0.228 + i * 0.154
-            b.reel(x, x + 0.148, -0.150, 1.048, 0.18, R, i / 3 + 0.004, (i + 1) / 3 - 0.004, 0.94)
+            if not hero:
+                b.reel(x, x + 0.148, -0.150, 1.048, 0.18, R, i / 3 + 0.004, (i + 1) / 3 - 0.004, 0.94)
             b.box((x - 0.006, -0.166, 0.905), (x, -0.100, 1.196), br)
         b.box((0.228, -0.166, 0.905), (0.238, -0.100, 1.196), br)
         b.box((-0.238, -0.190, 0.900), (0.238, -0.170, 0.914), br, 0.003)
@@ -83,7 +85,7 @@ class Kit:
                 b.card((m * 0.2925, 0.08, z), (0, m * q, 0), (0, 0, q), self.art(("denom_2", "denom_1", "denom_0")[meter % 3], 0.35, rough=0.5), 0.004, br)
         # top box
         b.box((-0.29, -0.165, 1.362), (0.29, 0.30, 1.86), W, 0.008, 2, 2)
-        b.card((0, -0.1705, 1.580), (0.255, 0, 0), (0, 0, 0.170), self.art(top, 1.15, coat=0.6))
+        b.card((0, -0.1705, 1.580), (0.255, 0, 0), (0, 0, 0.170), self.art(top, 1.15, coat=0.10, rough=0.5))
         for lo, hi in (((-0.268, 1.750), (0.268, 1.762)), ((-0.268, 1.398), (0.268, 1.410)), ((-0.268, 1.410), (-0.255, 1.750)), ((0.255, 1.410), (0.268, 1.750))):
             b.box((lo[0], -0.182, lo[1]), (hi[0], -0.162, hi[1]), br, 0.003)
         b.box((-0.19, -0.176, 1.772), (0.19, -0.160, 1.846), self.black, 0.004)
@@ -213,11 +215,13 @@ class Kit:
 def bulbs(points, mat, base, r=0.022):
     """Row of marquee bulbs with brass sockets. points = [(position, outward direction), ...]"""
     b = Build()
-    for p, o in points:
+    mats = mat if isinstance(mat, list) else [mat]
+    for i, (p, o, *g) in enumerate(points):
+        glass = mats[(g[0] if g else i) % len(mats)]
         q = Vector((0, 0, 1)).rotation_difference(Vector(o)).to_matrix().to_4x4()
         b.M = Matrix.Translation(p) @ q
         b.lathe([(r * 0.95, 0.0), (r * 0.95, r * 0.5), (r * 0.7, r * 0.7)], (0, 0, 0), base, 8)
-        b.lathe([(r * 0.62, r * 0.7), (r * 0.98, r * 1.4), (r, r * 1.9), (r * 0.75, r * 2.5), (r * 0.3, r * 2.85), (0, r * 2.9)], (0, 0, 0), mat, 9)
+        b.lathe([(r * 0.62, r * 0.7), (r * 0.98, r * 1.4), (r, r * 1.9), (r * 0.75, r * 2.5), (r * 0.3, r * 2.85), (0, r * 2.9)], (0, 0, 0), glass, 9)
     return b
 
 

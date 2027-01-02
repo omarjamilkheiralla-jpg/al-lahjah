@@ -3,7 +3,8 @@
 Set 1: a classic casino floor, numbers everywhere, no clocks, no daylight. Set 2: a Western slot room, 14 machines round a brick pillar
 inside a 9.144 m (30 ft) four-sided Victorian clock tower. 25 s, 30 fps, 1080 x 1920. Timeline markers: AISLE 0 s, TOWER_TILT 11 s, CUTAWAY 18 s.
 Collections: set1_*, set2_*, tower_brick_core, tower_shell, tower_shell_cut, tower_machines, tower_cut_light, character_guides
-(CHAR_A1 to CHAR_B4: wire cards, 1.7 m, that never render; put the 2D people where they stand).
+(CHAR_A1 to CHAR_B5: wire cards, 1.7 m, that never render), characters (Pip, Vesper, Otis: glossy 3D pixel people,
+acted to the narration; hide this collection for clean rooms), tower_reveal (the cut opening, one slice per frame).
 
 IN BLENDER       Scripting tab > Open > casino_clock_tower.py > Run Script. It builds in its own new scene and leaves your other scenes alone. Space plays it.
 COMMAND LINE     blender -b --factory-startup -P casino_clock_tower.py -- --save casino.blend
@@ -44,14 +45,7 @@ EPISODE = {
   "switch": [
    {
     "at": 18.0,
-    "name": "CUTAWAY",
-    "hide": [
-     "tower_shell"
-    ],
-    "show": [
-     "tower_shell_cut",
-     "tower_cut_light"
-    ]
+    "name": "REVEAL"
    }
   ],
   "shots": [
@@ -61,30 +55,26 @@ EPISODE = {
     "to": 11.0,
     "lens": 27,
     "fstop": 2.2,
-    "soft": 0.42,
-    "aim_soft": 0.42,
+    "soft": 0.55,
+    "aim_soft": 0.62,
     "path": [
      [0, [-1.34, 1.8, 1.24]],
-     [1.2, [-1.32, 1.8, 1.25]],
-     [4.0, [0.0, 2.3, 1.45]],
-     [11.0, [0.0, 9.0, 1.5]]
+     [1.95, [-1.33, 1.8, 1.245]],
+     [3.3, [0.05, 2.6, 1.44]],
+     [11.0, [0.14, 7.9, 1.4]]
     ],
     "aim": [
      [0, [-2.05, 1.79, 1.24]],
-     [1.2, [-2.05, 1.79, 1.24]],
-     [2.7, [-1.85, 3.5, 1.4]],
-     [4.0, [-0.9, 6.5, 1.55]],
-     [5.6, [0, 10.0, 1.68]],
-     [11.0, [0, 18.5, 1.95]]
+     [1.95, [-2.05, 1.79, 1.24]],
+     [2.5, [-1.9, 3.3, 1.36]],
+     [3.1, [-0.9, 7.0, 1.5]],
+     [3.8, [0.1, 10.0, 1.56]],
+     [11.0, [0.2, 18.5, 1.72]]
     ],
     "focus": [
      [0, [-2.01, 1.79, 1.15]],
-     [1.5, [-1.95, 2.53, 1.4]],
-     [2.1, [-1.95, 3.27, 1.45]],
-     [2.9, [-1.6, 5.0, 1.6]],
-     [3.9, [-0.6, 8.0, 1.6]],
-     [6.0, [0, 12.0, 1.6]],
-     [8.5, [0, 16.0, 2.2]]
+     [1.8, "aim"],
+     [3.8, "vesper_face"]
     ]
    },
    {
@@ -96,29 +86,35 @@ EPISODE = {
     "soft": 0.45,
     "aim_soft": 0.45,
     "path": [
-     [11.0, [-2.75, 19.0, 0.34]],
-     [16.6, [-2.6, 19.1, 0.5]],
+     [11.0, [-2.7, 19.25, 0.44]],
+     [12.4, [-2.7, 19.25, 0.44]],
+     [15.8, [-2.6, 19.1, 0.5]],
      [18.6, [-2.6, 19.1, 0.5]],
      [25.0, [-2.35, 19.75, 1.5]]
     ],
     "aim": [
-     [11.0, [-0.3, 25.0, 1.9]],
-     [12.0, [-0.3, 25.0, 1.9]],
-     [16.6, [0.0, 25.5, 4.25]],
+     [11.0, [-0.35, 25.0, 0.5]],
+     [12.4, [-0.35, 25.0, 0.5]],
+     [15.4, [0.0, 25.5, 4.25]],
      [18.6, [0.0, 25.5, 4.25]],
      [25.0, [0.0, 25.5, 4.55]]
     ],
     "focus": [
-     [11.0, [-0.6, 23.6, 1.3]],
-     [13.5, [-0.3, 24.4, 5.0]],
+     [11.0, "otis_face"],
+     [13.4, [-0.3, 24.4, 5.0]],
      [18.0, [-0.3, 24.9, 4.5]]
     ]
    }
   ]
+ },
+ "reveal": {
+  "at": 18.0,
+  "seconds": 0.6
  }
 }
 QUALITY = {
     "layout": dict(percent=25, samples=8, noise=0.2, bounces=2),
+    "motion": dict(percent=33.3334, samples=10, noise=0.2, bounces=2),       # 360x640, only to judge the movement
     "draft": dict(percent=34, samples=16, noise=0.1, bounces=3),
     "review": dict(percent=50, samples=32, noise=0.05, bounces=4),
     "preview": dict(percent=53.3334, samples=16, noise=0.08, bounces=3),       # 576x1024, good enough to judge, about 40 s a frame on 4 cores
@@ -210,6 +206,14 @@ def mix(a, b, t):
     return a + (b - a) * t
 
 
+def smooth(a, b, x):
+    """Smoothstep from 0 at a to 1 at b."""
+    if a == b:
+        return 1.0 if x >= b else 0.0
+    t = clamp((x - a) / (b - a))
+    return t * t * (3 - 2 * t)
+
+
 def smoother(a, b, x):
     """Quintic step: speed and acceleration are zero at both ends."""
     if a == b:
@@ -285,6 +289,8 @@ def place(point, ctx, t):
     """A look target: 'camera', a mark or prop of the set, an actor, or a point."""
     if isinstance(point, (list, tuple)):
         return Vector(point)
+    if point == "aim":                                   # whatever the camera points at (fast pans)
+        return Vector(ctx.cam_aim[max(0, min(ctx.frames - 1, int(round(t * ctx.fps))))])
     if point == "camera":
         return Vector(ctx.camera_at(t))
     if callable(ctx.marks.get(point)):
@@ -1017,6 +1023,18 @@ class Build:
             U.append([(u0, i / n), (u1, i / n), (u1, (i + 1) / n), (u0, (i + 1) / n)])
         return self.add(V, F, mat, U, True)
 
+    def drum(self, x0, x1, r, mat, u0, u1, n=54):
+        """Turning reel about the X axis; the middle row of the picture faces -Y."""
+        V, F, U = [], [], []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            V += [(x0, -r * math.cos(a), r * math.sin(a)), (x1, -r * math.cos(a), r * math.sin(a))]
+        for i in range(n):
+            j, a, b = (i + 1) % n, 0.5 + i / n, 0.5 + (i + 1) / n
+            F.append((i * 2, i * 2 + 1, j * 2 + 1, j * 2))
+            U.append([(u0, a), (u1, a), (u1, b), (u0, b)])
+        return self.add(V, F, mat, U, True)
+
     def mesh(self, name):
         me = bpy.data.meshes.new(name)
         me.from_pydata([tuple(p) for p in self.v], [], self.f)
@@ -1638,6 +1656,553 @@ def check(ctx, path=None):
     return ok
 
 
+# -------------------- pixel people
+CH = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+
+def epx(g):
+    """Scale2x: twice the pixels, with diagonals kept sharp. -1 is empty."""
+    h, w = g.shape
+    p = np.pad(g, 1, constant_values=-1)
+    a, b, c, d = p[:-2, 1:-1], p[1:-1, 2:], p[1:-1, :-2], p[2:, 1:-1]      # up, right, left, down
+    o = np.empty((h * 2, w * 2), int)
+    o[0::2, 0::2] = np.where((c == a) & (c != d) & (a != b), a, g)
+    o[0::2, 1::2] = np.where((a == b) & (a != c) & (b != d), b, g)
+    o[1::2, 0::2] = np.where((d == c) & (d != b) & (c != a), c, g)
+    o[1::2, 1::2] = np.where((b == d) & (b != a) & (d != c), d, g)
+    return o
+
+
+def grid(rows):
+    w = max(len(r) for r in rows)
+    return np.array([[-1 if c in ". " else CH.index(c) for c in r.ljust(w, ".")] for r in rows])
+
+
+def lacquer():
+    """Glossy enamel: clear coat over strong colour; gold where the tile says metal; lit glass where it says glow."""
+    m = bpy.data.materials.get("pixel_lacquer")
+    if m:
+        return m
+    m = bpy.data.materials.new("pixel_lacquer")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    bs = n["Principled BSDF"]
+    col, prm = n.new("ShaderNodeAttribute"), n.new("ShaderNodeAttribute")
+    col.attribute_name, prm.attribute_name = "tile_color", "tile_kind"     # kind: x metal, y glow
+    sp = n.new("ShaderNodeSeparateXYZ")
+    l.new(prm.outputs["Vector"], sp.inputs[0])
+    l.new(col.outputs["Color"], bs.inputs["Base Color"])
+    l.new(sp.outputs[0], bs.inputs["Metallic"])
+    bs.inputs["Roughness"].default_value = 0.13
+    bs.inputs["Specular IOR Level"].default_value = 0.6
+    less = n.new("ShaderNodeMapRange")                    # drawn eyes and mouths: satin, so they stay black and readable when the head turns
+    less.inputs[3].default_value, less.inputs[4].default_value = 1.0, 0.12
+    l.new(sp.outputs[2], less.inputs[0])
+    l.new(less.outputs[0], bs.inputs["Coat Weight"])
+    rg = n.new("ShaderNodeMapRange")
+    rg.inputs[3].default_value, rg.inputs[4].default_value = 0.13, 0.55
+    l.new(sp.outputs[2], rg.inputs[0])
+    l.new(rg.outputs[0], bs.inputs["Roughness"])
+    bs.inputs["Coat Roughness"].default_value = 0.03
+    bs.inputs["Coat IOR"].default_value = 1.6
+    l.new(col.outputs["Color"], bs.inputs["Emission Color"])
+    ad = n.new("ShaderNodeMath")
+    ad.operation, ad.inputs[1].default_value = "ADD", 0.13               # a breath of own colour so shadows never turn grey
+    l.new(sp.outputs[1], ad.inputs[0])
+    l.new(ad.outputs[0], bs.inputs["Emission Strength"])
+    return m
+
+
+def relief(name, g, px, pal, depth=3.0, origin=None, metal=(), glow=(), bump=None, puff=1.0, seed=1, groove=0.055, satin=False):
+    """Mesh from a letter grid. px = metres per cell. depth = half thickness in cells. origin = (column, row) that becomes 0,0,0.
+    bump = {(row, column): extra cells to the front}."""
+    h, w = g.shape
+    on = g >= 0
+    dist, cur = np.zeros((h, w)), on.copy()
+    while cur.any():
+        dist += cur
+        q = np.pad(cur, 1)
+        cur = cur & q[:-2, 1:-1] & q[2:, 1:-1] & q[1:-1, :-2] & q[1:-1, 2:]
+    D = max(depth * 1.5, 1.0)
+    t = np.clip((dist - 0.5) / D, 0, 1)
+    z = depth * ((1 - puff) + puff * (0.35 + 0.65 * np.sqrt(1 - (1 - t) ** 2)))
+    if bump is not None:
+        z = z + bump
+    # corner heights: mean of the filled neighbours, so the surface is one smooth pillow under the grooves
+    zp, op = np.pad(np.where(on, z, 0), 1), np.pad(on.astype(float), 1)
+    num = zp[:-1, :-1] + zp[1:, :-1] + zp[:-1, 1:] + zp[1:, 1:]
+    den = op[:-1, :-1] + op[1:, :-1] + op[:-1, 1:] + op[1:, 1:]
+    corner = num / np.maximum(den, 1)
+    ox, oy = origin if origin else (w / 2, h / 2)
+    rng = np.random.default_rng(seed)
+    V, F, C, K = [], [], [], []
+    b = 0.12
+    for r in range(h):
+        for c in range(w):
+            if not on[r, c]:
+                continue
+            base = Vector(pal[g[r, c]])
+            s = 1 + rng.uniform(-0.05, 0.05) + 0.10 * (0.5 - r / h)
+            color = tuple(min(1, q * s) for q in base) + (1,)
+            kind = (0.9 if g[r, c] in metal else 0.0, 1.3 if g[r, c] in glow else 0.0, 1.0 if satin and g[r, c] == 0 else 0.0)
+            k4 = [corner[r + 1, c], corner[r + 1, c + 1], corner[r, c + 1], corner[r, c]]       # bottom left, bottom right, top right, top left
+            mid = sum(k4) / 4
+            k4 = [mix(z[r, c], q, 0.75) for q in k4]
+            xy = [(c, r + 1), (c + 1, r + 1), (c + 1, r), (c, r)]
+            cx, cy = c + 0.5, r + 0.5
+            for sgn in (-1, 1):                          # front and back
+                i = len(V)
+                for (x, y), q in zip(xy, k4):
+                    V.append(((mix(x, cx, b) - ox) * px, sgn * q * px, (oy - mix(y, cy, b)) * px))
+                for (x, y), q in zip(xy, k4):
+                    V.append(((mix(x, cx, 0.03) - ox) * px, sgn * max(0.05, q - groove - 0.02) * px, (oy - mix(y, cy, 0.03)) * px))
+                for (x, y) in xy:
+                    V.append(((mix(x, cx, 0.03) - ox) * px, 0.0, (oy - mix(y, cy, 0.03)) * px))
+                fs = [(i, i + 1, i + 2, i + 3)] + [(i + 4 + a, i + 4 + (a + 1) % 4, i + (a + 1) % 4, i + a) for a in range(4)]
+                nb = [(r + 1, c), (r, c + 1), (r - 1, c), (r, c - 1)]
+                for a in range(4):                       # sides only where something can see them
+                    y, x = nb[a]
+                    if not (0 <= y < h and 0 <= x < w and on[y, x]) or z[y, x] < z[r, c] - 0.3:
+                        fs.append((i + 8 + a, i + 8 + (a + 1) % 4, i + 4 + (a + 1) % 4, i + 4 + a))
+                if sgn > 0:
+                    fs = [f[::-1] for f in fs]
+                F += fs
+                C += [color] * 12
+                K += [kind] * 12
+            del mid
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(V, [], F)
+    a = me.color_attributes.new("tile_color", "FLOAT_COLOR", "POINT")
+    a.data.foreach_set("color", [q for c in C for q in c])
+    a = me.attributes.new("tile_kind", "FLOAT_VECTOR", "POINT")
+    a.data.foreach_set("vector", [q for c in K for q in c])
+    me.materials.append(lacquer())
+    me.update()
+    return me
+
+
+class PixelActor:
+    """look: {rows of parts, palette, sizes}. Units of the drawing are pixels; P metres each."""
+
+    def __init__(self, ctx, name, look, pos, yaw):
+        self.ctx, self.name, self.L = ctx, name, look
+        self.P = P = look.get("height", 1.70) / look["rows"]
+        self.col = ctx.collection("characters")
+        self.pal = look["pal"]
+        self.parts, self.objects = {}, []
+        E = self.empty
+        self.root = E("root", None)
+        self.root.matrix_world = Matrix.Translation(pos) @ Matrix.Rotation(yaw, 4, "Z")
+        self.pos, self.yaw = Vector(pos), yaw
+        self.body = E("body", self.root)
+        self.headj = E("headj", self.body)
+        self.n = ctx.frames
+        self.keys = {}
+        half = P / 2                                     # everything is drawn at twice the sheet's resolution
+        T, H = look["torso"], look["head"]
+        g = epx(grid(T["art"]))
+        self.add("torso", relief(name + "_torso", g, half, self.pal, T.get("depth", 4.6), (g.shape[1] / 2, g.shape[0]), T.get("metal", ()), bump=self.bump(T, g)), self.body)
+        g = epx(grid(H["art"]))
+        self.add("head", relief(name + "_head", g, half, self.pal, H.get("depth", 9.0), (H["pivot"] * 2, g.shape[0]), H.get("metal", ()), bump=self.bump(H, g)), self.headj)
+        for k, f in look["face"].items():                # face pieces are drawn directly in half pixels
+            g = grid(f["art"])
+            self.add(k, relief(f"{name}_{k}", g, half, self.pal, f.get("depth", 0.9), None, f.get("metal", ()), f.get("glow", ()), puff=0.6, groove=0.05, satin=True), self.headj)
+        ink, sleeve = 0, look["sleeve"]
+        A = look["arms"]
+        for s in "LR":
+            U, F_ = int(A["upper"] * 2), int(A["fore"] * 2)
+            up = np.array([[sleeve if r < 3 else ink] * 2 for r in range(U + 1)])
+            self.add("upper" + s, relief(f"{name}_upper{s}", up, half, self.pal, 1.1, (1, 0.5)), self.body)
+            self.add("fore" + s, relief(f"{name}_fore{s}", np.array([[ink] * 2] * (F_ + 1)), half, self.pal, 1.05, (1, 0.5)), self.body)
+            self.add("hand" + s, relief(f"{name}_hand{s}", grid([".00.", "0000", "0000", ".00."]), half, self.pal, 1.7), self.body)
+        if look.get("prop"):
+            q = look["prop"]
+            g = epx(grid(q["art"]))
+            self.add("prop", relief(name + "_prop", g, half, self.pal, q.get("depth", 2.2), (q["pivot"][0] * 2, q["pivot"][1] * 2), q.get("metal", ()), q.get("glow", ()), puff=q.get("puff", 1.0)), self.parts["handR"])
+        G = look["legs"]
+        for s in "LR":
+            k = int(round(G["length"]))                  # half pixels = pixels * 2 / 2 bones
+            self.add("thigh" + s, relief(f"{name}_thigh{s}", np.array([[ink, ink, ink if r < 4 else -1] for r in range(k + 1)]), half, self.pal, 1.2, (1, 0.5)), self.root)
+            self.add("shin" + s, relief(f"{name}_shin{s}", np.array([[ink] * 2] * (k + 1)), half, self.pal, 1.05, (1, 0.5)), self.root)
+            self.add("shoe" + s, relief(f"{name}_shoe{s}", epx(grid(["010.", "0000"])), half, self.pal, 2.6, (1, 4)), self.root)
+        self.face_home = {k: f["at"] for k, f in look["face"].items()}
+
+    def bump(self, part, g):
+        b = np.where(g == 0, -0.25, 0.0)
+        for r0, r1, c0, c1, v in part.get("raise", ()):
+            b[r0 * 2:r1 * 2, c0 * 2:c1 * 2] += v
+        return b
+
+    def empty(self, n, parent):
+        o = bpy.data.objects.new(f"{self.name}_{n}", None)
+        o.empty_display_size = 0.05
+        self.col.objects.link(o)
+        o.parent = parent
+        self.parts[n] = o
+        return o
+
+    def add(self, n, me, parent):
+        o = bpy.data.objects.new(me.name, me)
+        self.col.objects.link(o)
+        o.parent = parent
+        self.parts[n] = o
+        self.objects.append(o)
+        return o
+
+    def key(self, part, i, loc=None, rot=None, scale=None):
+        """rot = (turn about X, about the depth axis, about the upright axis) in radians."""
+        o = self.parts[part]
+        k = self.keys.get(part)
+        if not k:
+            k = self.keys[part] = Keys(o, self.n, f"{self.name}_{part}")
+            o.rotation_mode = "XYZ"
+        if loc is not None:
+            k.set("location", i, loc)
+        if rot is not None:
+            k.set("rotation_euler", i, rot)
+        if scale is not None:
+            k.set("scale", i, scale)
+
+    def limb(self, i, a, b, l1, l2, side, up, low, y=0.0):
+        """Two-bone IK in the plane of the drawing. side = which way the joint points (+1 right)."""
+        d = Vector((b[0] - a[0], b[1] - a[1]))
+        L = clamp(d.length, abs(l1 - l2) + 1e-4, (l1 + l2) * 0.999)
+        base = math.atan2(d.y, d.x)
+        q = math.acos(clamp((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1))
+        t1 = base + q * side
+        j = (a[0] + l1 * math.cos(t1), a[1] + l1 * math.sin(t1))
+        end = (a[0] + L * math.cos(base), a[1] + L * math.sin(base))
+        t2 = math.atan2(end[1] - j[1], end[0] - j[0])
+        self.key(up, i, (a[0], y, a[1]), (0, -(t1 + math.pi / 2), 0))
+        self.key(low, i, (j[0], y - 0.002, j[1]), (0, -(t2 + math.pi / 2), 0))
+        return end, t2
+
+    def finish(self):
+        for k in self.keys.values():
+            k.write(1)
+
+
+def pose_at(track, t, default):
+    """Blend of named key poses: [(time, {values}, seconds to get there)]. Values that are not named keep their last value."""
+    v = dict(default)
+    for a in track:
+        t0, new, dur = a if len(a) == 3 else (*a, 0.3)
+        if t < t0:
+            break
+        k = smoother(t0, t0 + dur, t)
+        for q, x in new.items():
+            o = v.get(q, 0.0)
+            v[q] = tuple(mix(a_, b_, k) for a_, b_ in zip(o, x)) if isinstance(x, tuple) else mix(o, x, k)
+    return v
+DEFAULT = dict(lean=0.0, turn=0.0, tilt=0.0, nod=0.0, squash=0.0, shift=0.0, face=0.0, handL=(0.5, -4.9), handR=(4.0, 0.6), propturn=0.0, look=(0.0, 0.0), lid=1.0, browL=0.0, browR=0.0, slantL=0.0, slantR=0.0, wiggle=0.0, sweat=0.0, shoulders=0.0)
+
+
+def perform(actor, track, mouths, blinks, walk=None):
+    """track: poses; mouths: [(time, name)]; walk: {"start","steps","stride","beat","turn"} moves along the actor's own +X."""
+    L, P, fps = actor.L, actor.P, actor.ctx.fps
+    G, A = L["legs"], L["arms"]
+    hipz = L["torso"]["z"] * P
+    leg = ((L["torso"]["z"] + 0.4 - G["ankle"]) * P - 0.002) / 2
+    shoulder = A["at"]
+    springs = {k: Spring([v] if not isinstance(v, tuple) else list(v), f, z) for k, v, f, z in [(k, DEFAULT[k], f, z) for k, f, z in (("lean", 2.4, 0.6), ("turn", 3.0, 0.72), ("tilt", 2.6, 0.55), ("nod", 3.0, 0.6), ("squash", 3.2, 0.5), ("shift", 2.0, 0.8), ("face", 2.2, 0.85), ("handL", 3.2, 0.62), ("handR", 3.2, 0.62), ("propturn", 3.0, 0.5), ("look", 9.0, 0.9), ("browL", 6.0, 0.6), ("browR", 6.0, 0.6), ("slantL", 6.0, 0.6), ("slantR", 6.0, 0.6), ("wiggle", 5.0, 0.5), ("shoulders", 3.6, 0.55))]}
+    feet = {s: (G["x"] * (-1 if s == "L" else 1)) * P for s in "LR"}
+    steps = []
+    if walk:
+        x = dict(feet)
+        for i in range(walk["steps"]):
+            s = "RL"[i % 2]
+            t0 = walk["start"] + i * walk["beat"]
+            to = max(x.values()) + walk["stride"]
+            steps.append((s, t0, t0 + walk["beat"] * 0.92, x[s], to))
+            x[s] = to
+    actor.track, actor.steps = [], steps
+    n = actor.n
+    for j in range(-60, n):
+        t = j / fps
+        want = pose_at(track, t, DEFAULT)
+        v = {}
+        for k, x in want.items():
+            if k in springs:
+                r = springs[k].step(x if isinstance(x, tuple) else (x,), 1 / fps)
+                v[k] = r if isinstance(x, tuple) else r[0]
+            else:
+                v[k] = x
+        if j < 0:
+            continue
+        # feet
+        fx, fz, pitch = dict(feet), {"L": 0.0, "R": 0.0}, {"L": 0.0, "R": 0.0}
+        moving = 0.0
+        for s, t0, t1, a, b in steps:
+            if t >= t1:
+                fx[s] = b
+            elif t > t0:
+                k = (t - t0) / (t1 - t0)
+                fx[s] = mix(a, b, smooth(0, 1, k))
+                fz[s] = 0.085 * math.sin(math.pi * k)
+                pitch[s] = 0.5 * math.sin(2 * math.pi * k) * (1 - k * 0.3)
+        if steps:
+            moving = smooth(steps[0][1] - 0.15, steps[0][1] + 0.2, t) * (1 - smooth(steps[-1][2] - 0.1, steps[-1][2] + 0.25, t))
+        mid = (fx["L"] + fx["R"]) / 2
+        breathe = math.sin(t * 2 * math.pi * 0.38 + hash(actor.name) % 7)
+        phase = 0.0
+        if moving:
+            phase = math.sin(math.pi * (t - steps[0][1]) / walk["beat"])
+        spread = max(abs(fx[s] - mid) for s in "LR")
+        drop = leg * 2 - math.sqrt(max(1e-6, (leg * 1.992) ** 2 - max(0.0, spread - G["x"] * P) ** 2))
+        bz = hipz - drop - 0.003 - 0.02 * max(0, v["squash"]) - 0.0012 * (breathe + 1) * (1 - moving)
+        bx = mid + v["shift"] * P + 0.02 * moving
+        st = v["squash"] * 0.05 + 0.006 * breathe
+        actor.key("body", j, (bx, 0, bz), (0, v["lean"] + 0.07 * moving, v["turn"] * 0.35), (1 - st, 1 - st, 1 + st))
+        hz = L["head"]["z"] * P
+        actor.key("torso", j, (0, 0, 0), (0, 0, 0))
+        actor.key("headj", j, (0.15 * v["shift"] * P, -0.01, hz + v["shoulders"] * -0.25 * P + 0.25 * P * breathe * 0.4), (v["nod"], v["tilt"] + 0.02 * math.sin(t * 1.3 + 1) - 0.05 * moving * phase, v["turn"]))
+        actor.key("head", j, (0, 0, 0), (0, 0, 0))
+        # legs, in the frame of the root
+        for s, m in (("L", -1), ("R", 1)):
+            hip = (bx + m * G["x"] * P * (1 - 0.35 * moving), bz + 0.4 * P)
+            foot = (fx[s], G["ankle"] * P + fz[s])
+            far = math.hypot(foot[0] - hip[0], foot[1] - hip[1])
+            l_ = leg if moving > 0.02 else far / 2 * 1.0006       # standing: straight legs
+            end, _ = actor.limb(j, hip, foot, l_, l_, 1 if moving > 0.3 else m, "thigh" + s, "shin" + s, 0.012 * m * moving)
+            flip = -1 if m < 0 and moving < 0.5 else 1
+            actor.key("shoe" + s, j, (end[0], 0.012 * m * moving, end[1] - G["ankle"] * P), (0, pitch[s], 0), (flip, 1, 1))
+        # arms, in the frame of the body
+        for s, m in (("L", -1), ("R", 1)):
+            a = (shoulder[0] * m * P, (shoulder[1] + v["shoulders"]) * P)
+            h = v["hand" + s]
+            if moving:
+                h = (mix(h[0], m * 1.2 - m * 3.0 * phase, moving * (0.85 if s == "L" else 0.25)), mix(h[1], -6.2, moving * (0.9 if s == "L" else 0.0)))
+            b = (a[0] + h[0] * P, a[1] + h[1] * P)
+            if s == "L":                                  # hand on the hip: measured from the body
+                pass
+            end, ang = actor.limb(j, a, b, A["upper"] * P, A["fore"] * P, A["bend"][0 if m < 0 else 1], "upper" + s, "fore" + s, -A.get("front", 0.0) * P - (0.02 if s == "R" else 0.03))
+            actor.key("hand" + s, j, (end[0], -A.get("front", 0.0) * P - (0.025 if s == "R" else 0.035), end[1]), (0, v["propturn"] if s == "R" else 0.0, 0))
+        # face
+        front = L["head"]["front"] * P
+        bl = max([math.exp(-((t - b) / 0.055) ** 4) for b in blinks] + [0.0])
+        lid = max(0.10, v["lid"] * (1 - bl))
+        mouth = None
+        for m_ in mouths:
+            if t >= m_[0]:
+                mouth = m_[1]
+        for k, (hx, hz_, lift) in actor.face_home.items():
+            x, z, r, sc = hx, hz_, 0.0, (1, 1, 1)
+            if k.startswith("slit"):
+                x += v["look"][0] * 0.55
+                z += v["look"][1] * 0.75
+                sc = (1, 1, lid)
+            elif k.startswith("eye"):
+                sc = (1, 1, 0.25 + 0.75 * min(1.25, lid) if lid < 1 else 1 + (lid - 1) * 0.5)
+            elif k.startswith("brow"):
+                z += v[k]
+                r = v["slant" + k[-1]]
+            elif k.startswith("mouth"):
+                sc = (1, 1, 1) if k == "mouth_" + str(mouth) else (0.001, 0.001, 0.001)
+            elif k == "sweat":
+                e = v["sweat"]
+                z -= 1.2 * (t * 0.8 % 1.0) * (e > 0.5)
+                sc = (max(0.001, e),) * 3
+            elif k == "moustache":
+                r = v["wiggle"] * 0.10 * math.sin(t * 22)
+                z += abs(v["wiggle"]) * 0.15
+            # follow the curve of the head
+            actor.key(k, j, (x * P, -front - lift * P, z * P), (0, r, 0), sc)
+        actor.track.append(dict(t=t, feet={s: (fx[s], fz[s]) for s in "LR"}, hip=bz, mouth=mouth))
+    actor.finish()
+_S = json.load(open(need("ut_art/casino/sprites.json")))
+PAL = [srgb(p) for p in _S["pal"]]
+PAL = [tuple(max(0.0, min(1.0, (c - sum(p) / 3) * 1.12 + sum(p) / 3)) for c in p) for p in PAL]
+PAL[0] = (0.012, 0.014, 0.040)
+PAL += [(0.96, 0.98, 1.0), (0.10, 0.55, 0.95), (0.80, 0.30, 0.26)]                     # j white, k water, l blush
+SKIN = {"pip": "7", "otis": "7", "vesper": "8"}
+
+
+def _head(name, rows, cols, clean, right=None):
+    """Cut the head out of the sheet and wipe the drawn face (it is replaced by moving pieces)."""
+    g = [list(r[:cols]) for r in _S["grids"][name][:rows]]
+    for r0, r1, c0, c1, what in clean:
+        for r in range(r0, r1):
+            for c in range(c0, c1):
+                if g[r][c] in what:
+                    g[r][c] = SKIN[name]
+    if right:
+        for r in range(right[0], rows):
+            for c in range(right[1], cols):
+                g[r][c] = "."
+    return ["".join(r) for r in g]
+EYE = [".0000.", "000000", "000000", "000000", "000000", "000000", "000000", ".0000."]
+SLIT = ["jj", "77", "77", "77", "77"]
+MOUTHS = {
+    "flat": ["000000"], "o": [".00.", "0000", "0000", "0000", ".00."], "small": ["0000"], "smile": ["0......0", "00....00", ".000000.", "..0000.."],
+    "grin": ["00000000", "0jjjjjj0", ".0jjjj0.", "..0000.."], "frown": ["..0000..", ".000000.", "00....00", "0......0"], "smirk": ["......00", "0....000", "000000..", ".0000..."],
+    "wobble": [".00..00.", "0000000.", "0..00..0"], "teeth": ["0000000000", "0jj0jj0jj0", "0jj0jj0jj0", "0000000000"]}
+
+
+def _mouths(x, z, names, lift=0.0):
+    return {"mouth_" + n: dict(art=MOUTHS[n], at=(x, z, lift), depth=0.7) for n in names}
+PIP = dict(
+    rows=40, pal=PAL, sleeve=4, height=1.66,
+    torso=dict(z=13.0, depth=5.2, art=["0a0000000b0", "00400000b00", "0a440004bb0", "0a4440400b0", "0a444044bb0", "0a444044bb0", "01044044bb0", "00044044bb0", "00222222220", ".000000000."]),
+    head=dict(z=9.4, pivot=9.5, front=5.4, depth=10.0, art=_head("pip", 17, 22, [(9, 15, 4, 14, "0")], (11, 18)), metal=(), **{"raise": [(5, 8, 10, 21, 1.8), (2, 5, 4, 9, 0.9)]}),
+    face={
+        "eyeL": dict(art=EYE, at=(-3.0, 6.0, 0.05), depth=0.6), "eyeR": dict(art=EYE, at=(3.0, 6.0, 0.05), depth=0.6),
+        "slitL": dict(art=SLIT, at=(-3.0, 6.0, 0.28), depth=0.6, glow=(7, 19)), "slitR": dict(art=SLIT, at=(3.0, 6.0, 0.28), depth=0.6, glow=(7, 19)),
+        "browL": dict(art=["555555", ".5555."], at=(-3.0, 8.75, 0.10), depth=0.8), "browR": dict(art=["555555", ".5555."], at=(3.0, 8.75, 0.10), depth=0.8),
+        "blushL": dict(art=["ll", "ll"], at=(-4.9, 3.5, -0.25), depth=0.4), "blushR": dict(art=["ll", "ll"], at=(4.9, 3.5, -0.25), depth=0.4),
+        "sweat": dict(art=[".k.", "kjk", "kkk", ".k."], at=(5.6, 7.4, 0.3), depth=0.9), **_mouths(0.0, 2.9, ("o", "flat", "smile", "smirk", "grin", "teeth"), 0.1)},
+    arms=dict(upper=4.6, fore=4.6, at=(5.2, 7.0), bend=(-1, -1), front=0.0), legs=dict(length=12.0, x=3.0, ankle=1.2),
+    prop=dict(art=["00000", "01990", "09990", "09910", "01120", "02420", "00100"], pivot=(2.5, 7.0), glow=(9,), depth=1.6, puff=0.25))
+OTIS = dict(
+    rows=42, pal=PAL, sleeve=13, height=1.74,
+    torso=dict(z=15.0, depth=5.2, art=["0c000000060", "00d0ddd0600", "0cdd000d660", "0cddd4d4460", "0cddd0dd660", "0cddd0dd660", "010dd4dd660", "00ddd0dd660", "00ddd0dd660", ".000000000."], **{"raise": [(3, 4, 5, 9, 0.7), (6, 7, 5, 6, 0.7)]}),
+    head=dict(z=9.4, pivot=10.0, front=5.3, depth=10.0, art=_head("otis", 17, 20, [(9, 14, 4, 16, "06"), (14, 15, 6, 15, "0"), (15, 16, 7, 13, "0")]), **{"raise": [(5, 8, 1, 19, 2.0)]}),
+    face={
+        "glasses": dict(art=["6666666666..6666666666", "6666666666..6666666666", "66......66..66......66", "66......666666......66", "66......666666......66", "66......66..66......66", "6666666666..6666666666", "6666666666..6666666666"], at=(0.0, 6.0, 0.35), depth=0.8),
+        "eyeL": dict(art=["jjjjjj"] * 4, at=(-3.0, 6.0, 0.0), depth=0.5), "eyeR": dict(art=["jjjjjj"] * 4, at=(3.0, 6.0, 0.0), depth=0.5),
+        "slitL": dict(art=["00", "00", "00", "00"], at=(-3.0, 6.0, 0.16), depth=0.5), "slitR": dict(art=["00", "00", "00", "00"], at=(3.0, 6.0, 0.16), depth=0.5),
+        "browL": dict(art=["eeeeeee", "eeeeee."], at=(-3.1, 8.45, 0.45), depth=0.9), "browR": dict(art=["eeeeeee", ".eeeeee"], at=(3.1, 8.45, 0.45), depth=0.9),
+        "moustache": dict(art=[".......0000.......", "00...00000000...00", "000000000000000000", ".0000000..0000000."], at=(0.0, 3.2, 0.35), depth=1.1),
+        **_mouths(0.0, 1.75, ("small", "smile", "grin", "o"), 0.05)},
+    arms=dict(upper=4.8, fore=4.8, at=(5.3, 7.2), bend=(-1, -1)), legs=dict(length=14.0, x=3.0, ankle=1.2),
+    prop=dict(art=["...0...", "...4...", "..040..", ".0aa40.", "0401040", "0000000"], pivot=(3.5, 6.0), metal=(4, 10), depth=3.0))
+VESPER = dict(
+    rows=42, pal=PAL, sleeve=18, height=1.70,
+    torso=dict(z=16.0, depth=4.8, art=["0g0000000h0", "00i00000h00", "0gii000i660", "0giii4i44h0", "0giii0iihh0", "0giii0iih60", "010ii4iih60", "00iii0iih60", "00iii0ii660", ".000000000."], **{"raise": [(3, 4, 5, 9, 0.7), (6, 7, 5, 6, 0.7)]}),
+    head=dict(z=9.4, pivot=9.5, front=5.1, depth=10.0, art=[r if i < 16 else r[:0].ljust(19, ".") for i, r in enumerate(_head("vesper", 16, 19, [(8, 14, 4, 14, "0")]))], **{"raise": [(0, 6, 1, 16, 1.2), (9, 16, 16, 18, 1.0), (6, 16, 1, 3, 1.0)]}),
+    face={
+        "eyeL": dict(art=EYE, at=(-2.9, 5.9, 0.05), depth=0.6), "eyeR": dict(art=EYE, at=(2.7, 5.9, 0.05), depth=0.6),
+        "slitL": dict(art=SLIT, at=(-2.9, 5.9, 0.28), depth=0.6, glow=(7, 19)), "slitR": dict(art=SLIT, at=(2.7, 5.9, 0.28), depth=0.6, glow=(7, 19)),
+        "lashL": dict(art=["00..", ".000"], at=(-4.6, 7.4, 0.1), depth=0.7), "lashR": dict(art=["..00", "000."], at=(4.4, 7.4, 0.1), depth=0.7),
+        "browL": dict(art=["666666", ".66666"], at=(-2.9, 8.8, 0.15), depth=0.8), "browR": dict(art=["666666", "66666."], at=(2.7, 8.8, 0.15), depth=0.8),
+        "blushL": dict(art=["lll", "lll"], at=(-3.7, 2.9, -0.2), depth=0.4), "blushR": dict(art=["lll", "lll"], at=(3.5, 2.9, -0.2), depth=0.4),
+        "sweat": dict(art=[".k.", "kjk", "kkk", ".k."], at=(5.0, 8.2, 0.5), depth=0.9), **_mouths(-0.1, 2.5, ("small", "frown", "o", "wobble", "teeth"), 0.1)},
+    arms=dict(upper=4.6, fore=4.6, at=(5.2, 7.3), bend=(-1, -1)), legs=dict(length=15.0, x=3.0, ankle=1.2),
+    prop=dict(art=["..010..", "..000..", "..000..", "..040..", ".04440.", "0470740", "0470040", "0477740", ".04440.", "..000.."], pivot=(3.5, 1.0), metal=(4,), glow=(7,), depth=2.4))
+CAST = {"pip": PIP, "otis": OTIS, "vesper": VESPER}
+
+
+def word(name, nth=1, default=0.0):
+    for w in WORDLIST:
+        if w["word"].lower().strip(".,?!-") == name:
+            nth -= 1
+            if nth == 0:
+                return w["start"]
+    return default
+WORDLIST = json.load(open(need("ut_art/casino/words.json")))
+
+
+def people_lamp(ctx, name, loc, target, power, size, color, mirror=True):
+    """A light that touches only the people, so the room keeps its own mood."""
+    o = area(ctx, name, loc, target, power, size, color)
+    o.light_linking.receiver_collection = ctx.collection("characters")
+    o.visible_glossy = mirror                            # soft face light must not show up as a white square on glasses and eyes
+    return o
+
+
+def direct(ctx):
+    M = ctx.marks
+    clock, leave, time_, avoided = word("clock", 1, 4.5), word("leave", 1, 9.9), word("time", 1, 8.3), word("avoided", 1, 6.6)
+    so, tower, right = word("so", 1, 11.1), word("tower", 1, 15.2), word("right", 1, 15.9)
+
+    # Pip looks for a clock, finds none, shrugs, then sees Vesper's watch
+    pip = PixelActor(ctx, "pip", CAST["pip"], Vector(M["CHAR_A5"]), 0.0)
+    perform(pip, [
+        (-3, dict(handR=(3.6, 2.0), look=(-0.6, 0.3), turn=-0.25, browL=0.1, browR=0.1), 0.1),
+        (clock - 1.3, dict(look=(-1.0, 1.0), turn=-0.45, nod=-0.12, tilt=-0.05, browL=0.5, browR=0.5), 0.25),
+        (clock - 0.5, dict(look=(1.0, 1.0), turn=0.45, tilt=0.06), 0.30),
+        (clock + 0.25, dict(look=(0.0, 0.0), turn=0.0, nod=0.0, tilt=0.10, browL=0.9, browR=-0.35, slantL=-0.12, slantR=-0.10), 0.20),
+        (avoided - 0.5, dict(handR=(5.0, 1.2), handL=(-5.0, 1.2), shoulders=1.1, tilt=0.16, lid=0.85, browL=0.8, browR=0.8, slantL=0.15, slantR=-0.15, look=(0.2, -0.1), propturn=0.45, squash=-0.4), 0.28),
+        (avoided + 0.7, dict(handR=(3.6, 2.0), handL=(0.5, -4.9), shoulders=0.0, tilt=0.0, lid=1.0, slantL=0.0, slantR=0.0, browL=0.1, browR=0.1, propturn=0.0, squash=0.0), 0.30),
+        (time_ - 0.1, dict(look=(1.0, -0.2), turn=0.50, tilt=0.07, lean=0.05), 0.25),
+        (leave - 0.35, dict(lid=1.25, browL=0.9, browR=0.9, squash=-0.6, nod=-0.08), 0.12),
+        (leave + 0.45, dict(look=(0, 0), turn=0.0, lid=1.0, browL=0.3, browR=0.3, squash=0.0, tilt=-0.08, lean=0.0), 0.25)],
+        [(-3, "flat"), (clock - 0.6, "o"), (clock + 0.25, "smirk"), (avoided - 0.4, "teeth"), (avoided + 0.8, "flat"), (leave - 0.35, "o"), (leave + 0.5, "grin")],
+        [2.9, 5.2, 7.4, 9.0, 10.7])
+
+    # Vesper is calm until she reads her own watch
+    ves = PixelActor(ctx, "vesper", CAST["vesper"], Vector(M["CHAR_A4"]), 0.0)
+    perform(ves, [
+        (-3, dict(handR=(6.2, -3.4), look=(0.3, 0.0), lid=0.55, tilt=0.05, browL=0.0, browR=0.0), 0.1),
+        (clock - 0.2, dict(look=(-0.9, 0.5), turn=-0.28, lid=0.8), 0.25),
+        (avoided - 0.2, dict(look=(0.0, 0.0), turn=0.0, lid=0.6, tilt=-0.05), 0.35),
+        (time_ - 0.75, dict(handR=(4.3, 2.6), look=(1.0, -0.9), turn=0.38, tilt=0.12, nod=0.14, lid=0.75), 0.32),
+        (time_ + 0.45, dict(lid=1.30, browL=0.9, browR=0.9, squash=-0.9, nod=-0.05, shoulders=0.5), 0.10),
+        (leave - 0.45, dict(look=(-1.0, 0.1), turn=-0.42, lid=1.15, browL=0.35, browR=0.35, slantL=0.32, slantR=-0.32, sweat=1.0, squash=0.2), 0.18),
+        (leave + 0.25, dict(look=(0.0, 0.0), turn=0.0, handR=(4.9, 0.8), tilt=-0.07, shoulders=0.8), 0.22)],
+        [(-3, "small"), (time_ + 0.45, "o"), (leave - 0.40, "wobble"), (leave + 0.35, "frown")],
+        [1.0, 4.1, 6.3, 7.5, 10.3])
+
+    # Otis shows the tower, enjoys the joke and strolls off before the cut
+    c = ctx.camera_at(12.0)
+    p = Vector(M["CHAR_B5"]) + Vector((0, 0, 0.0135))      # on the carpet
+    yaw = math.atan2(c.x - p.x, -(c.y - p.y))
+    ot = PixelActor(ctx, "otis", CAST["otis"], p, yaw)
+    perform(ot, [
+        (-3, dict(handR=(4.2, 1.5), look=(0.0, 0.0), browL=0.0, browR=0.0), 0.1),
+        (so + 0.15, dict(nod=0.10, browL=0.5, browR=0.5, wiggle=0.6), 0.18),
+        (so + 1.2, dict(look=(-0.9, 1.0), turn=-0.35, nod=-0.26, tilt=-0.08, browL=0.9, browR=0.9, wiggle=0.0, lean=-0.03), 0.30),
+        (so + 2.0, dict(handL=(-7.0, 4.6), shoulders=0.5, squash=-0.5), 0.28),
+        (tower + 0.1, dict(handL=(-6.4, 5.9)), 0.25),
+        (right - 0.05, dict(look=(0.0, 0.0), turn=0.0, nod=0.06, tilt=0.10, handL=(0.5, -4.9), shoulders=0.0, browL=0.9, browR=-0.1, squash=0.0, wiggle=1.0), 0.25),
+        (right + 0.45, dict(look=(0.9, 0.0), turn=0.45, tilt=0.0, browL=0.3, browR=0.3, wiggle=0.0, handR=(4.6, 2.2)), 0.25)],
+        [(-3, "small"), (so + 1.2, "o"), (tower - 0.2, "smile"), (right - 0.05, "grin")],
+        [11.5, 13.3, 15.0, 16.3],
+        walk=dict(start=right + 0.55, steps=7, stride=0.27, beat=0.235))
+    # he belongs to the second room only; he is never in view before the cut
+    ctx.people = {"pip": pip, "vesper": ves, "otis": ot}
+    for n, a in ctx.people.items():
+        z = (a.L["head"]["z"] + a.L["torso"]["z"] + 6.0) * a.P
+        d = Vector((math.sin(a.yaw), -math.cos(a.yaw), 0)) * 0.22
+        ctx.marks[n + "_face"] = tuple(a.pos + d + Vector((0, 0, z)))
+
+    people_lamp(ctx, "people_key", (-0.7, 7.9, 1.95), (0.45, 10.4, 1.35), 120, 0.9, (1.0, 0.90, 0.78), False)
+    people_lamp(ctx, "people_key2", (0.9, 10.9, 2.1), (0.0, 13.2, 1.35), 115, 0.9, (1.0, 0.90, 0.78), False)
+    people_lamp(ctx, "people_rim", (1.5, 12.2, 2.6), (0.5, 10.4, 1.3), 46, 0.5, (0.62, 0.76, 1.0))
+    people_lamp(ctx, "people_rim2", (-1.2, 14.9, 2.6), (0.0, 13.2, 1.3), 46, 0.5, (0.62, 0.76, 1.0))
+    people_lamp(ctx, "otis_key", (-2.9, 19.7, 1.9), p + Vector((0, 0, 1.25)), 135, 0.9, (1.0, 0.88, 0.74), False)
+    people_lamp(ctx, "otis_rim", (0.9, 22.9, 2.9), p + Vector((0, 0, 1.2)), 70, 0.6, (0.60, 0.72, 1.0))
+    # narrow strips high above: they only draw the long shiny lines on hats, hair and jackets
+    for n, loc, to, e in (("gloss_a", (-0.9, 9.2, 3.1), (0.5, 10.4, 1.5), 30), ("gloss_b", (0.7, 12.0, 3.1), (0.0, 13.2, 1.5), 30), ("gloss_c", (-2.3, 21.0, 3.3), p + Vector((0, 0, 1.5)), 34)):
+        o = people_lamp(ctx, n, loc, to, e, 1.3, (1.0, 0.96, 0.90))
+        o.data.shape, o.data.size_y = "RECTANGLE", 0.10
+    ctx.checks.append(people_checks)
+
+
+def people_checks(ctx, rule):
+    bad, slip, low = [], 0.0, 0.0
+    near = [q for q in [p["obj"] for p in ctx.props] + ctx.solids]
+    for n, a in ctx.people.items():
+        for s in "LR":
+            prev, was = None, False
+            for r in a.track:
+                x, z = r["feet"][s]
+                low = min(low, z)
+                still = not any(q[0] == s and q[1] - 1e-6 <= r["t"] <= q[2] + 1e-6 for q in a.steps)
+                if still and was and prev is not None:
+                    slip = max(slip, abs(x - prev))
+                prev, was = x, still
+        for f in list(range(1, ctx.frames + 1, 45)) + ([round((a.steps[-1][2]) * 30)] if a.steps else []):
+            bpy.context.scene.frame_set(f)
+            c = a.parts["torso"].matrix_world.translation
+            for o in near:
+                b = [o.matrix_world @ Vector(v) for v in o.bound_box]
+                if all(min(v[i] for v in b) - 0.4 < c[i] < max(v[i] for v in b) + 0.4 for i in (0, 1)):
+                    t = _tree(o)
+                    for part in ("torso", "head", "prop", "shoeL", "shoeR", "handL"):
+                        p = a.parts[part]
+                        up = p.matrix_world.copy()
+                        up.translation.z += 0.006
+                        if _tree(p, up).overlap(t):
+                            bad.append(f"{n} {part} x {o.name} frame {f}")
+    rule("people touch nothing but the floor", not bad, len(bad), 0, bad)
+    rule("standing feet do not slide (m per frame)", slip < 0.001, round(slip, 5), 0.001)
+    rule("feet are not in the floor (m)", low > -0.001, round(low, 4), 0)
+    a, b = ctx.people["pip"].pos, ctx.people["vesper"].pos
+    rule("people keep apart (m)", (a - b).length > 0.9, round((a - b).length, 2), 0.9)
+    faces = {n: len({r["mouth"] for r in p.track}) for n, p in ctx.people.items()}
+    rule("faces change", all(v >= 4 for v in faces.values()), faces, ">= 4 mouths each")
+
+
 # -------------------- the set: casino_kit.py
 A = "casino/"
 
@@ -1655,7 +2220,7 @@ class Kit:
         self.black = simple("lacquer", (0.018, 0.013, 0.014), 0.22, 0.0, 0.5, 0.02)
         self.leather = pbr("brown_leather", 0.5, (1.5, 0.36, 0.30), 0.7, 0.8)
         self.red = simple("red_enamel", (0.50, 0.018, 0.016), 0.18, 0.0, 0.25, 0.01)
-        self.warm = lamp("bulb_warm", (1.0, 0.62, 0.24), 7.0)
+        self.warm = [lamp(f"bulb_warm{i}", (1.0, 0.62, 0.24), 7.0 + i * 0.001) for i in range(3)]      # three groups: the light can run
         self.shade = lamp("lamp_shade", (1.0, 0.50, 0.17), 1.5)
         self.button = [lamp(f"button{i}", c, 0.75) for i, c in enumerate(((0.95, 0.62, 0.12), (0.80, 0.03, 0.01), (0.95, 0.30, 0.02)))]
         self.candle = [lamp(f"candle{i}", c, 1.5) for i, c in enumerate(((1, 0.70, 0.36), (1, 0.36, 0.05), (0.90, 0.07, 0.02)))]
@@ -1665,8 +2230,9 @@ class Kit:
         return art(A + name, glow, **k)
 
     # -- slot machine: 0.58 wide, front faces -Y, stands on z = 0, 2.06 high with its candle
-    def machine(self, top, reels, meter, credits=0, west=False):
-        key = ("machine", top, reels, meter, credits, west)
+    def machine(self, top, reels, meter, credits=0, west=False, hero=False):
+        """hero = no painted reels: real drums are put in and can turn."""
+        key = ("machine", top, reels, meter, credits, west, hero)
         if key in self._m:
             return self._m[key]
         b = Build()
@@ -1698,13 +2264,14 @@ class Kit:
         cheek = [(-0.215, 0.872), (-0.165, 1.362), (0.30, 1.362), (0.30, 0.872)]
         b.prism(cheek, -0.29, -0.238, W, 0.005)
         b.prism(cheek, 0.238, 0.29, W, 0.005)
-        b.box((-0.238, 0.05, 0.872), (0.238, 0.30, 1.362), self.black)
+        b.box((-0.238, 0.22 if hero else 0.05, 0.872), (0.238, 0.30, 1.362), self.black)
         b.box((-0.238, -0.205, 0.872), (0.238, 0.05, 0.900), self.black, 0.004)
         b.prism([(-0.178, 1.196), (-0.161, 1.362), (0.05, 1.362), (0.05, 1.196)], -0.238, 0.238, self.black, 0.004)
         R = self.art(reels, 0.55, rough=0.3)
         for i in range(3):
             x = -0.228 + i * 0.154
-            b.reel(x, x + 0.148, -0.150, 1.048, 0.18, R, i / 3 + 0.004, (i + 1) / 3 - 0.004, 0.94)
+            if not hero:
+                b.reel(x, x + 0.148, -0.150, 1.048, 0.18, R, i / 3 + 0.004, (i + 1) / 3 - 0.004, 0.94)
             b.box((x - 0.006, -0.166, 0.905), (x, -0.100, 1.196), br)
         b.box((0.228, -0.166, 0.905), (0.238, -0.100, 1.196), br)
         b.box((-0.238, -0.190, 0.900), (0.238, -0.170, 0.914), br, 0.003)
@@ -1717,7 +2284,7 @@ class Kit:
                 b.card((m * 0.2925, 0.08, z), (0, m * q, 0), (0, 0, q), self.art(("denom_2", "denom_1", "denom_0")[meter % 3], 0.35, rough=0.5), 0.004, br)
         # top box
         b.box((-0.29, -0.165, 1.362), (0.29, 0.30, 1.86), W, 0.008, 2, 2)
-        b.card((0, -0.1705, 1.580), (0.255, 0, 0), (0, 0, 0.170), self.art(top, 1.15, coat=0.6))
+        b.card((0, -0.1705, 1.580), (0.255, 0, 0), (0, 0, 0.170), self.art(top, 1.15, coat=0.10, rough=0.5))
         for lo, hi in (((-0.268, 1.750), (0.268, 1.762)), ((-0.268, 1.398), (0.268, 1.410)), ((-0.268, 1.410), (-0.255, 1.750)), ((0.255, 1.410), (0.268, 1.750))):
             b.box((lo[0], -0.182, lo[1]), (hi[0], -0.162, hi[1]), br, 0.003)
         b.box((-0.19, -0.176, 1.772), (0.19, -0.160, 1.846), self.black, 0.004)
@@ -1847,11 +2414,13 @@ class Kit:
 def bulbs(points, mat, base, r=0.022):
     """Row of marquee bulbs with brass sockets. points = [(position, outward direction), ...]"""
     b = Build()
-    for p, o in points:
+    mats = mat if isinstance(mat, list) else [mat]
+    for i, (p, o, *g) in enumerate(points):
+        glass = mats[(g[0] if g else i) % len(mats)]
         q = Vector((0, 0, 1)).rotation_difference(Vector(o)).to_matrix().to_4x4()
         b.M = Matrix.Translation(p) @ q
         b.lathe([(r * 0.95, 0.0), (r * 0.95, r * 0.5), (r * 0.7, r * 0.7)], (0, 0, 0), base, 8)
-        b.lathe([(r * 0.62, r * 0.7), (r * 0.98, r * 1.4), (r, r * 1.9), (r * 0.75, r * 2.5), (r * 0.3, r * 2.85), (0, r * 2.9)], (0, 0, 0), mat, 9)
+        b.lathe([(r * 0.62, r * 0.7), (r * 0.98, r * 1.4), (r, r * 1.9), (r * 0.75, r * 2.5), (r * 0.3, r * 2.85), (0, r * 2.9)], (0, 0, 0), glass, 9)
     return b
 
 
@@ -1875,6 +2444,7 @@ def build_set(ctx):
     western(ctx, k)
     tower(ctx, k)
     guides(ctx)
+    living_lights(ctx)
     ctx.checks.append(checks)
     w = bpy.data.worlds.new("indoors")
     bpy.context.scene.world = w
@@ -1931,7 +2501,24 @@ def casino(ctx, k):
     yb = [8.55 + 0.74 * i for i in range(6)]
     for f in (1, -1):
         L = looks if f == 1 else looks[3:] + looks[:3]
-        k.row(ctx, -f * 2.17, ya, f, L, "set1_machines")
+        k.row(ctx, -f * 2.17, ya[:1] + ya[2:] if f == 1 else ya, f, L[:1] + L[2:] if f == 1 else L, "set1_machines")
+        if f == 1:                                        # the machine of the first shot has real reels that turn
+            x, y = -2.17, ya[1]
+            put(ctx, k.machine("g_777", "reels_777", 1, 0, hero=True), "slot_machine", (x, y, 0), 90, "set1_machines")
+            put(ctx, k.stool(), "stool", (x + 0.70, y, 0), 107, "set1_machines")
+            for i, stop in enumerate((0.55, 0.90, 1.30)):
+                b = Build()
+                x0 = -0.228 + i * 0.154
+                b.drum(x0, x0 + 0.148, 0.18, k.art("reel_drum", 0.55, rough=0.3), i / 3 + 0.004, (i + 1) / 3 - 0.004)
+                o = put(ctx, b.mesh(f"reel_{i}"), f"reel_{i}", (x - 0.03, y, 1.048), 90, "set1_machines", "free")
+                o.rotation_mode = "XYZ"
+                q = Keys(o, ctx.frames, f"reel_{i}_spin")
+                for fr in range(ctx.frames):
+                    t = fr / ctx.fps
+                    u = max(0.0, 1 - t / stop)
+                    a = -2 * math.pi * (1.0 + 0.55 * i) * u ** 1.35 + (0.10 * math.exp(-9 * (t - stop)) * math.sin(26 * (t - stop)) if t > stop else 0)
+                    q.set("rotation_euler", fr, (a, 0, math.pi / 2))
+                q.write(1)
         k.row(ctx, -f * 2.17, yb, f, L[2:] + L[:2], "set1_machines")
         k.row(ctx, -f * 2.83, [y for i, y in enumerate(ya) if i in (0, 2, 4)] + yb[1::2], -f, L[1:], "set1_machines")      # the row behind, back to back
         k.row(ctx, -f * 5.72, [0.6 + 0.80 * i for i in range(18) if i not in (7, 8, 9, 16, 17)], f, L, "set1_machines")          # along the wall
@@ -1978,6 +2565,36 @@ def casino(ctx, k):
     k.roulette(ctx, 4.05, 7.0, 90, "set1_tables")
     k.roulette(ctx, -3.95, 14.3, 0, "set1_tables")
     k.blackjack(ctx, 3.95, 14.75, 0, "set1_tables", 2)
+
+    # things that make the two sides different
+    b = Build()
+    b.lathe([(0.26, 0.0), (0.26, 0.02), (0.20, 0.05), (0.05, 0.09), (0.032, 0.14), (0.032, 1.36), (0.05, 1.38), (0.0, 1.44)], (0, 0.09, 0), k.brass, 24)
+    b.card((0, -0.005, 0.56), (0.20, 0, 0), (0, 0, 0.267), k.art("limit_0", 0.9), 0.02, k.brass)
+    put(ctx, b.mesh("number_wheel_stand"), "number_wheel_stand", (-1.86, 7.02, 0), 0, "set1_tables")
+    b = Build()
+    b.disc((0, 0, 0), 0.56, 0.05, k.art("roulette_wheel", 0.55, rough=0.3), k.wood)
+    b.ring([(0.545, -0.06), (0.60, -0.06), (0.60, 0.03), (0.545, 0.03)], (0, 0, 0), k.brass, 48)
+    b.lathe([(0.07, 0.0), (0.07, 0.03), (0.03, 0.06), (0.0, 0.07)], (0, 0, 0), k.brass, 20, "y")
+    for i in range(38):
+        t = 2 * math.pi * i / 38
+        b.lathe([(0.008, 0.0), (0.008, 0.035), (0.0, 0.040)], (0.572 * math.cos(t), -0.028, 0.572 * math.sin(t)), k.brass, 6, "y")
+    o = put(ctx, b.mesh("number_wheel"), "number_wheel", (-1.86, 6.99, 1.37), 0, "set1_tables", "free")
+    o.rotation_mode = "XYZ"
+    q = Keys(o, ctx.frames, "number_wheel_turn")
+    for fr in range(ctx.frames):
+        q.set("rotation_euler", fr, (0, 0.55 * fr / ctx.fps, 0))
+    q.write(1)
+    b = Build()                                           # palm pot on the other side
+    b.lathe([(0.17, 0.0), (0.21, 0.03), (0.25, 0.20), (0.27, 0.36), (0.285, 0.38), (0.285, 0.42), (0.25, 0.42)], (0, 0, 0), k.brass, 28)
+    put(ctx, b.mesh("brass_pot"), "brass_pot", (1.78, 7.0, 0), 0, "set1_tables")
+    prop(ctx, "potted_plant_02", 1.78, 7.0, rest=1.2, height=0.95)
+    for s, ys in ((-1, (13.35, 14.45, 15.55)), (1, (13.6, 14.9))):        # rope posts before the tables
+        b = Build()
+        for y in ys:
+            b.lathe([(0.15, 0.0), (0.15, 0.015), (0.05, 0.04), (0.022, 0.07), (0.022, 0.90), (0.036, 0.92), (0.036, 0.95), (0.022, 0.97), (0.040, 1.01), (0.0, 1.05)], (0, y - ys[0], 0), k.brass, 20)
+        for y0, y1 in zip(ys, ys[1:]):
+            b.tube([(0, y0 - ys[0] + (y1 - y0) * i / 14, 0.91 - 0.24 * (1 - (i / 7 - 1) ** 2)) for i in range(15)], 0.020, k.leather, 10)
+        put(ctx, b.mesh("rope_posts"), "rope_posts", (s * 1.52, ys[0], 0), 0, "set1_tables")
 
     # number boards on the walls
     for s in (-1, 1):
@@ -2183,6 +2800,36 @@ def western(ctx, k):
     b.card((0, 0.10, 3.5), (-2.3, 0, 0), (0, 0, 0.4025), k.art("west_arch", 0.8), 0.06, k.dull)
     put(ctx, b.mesh("west_arch_sign"), "west_arch_sign", (0, y0, 0), 0, "set2_room", "free")
 
+    beam = pbr("rough_wood", 1.3, (0.52, 0.34, 0.24), 0.9, 0.9)
+    b = Build()
+    for s in (-1, 1):
+        b.box((s * 9.0 - 0.18, y0, H2 - 0.52), (s * 9.0 + 0.18, y1 + 0.3, H2 - 0.01), beam, 0.03, 1)
+        b.box((s * 8.86 - 0.05, y0, H2 - 0.60), (s * 8.86 + 0.05, y1 + 0.3, H2 - 0.50), k.dull, 0.01, 1)
+        b.box((s * 9.02 - 0.17, y1 - 0.05, 0), (s * 9.02 + 0.17, y1 + 0.29, H2 - 0.5), beam, 0.03, 2)
+    b.box((-8.82, y1 - 0.08, H2 - 0.52), (8.82, y1 + 0.28, H2 - 0.01), beam, 0.03, 0)
+    b.box((-8.82, y1 - 0.16, H2 - 0.60), (8.82, y1 - 0.05, H2 - 0.50), k.dull, 0.01, 0)
+    put(ctx, b.mesh("cornice"), "cornice", group="set2_room", kind="solid")
+    for i, y in enumerate((17.9, 21.4, 29.7, 32.3)):
+        b = Build()
+        for z0, z1 in ((8.55, 8.72), (9.42, 9.59)):
+            b.box((-8.8, -0.09, z0), (8.8, 0.09, z1), beam, 0.015, 0)
+        for j in range(12):
+            a0, a1 = -8.7 + j * 1.45, -8.7 + (j + 1) * 1.45
+            za, zb = (8.70, 9.44) if j % 2 == 0 else (9.44, 8.70)
+            b.tube([(a0, 0, za), (a1, 0, zb)], 0.045, beam, 6)
+            b.box((a0 - 0.05, -0.11, 8.52), (a0 + 0.05, 0.11, 8.75), k.iron, 0.006)
+        for x in (-6.2, -3.4, 3.4, 6.2):                  # stage lamps
+            b.box((x - 0.02, -0.02, 8.30), (x + 0.02, 0.02, 8.56), k.iron)
+            b.lathe([(0.10, 0.16), (0.115, 0.14), (0.115, -0.14), (0.135, -0.19)], (x, 0, 8.20), k.iron, 14)
+            b.lathe([(0.098, -0.192), (0.098, -0.180)], (x, 0, 8.20), k.shade, 14)
+        put(ctx, b.mesh("roof_truss"), "roof_truss", (0, y, 0), 0, "set2_room", "solid")
+    for i, (x, y, z) in enumerate(((-4.3, 29.7, 6.3), (4.6, 29.7, 6.1), (-5.0, 21.4, 6.2), (5.0, 21.4, 6.2))):
+        prop(ctx, "lantern_chandelier_01", x, y, z, rot=30 * i, mount="ceiling", name="lantern")
+        b = Build()
+        b.tube([(x, y, z + 1.25), (x, y, 8.56)], 0.014, k.iron, 6)
+        put(ctx, b.mesh("lantern_rod"), "lantern_rod", group="set2_room", kind="free")
+        bulb(ctx, "lantern_light", (x, y, z + 0.35), 45, AMBER, 0.15)
+
     front(ctx, k, "saloon", 6.4, 7.5, (0.90, 0.36, 0.24), (0.95, 0.80, 0.58), 8.62, 30.4, -90, 2, True, 2)
     front(ctx, k, "general", 5.6, 6.4, (0.42, 0.66, 0.58), (1.0, 0.86, 0.66), 8.62, 23.9, -90, 2, True, 3)
     front(ctx, k, "bank", 4.6, 5.6, (0.78, 0.62, 0.42), (0.52, 0.34, 0.24), 8.62, 18.7, -90, 1, True, 4)
@@ -2252,13 +2899,13 @@ def western(ctx, k):
         bulb(ctx, "street_lamp", (x, y, 3.05), 48, AMBER, 0.13).visible_camera = False
 
     # light: warm from low lamps, dusk blue from above
-    area(ctx, "dusk_l", (-6.5, 21.5, 9.3), (CX, CY, 5.0), 300, 3.2, (0.42, 0.50, 1.0))
-    area(ctx, "dusk_back", (4.0, 32.0, 9.4), (CX, CY, 6.5), 260, 3.0, (0.55, 0.50, 1.0))
+    area(ctx, "dusk_l", (-6.5, 22.8, 8.2), (CX, CY, 5.0), 300, 3.2, (0.42, 0.50, 1.0))
+    area(ctx, "dusk_back", (4.0, 31.2, 8.2), (CX, CY, 6.5), 260, 3.0, (0.55, 0.50, 1.0))
     area(ctx, "sunset_key", (-7.0, 17.6, 6.2), (CX, CY, 5.2), 620, 2.2, (1.0, 0.62, 0.34))
     area(ctx, "street_fill", (0, 17.2, 6.4), (0.5, 28.0, 3.0), 420, 4.5, (1.0, 0.74, 0.52), 1.4)
-    area(ctx, "street_r", (4.4, 24.5, 9.2), (9.0, 27.0, 3.0), 520, 3.0, (1.0, 0.70, 0.46), 5.0)
-    area(ctx, "street_l", (-4.4, 27.5, 9.2), (-9.0, 25.5, 3.0), 420, 3.0, (1.0, 0.70, 0.46), 5.0)
-    area(ctx, "street_b", (-1.5, 30.2, 9.2), (-1.5, 34.0, 3.0), 420, 4.5, (1.0, 0.68, 0.44), 2.0)
+    area(ctx, "street_r", (4.4, 24.5, 7.9), (9.0, 27.0, 3.0), 520, 3.0, (1.0, 0.70, 0.46), 5.0)
+    area(ctx, "street_l", (-4.4, 27.5, 7.9), (-9.0, 25.5, 3.0), 420, 3.0, (1.0, 0.70, 0.46), 5.0)
+    area(ctx, "street_b", (-1.5, 30.9, 7.9), (-1.5, 34.0, 3.0), 420, 4.5, (1.0, 0.68, 0.44), 2.0)
     for s in (-1, 1):
         area(ctx, "mountain_wash", (3.5 + s * 2.2, 29.9, 0.35), (3.5 + s * 2.2, 34, 5.5), 90, 1.0, (1.0, 0.50, 0.24))
 
@@ -2277,13 +2924,10 @@ def tower(ctx, k):
             for s in (-0.38, 0.0, 0.38):
                 b.lathe([(0.020, 0.0), (0.020, 0.010), (0.010, 0.016)], (s, -CORE - 0.014, z + 0.042), k.iron, 6, "y", False)
         b.M = Matrix()
-    b.tube([(-CORE - 0.030, -0.30, 0.02), (-CORE - 0.030, -0.30, 8.6)], 0.017, k.steel, 10)
-    b.tube([(-0.34, -CORE - 0.034, 0.02), (-0.34, -CORE - 0.034, 6.3), (-0.34, -CORE - 0.034, 6.42), (-0.22, -CORE - 0.034, 6.52), (0.20, -CORE - 0.034, 6.52)], 0.017, k.steel, 10)
-    b.box((0.18, -CORE - 0.09, 6.38), (0.42, -CORE - 0.001, 6.68), k.steel, 0.008)
+    pipe = pbr("rusty_metal_02", 0.8, (0.62, 0.34, 0.26), 0.5, 1.0)
+    b.tube([(-CORE - 0.016, 0.34, 0.02), (-CORE - 0.016, 0.34, 8.6)], 0.011, pipe, 8)
     for z in (2.7, 4.1, 5.7, 7.8):
-        b.box((-CORE - 0.050, -0.335, z), (-CORE - 0.001, -0.265, z + 0.03), k.iron, 0.003)
-        if z < 6:
-            b.box((-0.375, -CORE - 0.054, z + 0.2), (-0.305, -CORE - 0.001, z + 0.23), k.iron, 0.003)
+        b.box((-CORE - 0.032, 0.315, z), (-CORE - 0.001, 0.365, z + 0.025), pipe, 0.003)
     put(ctx, b.mesh("core_fittings"), "core_fittings", (CX, CY, 0), 0, "tower_brick_core", "free")
 
     green = pbr("painted_plaster_wall", 1.6, (0.10, 0.25, 0.20), 0.35, 0.5)
@@ -2434,7 +3078,8 @@ def tower(ctx, k):
         for zz, o in ((8.84, 0.05), (H2 - 0.16, 0.07), (H2 - 0.08, 0.12)):
             c.box((-0.60 - o, -0.60 - o, zz), (0.60, -0.602, zz + 0.075), gold, 0.008, 0)
     cover = put(ctx, c.mesh("pillar_cover"), "pillar_cover", (CX, CY, 0), 0, "tower_shell", "free")
-    lb = lambda keep: bulbs([(p, o) for p, o in lights if keep(p)], k.warm, k.brass, 0.022)
+    lights = [(p, o, i) for i, (p, o) in enumerate(lights)]
+    lb = lambda keep: bulbs([q for q in lights if keep(q[0])], k.warm, k.brass, 0.022)
     put(ctx, lb(lambda p: True).mesh("tower_bulbs"), "tower_bulbs", (CX, CY, 0), 0, "tower_shell", "free")
 
     # the same shell with one corner sliced away
@@ -2444,8 +3089,9 @@ def tower(ctx, k):
     cutaway(ctx, cover, x, y, 1, 1, raw, "pillar_cover_cut", "tower_shell_cut")
     put(ctx, lb(lambda p: p.x > x - CX + 0.03 or p.y > y - CY + 0.03).mesh("tower_bulbs_cut"), "tower_bulbs_cut", (CX, CY, 0), 0, "tower_shell_cut", "free")
     ctx.named["clock_shell_cut"] = cs
-    spot(ctx, "work_light_low", (CX - 2.35, CY - 1.75, 2.75), (CX - 0.4, CY - 0.5, 5.2), 190, (1.0, 0.84, 0.66), 80, 0.8, 0.10, "tower_cut_light")
-    spot(ctx, "work_light_front", (CX - 1.5, CY - 4.6, 7.9), (CX - 0.2, CY - 0.6, 5.6), 420, (1.0, 0.88, 0.72), 52, 0.8, 0.25, "tower_cut_light")
+    reveal(ctx, k, s, cover, lights, raw)
+    spot(ctx, "work_light_low", (CX - 2.35, CY - 1.75, 2.75), (CX - 0.4, CY - 0.5, 5.2), 330, (1.0, 0.84, 0.66), 80, 0.8, 0.10, "tower_cut_light")
+    spot(ctx, "work_light_front", (CX - 1.5, CY - 4.6, 7.9), (CX - 0.2, CY - 0.6, 5.6), 760, (1.0, 0.88, 0.72), 52, 0.8, 0.25, "tower_cut_light")
 
     for i, (px, py, z) in enumerate(((-0.80, 0.72, 3.6), (0.74, -0.80, 3.9), (-0.80, 0.72, 6.1), (0.74, -0.80, 6.0))):      # lights the timber inside
         o = bulb(ctx, f"inside_light{i}", (CX + px, CY + py, z), 11, (1.0, 0.78, 0.52), 0.05)
@@ -2468,8 +3114,75 @@ def tower(ctx, k):
         spot(ctx, "tower_uplight", (CX + p.x, CY + p.y, 2.62), (CX + p.x * 0.55, CY + p.y * 0.55, 6.0), 90, AMBER, 95, 0.9, 0.12)
 
 
+def visible(o, first, last, end):
+    """Shown only from frame 'first' to frame 'last'."""
+    for path in ("hide_render", "hide_viewport"):
+        for f, v in [(1, first > 1)] + ([(first, False)] if first > 1 else []) + ([(last + 1, True)] if last < end else []):
+            setattr(o, path, v)
+            o.keyframe_insert(path, frame=f)
+
+
+def reveal(ctx, k, shell, cover, lights, raw):
+    """The cut travels from the corner of the tower to its final place: every frame has its own exactly sliced shell. Nothing else moves."""
+    r = ctx.ep.get("reveal", {"at": 18.0, "seconds": 0.6})
+    f0 = round(r["at"] * ctx.fps) + 1
+    n = max(1, round(r["seconds"] * ctx.fps))
+    for o in ctx.collection("tower_shell").objects:
+        visible(o, 1, f0 - 1, ctx.frames)
+    for o in ctx.collection("tower_shell_cut").objects:
+        visible(o, f0 + n - 1, ctx.frames, ctx.frames)
+    far = 1.72
+    for i in range(n - 1):
+        e = smoother(0, 1, (i + 1) / n)
+        x, y = CX - far + (CUT[0] - CX + far) * e, CY - far + (CUT[1] - CY + far) * e
+        g = "tower_reveal"
+        made = [cutaway(ctx, shell, x, y, 1, 1, raw, f"clock_shell_reveal{i:02d}", g), cutaway(ctx, cover, x, y, 1, 1, raw, f"pillar_cover_reveal{i:02d}", g)]
+        m = bulbs([q for q in lights if q[0].x > x - CX + 0.03 or q[0].y > y - CY + 0.03], k.warm, k.brass, 0.022).mesh(f"tower_bulbs_reveal{i:02d}")
+        made.append(put(ctx, m, m.name, (CX, CY, 0), 0, g, "free"))
+        for o in made:
+            visible(o, f0 + i, f0 + i, ctx.frames)
+
+
+def living_lights(ctx):
+    """Small changes all the time: bulbs run, screens breathe, a few machines call for attention, buttons blink."""
+    n, fps = ctx.frames, ctx.fps
+    for m in list(bpy.data.materials):
+        nm = m.name
+        if not m.use_nodes or not (nm.startswith(("art_g_", "art_w_", "art_meter", "art_credits", "bulb_warm", "button", "candle", "art_bank", "art_denom", "art_jackpot"))):
+            continue
+        node = next((q for q in m.node_tree.nodes if q.type in ("EMISSION", "BSDF_PRINCIPLED")), None)
+        i = next(a for a, s in enumerate(node.inputs) if s.name in ("Strength", "Emission Strength"))
+        base = node.inputs[i].default_value
+        if not base:
+            continue
+        ph = (sum(map(ord, nm)) * 0.37) % 1
+        K = Keys(m.node_tree, n, "light_" + nm)
+        path = f'nodes["{node.name}"].inputs[{i}].default_value'
+        for f in range(n):
+            t = f / fps
+            if nm.startswith("bulb_warm"):
+                u = (t * 0.9 - int(nm[9]) / 3) % 1
+                v = 0.55 + 0.75 * math.exp(-((u - 0.5) / 0.20) ** 2)
+            elif nm.startswith(("button", "candle")):
+                v = 0.55 + 0.75 * smooth(0.35, 0.5, (t * 0.7 + ph) % 1) * (1 - smooth(0.85, 1.0, (t * 0.7 + ph) % 1))
+            elif nm.startswith(("art_g_", "art_w_")) and not nm.endswith("_pay"):
+                u = (t / 5.5 + ph) % 1
+                v = 1 + 0.10 * math.sin(2 * math.pi * (t * 0.35 + ph)) + 0.45 * math.exp(-((u - 0.30) / 0.018) ** 2) + 0.45 * math.exp(-((u - 0.37) / 0.018) ** 2)
+            else:
+                v = 1 + 0.09 * math.sin(2 * math.pi * (t * 0.5 + ph))
+            K.set(path, f, (base * v,))
+        K.write(1)
+    at = round(ctx.ep.get("reveal", {"at": 18.0})["at"] * fps)     # the work lights come up with the cut
+    for o in ctx.collection("tower_cut_light").objects:
+        K = Keys(o.data, n, o.name + "_up")
+        e = o.data.energy
+        for f in range(n):
+            K.set("energy", f, (e * smooth(at, at + 20, f),))
+        K.write(1)
+
+
 def guides(ctx):
-    marks = {"A1": (-0.45, 4.0), "A2": (0.45, 5.2), "A3": (-0.50, 8.6), "A4": (0.50, 10.4), "A5": (0.0, 13.2), "B1": (-3.1, 21.9), "B2": (1.0, 21.2), "B3": (3.1, 22.0), "B4": (-0.9, 20.9)}
+    marks = {"A1": (-0.45, 4.0), "A2": (0.45, 5.2), "A3": (-0.50, 8.6), "A4": (0.62, 10.4), "A5": (-0.12, 13.2), "B1": (-3.1, 21.9), "B2": (1.0, 21.2), "B3": (3.1, 22.0), "B4": (-0.9, 20.9), "B5": (-0.78, 21.75)}
     wire = simple("guide", (0.1, 0.8, 0.9), 0.9)
     for n, (x, y) in marks.items():
         me = bpy.data.meshes.new("card_" + n)
@@ -2533,6 +3246,7 @@ def main():
     ctx.log("room ready:", len(ctx.props), "objects")
     camera_prepare(ctx, EPISODE["camera"])
     ctx.freeze_marks()
+    direct(ctx)
     if EPISODE.get("physics"):
         simulate(ctx, EPISODE["physics"])
     camera_build(ctx, EPISODE["camera"])

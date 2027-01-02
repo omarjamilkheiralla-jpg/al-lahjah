@@ -14,7 +14,8 @@ and a five second physics scene (an apple rolls along the counter and knocks a b
 Set 1: a classic casino floor, numbers everywhere, no clocks, no daylight. Set 2: a Western slot room, 14 machines round a brick pillar
 inside a 9.144 m (30 ft) four-sided Victorian clock tower. 25 s, 30 fps, 1080 x 1920. Timeline markers: AISLE 0 s, TOWER_TILT 11 s, CUTAWAY 18 s.
 Collections: set1_*, set2_*, tower_brick_core, tower_shell, tower_shell_cut, tower_machines, tower_cut_light, character_guides
-(CHAR_A1 to CHAR_B4: wire cards, 1.7 m, that never render; put the 2D people where they stand).""", "casino_clock_tower.py", "casino.blend", "about 60 MB", ["sets/casino_kit.py", "sets/casino_two_rooms.py"], "+Y down the aisle, X = 0 is its middle, Z up. Metres."),
+(CHAR_A1 to CHAR_B5: wire cards, 1.7 m, that never render), characters (Pip, Vesper, Otis: glossy 3D pixel people,
+acted to the narration; hide this collection for clean rooms), tower_reveal (the cut opening, one slice per frame).""", "casino_clock_tower.py", "casino.blend", "about 60 MB", ["sets/casino_kit.py", "sets/casino_two_rooms.py"], "+Y down the aisle, X = 0 is its middle, Z up. Metres."),
 }
 NAME = sys.argv[1] if len(sys.argv) > 1 else "antique_shop_five_seconds"
 ABOUT, FILE, BLEND, SIZE, SETS, AXES = TEXT[NAME]
@@ -161,7 +162,7 @@ def pick(path, only=None, skip=()):
     for n in ast.parse(src).body:
         if isinstance(n, (ast.Import, ast.ImportFrom)) or (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)):
             continue
-        name = getattr(n, "name", None) or getattr(n.targets[0], "id", "")
+        name = getattr(n, "name", None) or getattr((getattr(n, "targets", None) or [None])[0], "id", "")
         if (only and name not in only) or name in skip:
             continue
         first = n.lineno - 1
@@ -174,13 +175,13 @@ def title(t):
 
 
 ep = json.load(open(f"episodes/{NAME}/episode.json"))
-ep = {k: ep[k] for k in ("id", "fps", "length", "exposure", "camera", "physics") if k in ep}
+ep = {k: ep[k] for k in ("id", "fps", "length", "exposure", "camera", "physics", "reveal") if k in ep}
 text = json.dumps(ep, indent=1)
 text = re.sub(r"\[\s+([-\d.]+),\s+([-\d.]+),\s+([-\d.]+)\s+\]", r"[\1, \2, \3]", text)
 text = re.sub(r"\[\s+([\d.]+),\s+(\[[^\]]*\]|\"\w+\")\s+\]", r"[\1, \2]", text)
 code = title("settings") + "EPISODE = " + text + "\n" + pick("ut/config.py", {"QUALITY", "srgb"})
 code += title("assets on disk") + FETCH
-code += title("maths and keys") + pick("ut/mathx.py", {"clamp", "mix", "smoother", "track", "Spring"}) + pick("ut/keys.py")
+code += title("maths and keys") + pick("ut/mathx.py", {"clamp", "mix", "smoother", "track", "Spring"} | ({"smooth"} if "casino" in NAME else set())) + pick("ut/keys.py")
 code += title("materials") + pick("ut/materials.py", skip={"toon", "flat", "ink", "light"} | ({"art", "brushed", "lamp"} if "casino" not in NAME else set()))
 code += title("objects") + pick("ut/assets.py")
 code += title("room and light") + pick("ut/world.py", skip={"bulb"} if "casino" not in NAME else ())
@@ -194,6 +195,12 @@ code += title("checks") + pick("ut/qa.py").replace("def run(ctx, path):", "def c
         json.dump(''', '''    if path:
         with open(path, "w") as h:
             json.dump(''')
+if "casino" in NAME:
+    act = pick("cast/casino_acting.py").replace("def checks(", "def people_checks(").replace("append(checks)", "append(people_checks)").replace("lamp(ctx,", "people_lamp(ctx,")
+    act = re.sub(r"(?m)^(HERE|WORDS) = .*\n", "", act).replace("json.load(open(WORDS)) if os.path.exists(WORDS) else []", 'json.load(open(need("ut_art/casino/words.json")))')
+    three = re.sub(r"_S = .*\n", '_S = json.load(open(need("ut_art/casino/sprites.json")))\n', pick("cast/three.py"))
+    code += title("pixel people") + pick("ut/pixel.py") + three + act
+    MAIN = MAIN.replace("    ctx.freeze_marks()\n", "    ctx.freeze_marks()\n    direct(ctx)\n")
 code = code.replace("camera_shots(", "shots(")
 for q in SETS:
     code += title("the set: " + q.split("/")[-1]) + pick(q).replace("def build(ctx):", "def build_set(ctx):")

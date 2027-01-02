@@ -39,6 +39,8 @@ def place(point, ctx, t):
     """A look target: 'camera', a mark or prop of the set, an actor, or a point."""
     if isinstance(point, (list, tuple)):
         return Vector(point)
+    if point == "aim":                                   # whatever the camera points at (fast pans)
+        return Vector(ctx.cam_aim[max(0, min(ctx.frames - 1, int(round(t * ctx.fps))))])
     if point == "camera":
         return Vector(ctx.camera_at(t))
     if callable(ctx.marks.get(point)):

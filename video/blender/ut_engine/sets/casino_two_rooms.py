@@ -11,6 +11,8 @@ from sets.casino_kit import Kit, bulbs
 from ut import materials, world
 from ut.assets import prop
 from ut.build import Build, cutaway, put
+from ut.keys import Keys
+from ut.mathx import smooth, smoother
 
 H1, H2 = 3.5, 9.9                    # ceiling heights
 END = 16.0                           # the wall between the rooms, 0.5 thick
@@ -27,6 +29,7 @@ def build(ctx):
     western(ctx, k)
     tower(ctx, k)
     guides(ctx)
+    living_lights(ctx)
     ctx.checks.append(checks)
     w = bpy.data.worlds.new("indoors")
     bpy.context.scene.world = w
@@ -86,7 +89,24 @@ def casino(ctx, k):
     yb = [8.55 + 0.74 * i for i in range(6)]
     for f in (1, -1):
         L = looks if f == 1 else looks[3:] + looks[:3]
-        k.row(ctx, -f * 2.17, ya, f, L, "set1_machines")
+        k.row(ctx, -f * 2.17, ya[:1] + ya[2:] if f == 1 else ya, f, L[:1] + L[2:] if f == 1 else L, "set1_machines")
+        if f == 1:                                        # the machine of the first shot has real reels that turn
+            x, y = -2.17, ya[1]
+            put(ctx, k.machine("g_777", "reels_777", 1, 0, hero=True), "slot_machine", (x, y, 0), 90, "set1_machines")
+            put(ctx, k.stool(), "stool", (x + 0.70, y, 0), 107, "set1_machines")
+            for i, stop in enumerate((0.55, 0.90, 1.30)):
+                b = Build()
+                x0 = -0.228 + i * 0.154
+                b.drum(x0, x0 + 0.148, 0.18, k.art("reel_drum", 0.55, rough=0.3), i / 3 + 0.004, (i + 1) / 3 - 0.004)
+                o = put(ctx, b.mesh(f"reel_{i}"), f"reel_{i}", (x - 0.03, y, 1.048), 90, "set1_machines", "free")
+                o.rotation_mode = "XYZ"
+                q = Keys(o, ctx.frames, f"reel_{i}_spin")
+                for fr in range(ctx.frames):
+                    t = fr / ctx.fps
+                    u = max(0.0, 1 - t / stop)
+                    a = -2 * math.pi * (1.0 + 0.55 * i) * u ** 1.35 + (0.10 * math.exp(-9 * (t - stop)) * math.sin(26 * (t - stop)) if t > stop else 0)
+                    q.set("rotation_euler", fr, (a, 0, math.pi / 2))
+                q.write(1)
         k.row(ctx, -f * 2.17, yb, f, L[2:] + L[:2], "set1_machines")
         k.row(ctx, -f * 2.83, [y for i, y in enumerate(ya) if i in (0, 2, 4)] + yb[1::2], -f, L[1:], "set1_machines")      # the row behind, back to back
         k.row(ctx, -f * 5.72, [0.6 + 0.80 * i for i in range(18) if i not in (7, 8, 9, 16, 17)], f, L, "set1_machines")          # along the wall
@@ -133,6 +153,36 @@ def casino(ctx, k):
     k.roulette(ctx, 4.05, 7.0, 90, "set1_tables")
     k.roulette(ctx, -3.95, 14.3, 0, "set1_tables")
     k.blackjack(ctx, 3.95, 14.75, 0, "set1_tables", 2)
+
+    # things that make the two sides different
+    b = Build()
+    b.lathe([(0.26, 0.0), (0.26, 0.02), (0.20, 0.05), (0.05, 0.09), (0.032, 0.14), (0.032, 1.36), (0.05, 1.38), (0.0, 1.44)], (0, 0.09, 0), k.brass, 24)
+    b.card((0, -0.005, 0.56), (0.20, 0, 0), (0, 0, 0.267), k.art("limit_0", 0.9), 0.02, k.brass)
+    put(ctx, b.mesh("number_wheel_stand"), "number_wheel_stand", (-1.86, 7.02, 0), 0, "set1_tables")
+    b = Build()
+    b.disc((0, 0, 0), 0.56, 0.05, k.art("roulette_wheel", 0.55, rough=0.3), k.wood)
+    b.ring([(0.545, -0.06), (0.60, -0.06), (0.60, 0.03), (0.545, 0.03)], (0, 0, 0), k.brass, 48)
+    b.lathe([(0.07, 0.0), (0.07, 0.03), (0.03, 0.06), (0.0, 0.07)], (0, 0, 0), k.brass, 20, "y")
+    for i in range(38):
+        t = 2 * math.pi * i / 38
+        b.lathe([(0.008, 0.0), (0.008, 0.035), (0.0, 0.040)], (0.572 * math.cos(t), -0.028, 0.572 * math.sin(t)), k.brass, 6, "y")
+    o = put(ctx, b.mesh("number_wheel"), "number_wheel", (-1.86, 6.99, 1.37), 0, "set1_tables", "free")
+    o.rotation_mode = "XYZ"
+    q = Keys(o, ctx.frames, "number_wheel_turn")
+    for fr in range(ctx.frames):
+        q.set("rotation_euler", fr, (0, 0.55 * fr / ctx.fps, 0))
+    q.write(1)
+    b = Build()                                           # palm pot on the other side
+    b.lathe([(0.17, 0.0), (0.21, 0.03), (0.25, 0.20), (0.27, 0.36), (0.285, 0.38), (0.285, 0.42), (0.25, 0.42)], (0, 0, 0), k.brass, 28)
+    put(ctx, b.mesh("brass_pot"), "brass_pot", (1.78, 7.0, 0), 0, "set1_tables")
+    prop(ctx, "potted_plant_02", 1.78, 7.0, rest=1.2, height=0.95)
+    for s, ys in ((-1, (13.35, 14.45, 15.55)), (1, (13.6, 14.9))):        # rope posts before the tables
+        b = Build()
+        for y in ys:
+            b.lathe([(0.15, 0.0), (0.15, 0.015), (0.05, 0.04), (0.022, 0.07), (0.022, 0.90), (0.036, 0.92), (0.036, 0.95), (0.022, 0.97), (0.040, 1.01), (0.0, 1.05)], (0, y - ys[0], 0), k.brass, 20)
+        for y0, y1 in zip(ys, ys[1:]):
+            b.tube([(0, y0 - ys[0] + (y1 - y0) * i / 14, 0.91 - 0.24 * (1 - (i / 7 - 1) ** 2)) for i in range(15)], 0.020, k.leather, 10)
+        put(ctx, b.mesh("rope_posts"), "rope_posts", (s * 1.52, ys[0], 0), 0, "set1_tables")
 
     # number boards on the walls
     for s in (-1, 1):
@@ -339,6 +389,36 @@ def western(ctx, k):
     b.card((0, 0.10, 3.5), (-2.3, 0, 0), (0, 0, 0.4025), k.art("west_arch", 0.8), 0.06, k.dull)
     put(ctx, b.mesh("west_arch_sign"), "west_arch_sign", (0, y0, 0), 0, "set2_room", "free")
 
+    beam = materials.pbr("rough_wood", 1.3, (0.52, 0.34, 0.24), 0.9, 0.9)
+    b = Build()
+    for s in (-1, 1):
+        b.box((s * 9.0 - 0.18, y0, H2 - 0.52), (s * 9.0 + 0.18, y1 + 0.3, H2 - 0.01), beam, 0.03, 1)
+        b.box((s * 8.86 - 0.05, y0, H2 - 0.60), (s * 8.86 + 0.05, y1 + 0.3, H2 - 0.50), k.dull, 0.01, 1)
+        b.box((s * 9.02 - 0.17, y1 - 0.05, 0), (s * 9.02 + 0.17, y1 + 0.29, H2 - 0.5), beam, 0.03, 2)
+    b.box((-8.82, y1 - 0.08, H2 - 0.52), (8.82, y1 + 0.28, H2 - 0.01), beam, 0.03, 0)
+    b.box((-8.82, y1 - 0.16, H2 - 0.60), (8.82, y1 - 0.05, H2 - 0.50), k.dull, 0.01, 0)
+    put(ctx, b.mesh("cornice"), "cornice", group="set2_room", kind="solid")
+    for i, y in enumerate((17.9, 21.4, 29.7, 32.3)):
+        b = Build()
+        for z0, z1 in ((8.55, 8.72), (9.42, 9.59)):
+            b.box((-8.8, -0.09, z0), (8.8, 0.09, z1), beam, 0.015, 0)
+        for j in range(12):
+            a0, a1 = -8.7 + j * 1.45, -8.7 + (j + 1) * 1.45
+            za, zb = (8.70, 9.44) if j % 2 == 0 else (9.44, 8.70)
+            b.tube([(a0, 0, za), (a1, 0, zb)], 0.045, beam, 6)
+            b.box((a0 - 0.05, -0.11, 8.52), (a0 + 0.05, 0.11, 8.75), k.iron, 0.006)
+        for x in (-6.2, -3.4, 3.4, 6.2):                  # stage lamps
+            b.box((x - 0.02, -0.02, 8.30), (x + 0.02, 0.02, 8.56), k.iron)
+            b.lathe([(0.10, 0.16), (0.115, 0.14), (0.115, -0.14), (0.135, -0.19)], (x, 0, 8.20), k.iron, 14)
+            b.lathe([(0.098, -0.192), (0.098, -0.180)], (x, 0, 8.20), k.shade, 14)
+        put(ctx, b.mesh("roof_truss"), "roof_truss", (0, y, 0), 0, "set2_room", "solid")
+    for i, (x, y, z) in enumerate(((-4.3, 29.7, 6.3), (4.6, 29.7, 6.1), (-5.0, 21.4, 6.2), (5.0, 21.4, 6.2))):
+        prop(ctx, "lantern_chandelier_01", x, y, z, rot=30 * i, mount="ceiling", name="lantern")
+        b = Build()
+        b.tube([(x, y, z + 1.25), (x, y, 8.56)], 0.014, k.iron, 6)
+        put(ctx, b.mesh("lantern_rod"), "lantern_rod", group="set2_room", kind="free")
+        world.bulb(ctx, "lantern_light", (x, y, z + 0.35), 45, AMBER, 0.15)
+
     front(ctx, k, "saloon", 6.4, 7.5, (0.90, 0.36, 0.24), (0.95, 0.80, 0.58), 8.62, 30.4, -90, 2, True, 2)
     front(ctx, k, "general", 5.6, 6.4, (0.42, 0.66, 0.58), (1.0, 0.86, 0.66), 8.62, 23.9, -90, 2, True, 3)
     front(ctx, k, "bank", 4.6, 5.6, (0.78, 0.62, 0.42), (0.52, 0.34, 0.24), 8.62, 18.7, -90, 1, True, 4)
@@ -408,13 +488,13 @@ def western(ctx, k):
         world.bulb(ctx, "street_lamp", (x, y, 3.05), 48, AMBER, 0.13).visible_camera = False
 
     # light: warm from low lamps, dusk blue from above
-    world.area(ctx, "dusk_l", (-6.5, 21.5, 9.3), (CX, CY, 5.0), 300, 3.2, (0.42, 0.50, 1.0))
-    world.area(ctx, "dusk_back", (4.0, 32.0, 9.4), (CX, CY, 6.5), 260, 3.0, (0.55, 0.50, 1.0))
+    world.area(ctx, "dusk_l", (-6.5, 22.8, 8.2), (CX, CY, 5.0), 300, 3.2, (0.42, 0.50, 1.0))
+    world.area(ctx, "dusk_back", (4.0, 31.2, 8.2), (CX, CY, 6.5), 260, 3.0, (0.55, 0.50, 1.0))
     world.area(ctx, "sunset_key", (-7.0, 17.6, 6.2), (CX, CY, 5.2), 620, 2.2, (1.0, 0.62, 0.34))
     world.area(ctx, "street_fill", (0, 17.2, 6.4), (0.5, 28.0, 3.0), 420, 4.5, (1.0, 0.74, 0.52), 1.4)
-    world.area(ctx, "street_r", (4.4, 24.5, 9.2), (9.0, 27.0, 3.0), 520, 3.0, (1.0, 0.70, 0.46), 5.0)
-    world.area(ctx, "street_l", (-4.4, 27.5, 9.2), (-9.0, 25.5, 3.0), 420, 3.0, (1.0, 0.70, 0.46), 5.0)
-    world.area(ctx, "street_b", (-1.5, 30.2, 9.2), (-1.5, 34.0, 3.0), 420, 4.5, (1.0, 0.68, 0.44), 2.0)
+    world.area(ctx, "street_r", (4.4, 24.5, 7.9), (9.0, 27.0, 3.0), 520, 3.0, (1.0, 0.70, 0.46), 5.0)
+    world.area(ctx, "street_l", (-4.4, 27.5, 7.9), (-9.0, 25.5, 3.0), 420, 3.0, (1.0, 0.70, 0.46), 5.0)
+    world.area(ctx, "street_b", (-1.5, 30.9, 7.9), (-1.5, 34.0, 3.0), 420, 4.5, (1.0, 0.68, 0.44), 2.0)
     for s in (-1, 1):
         world.area(ctx, "mountain_wash", (3.5 + s * 2.2, 29.9, 0.35), (3.5 + s * 2.2, 34, 5.5), 90, 1.0, (1.0, 0.50, 0.24))
 
@@ -434,13 +514,10 @@ def tower(ctx, k):
             for s in (-0.38, 0.0, 0.38):
                 b.lathe([(0.020, 0.0), (0.020, 0.010), (0.010, 0.016)], (s, -CORE - 0.014, z + 0.042), k.iron, 6, "y", False)
         b.M = Matrix()
-    b.tube([(-CORE - 0.030, -0.30, 0.02), (-CORE - 0.030, -0.30, 8.6)], 0.017, k.steel, 10)
-    b.tube([(-0.34, -CORE - 0.034, 0.02), (-0.34, -CORE - 0.034, 6.3), (-0.34, -CORE - 0.034, 6.42), (-0.22, -CORE - 0.034, 6.52), (0.20, -CORE - 0.034, 6.52)], 0.017, k.steel, 10)
-    b.box((0.18, -CORE - 0.09, 6.38), (0.42, -CORE - 0.001, 6.68), k.steel, 0.008)
+    pipe = materials.pbr("rusty_metal_02", 0.8, (0.62, 0.34, 0.26), 0.5, 1.0)
+    b.tube([(-CORE - 0.016, 0.34, 0.02), (-CORE - 0.016, 0.34, 8.6)], 0.011, pipe, 8)
     for z in (2.7, 4.1, 5.7, 7.8):
-        b.box((-CORE - 0.050, -0.335, z), (-CORE - 0.001, -0.265, z + 0.03), k.iron, 0.003)
-        if z < 6:
-            b.box((-0.375, -CORE - 0.054, z + 0.2), (-0.305, -CORE - 0.001, z + 0.23), k.iron, 0.003)
+        b.box((-CORE - 0.032, 0.315, z), (-CORE - 0.001, 0.365, z + 0.025), pipe, 0.003)
     put(ctx, b.mesh("core_fittings"), "core_fittings", (CX, CY, 0), 0, "tower_brick_core", "free")
 
     green = materials.pbr("painted_plaster_wall", 1.6, (0.10, 0.25, 0.20), 0.35, 0.5)
@@ -591,7 +668,8 @@ def tower(ctx, k):
         for zz, o in ((8.84, 0.05), (H2 - 0.16, 0.07), (H2 - 0.08, 0.12)):
             c.box((-0.60 - o, -0.60 - o, zz), (0.60, -0.602, zz + 0.075), gold, 0.008, 0)
     cover = put(ctx, c.mesh("pillar_cover"), "pillar_cover", (CX, CY, 0), 0, "tower_shell", "free")
-    lb = lambda keep: bulbs([(p, o) for p, o in lights if keep(p)], k.warm, k.brass, 0.022)
+    lights = [(p, o, i) for i, (p, o) in enumerate(lights)]
+    lb = lambda keep: bulbs([q for q in lights if keep(q[0])], k.warm, k.brass, 0.022)
     put(ctx, lb(lambda p: True).mesh("tower_bulbs"), "tower_bulbs", (CX, CY, 0), 0, "tower_shell", "free")
 
     # the same shell with one corner sliced away
@@ -601,8 +679,9 @@ def tower(ctx, k):
     cutaway(ctx, cover, x, y, 1, 1, raw, "pillar_cover_cut", "tower_shell_cut")
     put(ctx, lb(lambda p: p.x > x - CX + 0.03 or p.y > y - CY + 0.03).mesh("tower_bulbs_cut"), "tower_bulbs_cut", (CX, CY, 0), 0, "tower_shell_cut", "free")
     ctx.named["clock_shell_cut"] = cs
-    spot(ctx, "work_light_low", (CX - 2.35, CY - 1.75, 2.75), (CX - 0.4, CY - 0.5, 5.2), 190, (1.0, 0.84, 0.66), 80, 0.8, 0.10, "tower_cut_light")
-    spot(ctx, "work_light_front", (CX - 1.5, CY - 4.6, 7.9), (CX - 0.2, CY - 0.6, 5.6), 420, (1.0, 0.88, 0.72), 52, 0.8, 0.25, "tower_cut_light")
+    reveal(ctx, k, s, cover, lights, raw)
+    spot(ctx, "work_light_low", (CX - 2.35, CY - 1.75, 2.75), (CX - 0.4, CY - 0.5, 5.2), 330, (1.0, 0.84, 0.66), 80, 0.8, 0.10, "tower_cut_light")
+    spot(ctx, "work_light_front", (CX - 1.5, CY - 4.6, 7.9), (CX - 0.2, CY - 0.6, 5.6), 760, (1.0, 0.88, 0.72), 52, 0.8, 0.25, "tower_cut_light")
 
     for i, (px, py, z) in enumerate(((-0.80, 0.72, 3.6), (0.74, -0.80, 3.9), (-0.80, 0.72, 6.1), (0.74, -0.80, 6.0))):      # lights the timber inside
         o = world.bulb(ctx, f"inside_light{i}", (CX + px, CY + py, z), 11, (1.0, 0.78, 0.52), 0.05)
@@ -625,9 +704,76 @@ def tower(ctx, k):
         spot(ctx, "tower_uplight", (CX + p.x, CY + p.y, 2.62), (CX + p.x * 0.55, CY + p.y * 0.55, 6.0), 90, AMBER, 95, 0.9, 0.12)
 
 
+def visible(o, first, last, end):
+    """Shown only from frame 'first' to frame 'last'."""
+    for path in ("hide_render", "hide_viewport"):
+        for f, v in [(1, first > 1)] + ([(first, False)] if first > 1 else []) + ([(last + 1, True)] if last < end else []):
+            setattr(o, path, v)
+            o.keyframe_insert(path, frame=f)
+
+
+def reveal(ctx, k, shell, cover, lights, raw):
+    """The cut travels from the corner of the tower to its final place: every frame has its own exactly sliced shell. Nothing else moves."""
+    r = ctx.ep.get("reveal", {"at": 18.0, "seconds": 0.6})
+    f0 = round(r["at"] * ctx.fps) + 1
+    n = max(1, round(r["seconds"] * ctx.fps))
+    for o in ctx.collection("tower_shell").objects:
+        visible(o, 1, f0 - 1, ctx.frames)
+    for o in ctx.collection("tower_shell_cut").objects:
+        visible(o, f0 + n - 1, ctx.frames, ctx.frames)
+    far = 1.72
+    for i in range(n - 1):
+        e = smoother(0, 1, (i + 1) / n)
+        x, y = CX - far + (CUT[0] - CX + far) * e, CY - far + (CUT[1] - CY + far) * e
+        g = "tower_reveal"
+        made = [cutaway(ctx, shell, x, y, 1, 1, raw, f"clock_shell_reveal{i:02d}", g), cutaway(ctx, cover, x, y, 1, 1, raw, f"pillar_cover_reveal{i:02d}", g)]
+        m = bulbs([q for q in lights if q[0].x > x - CX + 0.03 or q[0].y > y - CY + 0.03], k.warm, k.brass, 0.022).mesh(f"tower_bulbs_reveal{i:02d}")
+        made.append(put(ctx, m, m.name, (CX, CY, 0), 0, g, "free"))
+        for o in made:
+            visible(o, f0 + i, f0 + i, ctx.frames)
+
+
+def living_lights(ctx):
+    """Small changes all the time: bulbs run, screens breathe, a few machines call for attention, buttons blink."""
+    n, fps = ctx.frames, ctx.fps
+    for m in list(bpy.data.materials):
+        nm = m.name
+        if not m.use_nodes or not (nm.startswith(("art_g_", "art_w_", "art_meter", "art_credits", "bulb_warm", "button", "candle", "art_bank", "art_denom", "art_jackpot"))):
+            continue
+        node = next((q for q in m.node_tree.nodes if q.type in ("EMISSION", "BSDF_PRINCIPLED")), None)
+        i = next(a for a, s in enumerate(node.inputs) if s.name in ("Strength", "Emission Strength"))
+        base = node.inputs[i].default_value
+        if not base:
+            continue
+        ph = (sum(map(ord, nm)) * 0.37) % 1
+        K = Keys(m.node_tree, n, "light_" + nm)
+        path = f'nodes["{node.name}"].inputs[{i}].default_value'
+        for f in range(n):
+            t = f / fps
+            if nm.startswith("bulb_warm"):
+                u = (t * 0.9 - int(nm[9]) / 3) % 1
+                v = 0.55 + 0.75 * math.exp(-((u - 0.5) / 0.20) ** 2)
+            elif nm.startswith(("button", "candle")):
+                v = 0.55 + 0.75 * smooth(0.35, 0.5, (t * 0.7 + ph) % 1) * (1 - smooth(0.85, 1.0, (t * 0.7 + ph) % 1))
+            elif nm.startswith(("art_g_", "art_w_")) and not nm.endswith("_pay"):
+                u = (t / 5.5 + ph) % 1
+                v = 1 + 0.10 * math.sin(2 * math.pi * (t * 0.35 + ph)) + 0.45 * math.exp(-((u - 0.30) / 0.018) ** 2) + 0.45 * math.exp(-((u - 0.37) / 0.018) ** 2)
+            else:
+                v = 1 + 0.09 * math.sin(2 * math.pi * (t * 0.5 + ph))
+            K.set(path, f, (base * v,))
+        K.write(1)
+    at = round(ctx.ep.get("reveal", {"at": 18.0})["at"] * fps)     # the work lights come up with the cut
+    for o in ctx.collection("tower_cut_light").objects:
+        K = Keys(o.data, n, o.name + "_up")
+        e = o.data.energy
+        for f in range(n):
+            K.set("energy", f, (e * smooth(at, at + 20, f),))
+        K.write(1)
+
+
 # ------------------------------------------------------------------ where the 2D people can stand
 def guides(ctx):
-    marks = {"A1": (-0.45, 4.0), "A2": (0.45, 5.2), "A3": (-0.50, 8.6), "A4": (0.50, 10.4), "A5": (0.0, 13.2), "B1": (-3.1, 21.9), "B2": (1.0, 21.2), "B3": (3.1, 22.0), "B4": (-0.9, 20.9)}
+    marks = {"A1": (-0.45, 4.0), "A2": (0.45, 5.2), "A3": (-0.50, 8.6), "A4": (0.62, 10.4), "A5": (-0.12, 13.2), "B1": (-3.1, 21.9), "B2": (1.0, 21.2), "B3": (3.1, 22.0), "B4": (-0.9, 20.9), "B5": (-0.78, 21.75)}
     wire = materials.simple("guide", (0.1, 0.8, 0.9), 0.9)
     for n, (x, y) in marks.items():
         me = bpy.data.meshes.new("card_" + n)
