@@ -213,5 +213,5 @@ code = code.replace('''        c = bpy.data.collections.get(name)
         if not c:
             c = self.groups[name] = bpy.data.collections.new(name)
 ''').replace("        self.events = []", "        self.groups = {}\n        self.events = []")
-code = re.sub(r"(?m)^ +(from \.\S* import .*|import random)\n", "", code)
+code = re.sub(r"(?m)^ +(from (?:\.|ut)\S* import .*|import random)\n", "", code)
 print(re.sub(r"\n{4,}", "\n\n\n", HEAD.replace("@ABOUT@", ABOUT).replace("@FILE@", FILE).replace("@BLEND@", BLEND).replace("@SIZE@", SIZE).replace("@AXES@", AXES) + code + MAIN).rstrip())

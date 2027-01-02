@@ -2479,7 +2479,6 @@ def checks(ctx, rule):
     rule("machines round the pillar", len(n) == 14, len(n), 14)
     shell = span(ctx.named["clock_shell"])
     rule("tower height (m)", abs(shell[2][1] - TOWER) < 0.005 and abs(shell[2][0]) < 0.001, round(shell[2][1] - shell[2][0], 3), "9.144 (30 ft)")
-    from ut.qa import _tree
     hit = _tree(ctx.named["clock_shell"]).overlap(_tree(ctx.named["brick_core"])) + _tree(ctx.named["clock_shell_cut"]).overlap(_tree(ctx.named["brick_core"]))
     rule("brick core and shell are separate and do not touch", not hit, len(hit), 0)
     gone = [v.co for v in ctx.named["clock_shell_cut"].data.vertices if v.co.x < CUT[0] - CX - 0.001 and v.co.y < CUT[1] - CY - 0.001]
