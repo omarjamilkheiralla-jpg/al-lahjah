@@ -22,7 +22,7 @@ class Kit:
         self.leather = materials.pbr("brown_leather", 0.5, (1.5, 0.36, 0.30), 0.7, 0.8)
         self.red = materials.simple("red_enamel", (0.50, 0.018, 0.016), 0.18, 0.0, 0.25, 0.01)
         self.warm = materials.lamp("bulb_warm", (1.0, 0.62, 0.24), 7.0)
-        self.shade = materials.lamp("lamp_shade", (1.0, 0.56, 0.22), 2.4)
+        self.shade = materials.lamp("lamp_shade", (1.0, 0.50, 0.17), 1.5)
         self.button = [materials.lamp(f"button{i}", c, 0.75) for i, c in enumerate(((0.95, 0.62, 0.12), (0.80, 0.03, 0.01), (0.95, 0.30, 0.02)))]
         self.candle = [materials.lamp(f"candle{i}", c, 1.5) for i, c in enumerate(((1, 0.70, 0.36), (1, 0.36, 0.05), (0.90, 0.07, 0.02)))]
         self._m = {}

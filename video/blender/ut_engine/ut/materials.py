@@ -396,7 +396,19 @@ def lamp(name, color, strength):
         r.color_ramp.elements[0].color = (*[min(1, c * 1.10 + 0.03) for c in color], 1)
         r.color_ramp.elements[1].color = (*[c * 0.5 for c in color], 1)
         l.new(w.outputs["Facing"], r.inputs[0])
-        l.new(r.outputs[0], e.inputs[0])
+        ns, tc, mx = n.new("ShaderNodeTexNoise"), n.new("ShaderNodeTexCoord"), n.new("ShaderNodeMix")      # uneven old glass, never one flat tone
+        ns.inputs["Scale"].default_value = 2.3
+        ns.inputs["Detail"].default_value = 4
+        l.new(tc.outputs["Object"], ns.inputs["Vector"])
+        cr = n.new("ShaderNodeValToRGB")
+        cr.color_ramp.elements[0].position, cr.color_ramp.elements[1].position = 0.34, 0.64
+        cr.color_ramp.elements[0].color, cr.color_ramp.elements[1].color = (0.50, 0.34, 0.20, 1), (1, 1, 1, 1)
+        l.new(ns.outputs["Fac"], cr.inputs[0])
+        mx.data_type, mx.blend_type = "RGBA", "MULTIPLY"
+        mx.inputs[0].default_value = 1
+        l.new(r.outputs[0], mx.inputs[6])
+        l.new(cr.outputs[0], mx.inputs[7])
+        l.new(mx.outputs[2], e.inputs[0])
         e.inputs[1].default_value = strength
         l.new(e.outputs[0], o.inputs[0])
         m.cycles.emission_sampling = "NONE"

@@ -118,3 +118,8 @@
 - Things on shelves cut into the shelf sides. RULE: run `ut/qa.py`; it finds this, eyes on small pictures do not.
 ## 2026-12-31: episode 2 (The Moon), first/last picture of every shot checked
 - A street wire crossed the Moon's face and Mo's finger covered his eyes in the pinch, the best moment. RULE: in the main moment nothing may cross a face: check wires, fingers and props at 4 pictures per second, not one still.
+
+## 2027-01-02 casino sets
+- Brick texture lay on its side and looked like wood. RULE: on tall pieces check which way bricks and boards run.
+- A lamp hung in front of a sign, and window glass was one flat white tone. RULE: look along the camera line to every sign; lit glass needs uneven tone.
+- Table stools and machine arms touched their neighbours; only the checker saw it. RULE: run the checks before the pretty pictures.

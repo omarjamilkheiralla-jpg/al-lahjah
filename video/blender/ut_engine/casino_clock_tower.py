@@ -524,7 +524,19 @@ def lamp(name, color, strength):
         r.color_ramp.elements[0].color = (*[min(1, c * 1.10 + 0.03) for c in color], 1)
         r.color_ramp.elements[1].color = (*[c * 0.5 for c in color], 1)
         l.new(w.outputs["Facing"], r.inputs[0])
-        l.new(r.outputs[0], e.inputs[0])
+        ns, tc, mx = n.new("ShaderNodeTexNoise"), n.new("ShaderNodeTexCoord"), n.new("ShaderNodeMix")      # uneven old glass, never one flat tone
+        ns.inputs["Scale"].default_value = 2.3
+        ns.inputs["Detail"].default_value = 4
+        l.new(tc.outputs["Object"], ns.inputs["Vector"])
+        cr = n.new("ShaderNodeValToRGB")
+        cr.color_ramp.elements[0].position, cr.color_ramp.elements[1].position = 0.34, 0.64
+        cr.color_ramp.elements[0].color, cr.color_ramp.elements[1].color = (0.50, 0.34, 0.20, 1), (1, 1, 1, 1)
+        l.new(ns.outputs["Fac"], cr.inputs[0])
+        mx.data_type, mx.blend_type = "RGBA", "MULTIPLY"
+        mx.inputs[0].default_value = 1
+        l.new(r.outputs[0], mx.inputs[6])
+        l.new(cr.outputs[0], mx.inputs[7])
+        l.new(mx.outputs[2], e.inputs[0])
         e.inputs[1].default_value = strength
         l.new(e.outputs[0], o.inputs[0])
         m.cycles.emission_sampling = "NONE"
@@ -1644,7 +1656,7 @@ class Kit:
         self.leather = pbr("brown_leather", 0.5, (1.5, 0.36, 0.30), 0.7, 0.8)
         self.red = simple("red_enamel", (0.50, 0.018, 0.016), 0.18, 0.0, 0.25, 0.01)
         self.warm = lamp("bulb_warm", (1.0, 0.62, 0.24), 7.0)
-        self.shade = lamp("lamp_shade", (1.0, 0.56, 0.22), 2.4)
+        self.shade = lamp("lamp_shade", (1.0, 0.50, 0.17), 1.5)
         self.button = [lamp(f"button{i}", c, 0.75) for i, c in enumerate(((0.95, 0.62, 0.12), (0.80, 0.03, 0.01), (0.95, 0.30, 0.02)))]
         self.candle = [lamp(f"candle{i}", c, 1.5) for i, c in enumerate(((1, 0.70, 0.36), (1, 0.36, 0.05), (0.90, 0.07, 0.02)))]
         self._m = {}
@@ -1984,7 +1996,7 @@ def casino(ctx, k):
     put(ctx, b.mesh("number_boards"), "number_boards", (0, END, 0), 0, "set1_room", "free")
 
     # the wall at the end, with the way into the western room
-    ow, oh = 1.70, 2.86
+    ow, oh = 1.70, 2.80
     for n, lo, hi in (("l", (-6.2, 0), (-ow, H1)), ("r", (ow, 0), (6.2, H1)), ("t", (-ow, oh), (ow, H1))):
         S(f"arch_{n}", (lo[0], END, lo[1]), (hi[0], END + 0.5, hi[1]), k.wood)
     S("sill", (-ow, END, -0.05), (ow, END + 0.5, 0.004), k.brass)
@@ -1992,7 +2004,7 @@ def casino(ctx, k):
         a, b_ = sorted((s * ow, s * (ow + 0.16)))
         S(f"arch_post{s}", (a, END - 0.07, 0), (b_, END, oh), k.brass, bevel=0.012)
     b = Build()
-    b.card((0, -0.10, 3.165), (1.62, 0, 0), (0, 0, 0.2835), k.art("west_arch", 1.3), 0.06, k.brass)
+    b.card((0, -0.10, 3.10), (1.44, 0, 0), (0, 0, 0.252), k.art("west_arch", 1.3), 0.06, k.brass)
     put(ctx, b.mesh("west_arch_sign"), "west_arch_sign", (0, END, 0), 0, "set1_room", "free")
     pts = [((s * (ow + 0.08), END - 0.07, 0.15 + i * 0.16), (0, -1, 0)) for s in (-1, 1) for i in range(17)]
     put(ctx, bulbs(pts, k.warm, k.brass, 0.020).mesh("arch_bulbs"), "arch_bulbs", group="set1_room", kind="free")
@@ -2044,7 +2056,7 @@ def front(ctx, k, name, w, h, color, trim, x, y, rot, floors=2, porch=True, seed
     boards = pbr("wood_planks", 1.3, color, 1.0, 0.95)
     edge = pbr("weathered_planks", 1.2, trim, 0.9, 0.95)
     roof = pbr("weathered_brown_planks", 1.3, (0.75, 0.62, 0.52), 1.0, 0.95)
-    pane = lamp("window_warm", (1.0, 0.56, 0.22), 0.75)
+    pane = lamp("window_warm", (1.0, 0.52, 0.18), 0.85)
     cloth = pbr("denmin_fabric_02", 0.6, (1.9, 1.5, 1.05), 0.5)
     fl = h / (floors + 0.62)
     b.box((-w / 2, 0.04, 0), (w / 2, 0.55, h), edge)
@@ -2415,10 +2427,12 @@ def tower(ctx, k):
     ctx.named["clock_shell"] = s
     # above the roof the pillar runs on to the ceiling, painted like the sky
     c = Build()
-    dusk = k.art("sky_dusk", 0.45, rough=1.0, tile=18.0, dark=True)
+    dusk = pbr("plaster_grey_04", 2.0, (0.16, 0.20, 0.46), 0.5)
     for q in range(4):
         c.M = Q(q)
         c.box((-0.60, -0.60, 8.84), (0.575, -0.575, H2 - 0.004), dusk, 0, 2)
+        for zz, o in ((8.84, 0.05), (H2 - 0.16, 0.07), (H2 - 0.08, 0.12)):
+            c.box((-0.60 - o, -0.60 - o, zz), (0.60, -0.602, zz + 0.075), gold, 0.008, 0)
     cover = put(ctx, c.mesh("pillar_cover"), "pillar_cover", (CX, CY, 0), 0, "tower_shell", "free")
     lb = lambda keep: bulbs([(p, o) for p, o in lights if keep(p)], k.warm, k.brass, 0.022)
     put(ctx, lb(lambda p: True).mesh("tower_bulbs"), "tower_bulbs", (CX, CY, 0), 0, "tower_shell", "free")
