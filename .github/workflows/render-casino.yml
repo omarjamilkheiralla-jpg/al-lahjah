@@ -1,0 +1,81 @@
+# Renders this project's own film (video/projects/casino-clock-tower) on several machines. Starts only when farm.json changes.
+name: render casino film
+on:
+  push:
+    branches: [claude/magical-cannon-9igec5]
+    paths: [video/projects/casino-clock-tower/farm.json]
+permissions:
+  contents: write
+concurrency:
+  group: render-casino
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: video/projects/casino-clock-tower
+      - id: p
+        run: |
+          cd video/projects/casino-clock-tower
+          echo "parts=$(python3 -c "import json;print(json.dumps(list(range(json.load(open('farm.json'))['machines']))))")" >> "$GITHUB_OUTPUT"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(python3 -c "import json;print(json.load(open('video/projects/casino-clock-tower/farm.json'))['tag'])")
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "$TAG" --notes "Working pictures of an unfinished film. Not a release."
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            video/blender/ut_engine
+            video/public/ut_art
+            video/projects/casino-clock-tower
+            video/public/ph_tex/brown_leather
+            video/public/ph_tex/dark_wood
+            video/public/ph_tex/denmin_fabric_02
+            video/public/ph_tex/painted_plaster_wall
+            video/public/ph_tex/plaster_grey_04
+            video/public/ph_tex/plywood
+            video/public/ph_tex/red_brick
+            video/public/ph_tex/rock_face_03
+            video/public/ph_tex/rosewood_veneer1
+            video/public/ph_tex/rough_wood
+            video/public/ph_tex/rusty_metal_02
+            video/public/ph_tex/weathered_brown_planks
+            video/public/ph_tex/weathered_planks
+            video/public/ph_tex/white_plaster_02
+            video/public/ph_tex/wood_floor_worn
+            video/public/ph_tex/wood_planks
+            video/public/ph_models/Chandelier_02
+            video/public/ph_models/potted_plant_02
+            video/public/ph_models/lantern_chandelier_01
+            video/public/ph_models/wine_barrel_01
+            video/public/ph_models/wooden_crate_01
+            video/public/ph_models/wooden_crate_02
+            video/public/ph_models/Lantern_01
+            video/public/ph_models/treasure_chest
+            video/public/ph_models/rock_07
+      - name: Blender 4.3.2
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
+          curl -fsSL --retry 5 -o b.tar.xz https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+          curl -fsSL https://download.blender.org/release/Blender4.3/blender-4.3.2.sha256 | grep linux-x64.tar.xz | sed 's/blender-4.3.2-linux-x64.tar.xz/b.tar.xz/' | sha256sum -c
+          mkdir -p $HOME/bl && tar -xf b.tar.xz -C $HOME/bl --strip-components=1 && rm b.tar.xz
+      - name: render and hand in
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PART: ${{ matrix.part }}
+        run: bash video/projects/casino-clock-tower/farm.sh

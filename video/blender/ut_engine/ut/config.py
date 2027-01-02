@@ -15,6 +15,7 @@ QUALITY = {
     "review": dict(percent=50, samples=32, noise=0.05, bounces=4),
     "preview": dict(percent=53.3334, samples=16, noise=0.08, bounces=3),       # 576x1024, good enough to judge, about 40 s a frame on 4 cores
     "hd": dict(percent=66.667, samples=32, noise=0.05, bounces=4),
+    "sharp": dict(percent=100, samples=40, noise=0.05, bounces=4),          # 1080x1920 for a whole film
     "final": dict(percent=100, samples=96, noise=0.02, bounces=6),
 }
 

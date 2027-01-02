@@ -26,7 +26,7 @@ def setup(ctx, quality, device="CPU", blur=0.35):
     c.seed = 7
     c.use_animated_seed = True
     r.use_persistent_data = True
-    r.use_motion_blur = blur > 0 and quality in ("review", "preview", "hd", "final")
+    r.use_motion_blur = blur > 0 and quality in ("review", "preview", "hd", "sharp", "final")
     r.motion_blur_shutter = blur
     r.motion_blur_position = "START"                        # opens on the frame, so a cut stays clean
     sc.view_settings.view_transform = "AgX"
