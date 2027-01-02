@@ -97,8 +97,12 @@ if __name__ == "__main__":
     for name, cap in ((a[2] + ".mp4", True), (a[2] + "_clean.mp4", False)):
         p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", "-i", os.path.join(HERE, "sound.wav"), "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p",
                               "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", "25", name], stdin=subprocess.PIPE)
-        for f, path in enumerate(files):
-            im = fit(path)
+        have = {int(os.path.basename(q)[:-4]): q for q in files}
+        last = None
+        for f in range(750):                              # a missing picture shows the one before it
+            if f + 1 in have:
+                last = fit(have[f + 1])
+            im = last.copy()
             p.stdin.write((overlay(im, f) if cap else im).convert("RGB").tobytes())
         p.stdin.close()
         p.wait()
