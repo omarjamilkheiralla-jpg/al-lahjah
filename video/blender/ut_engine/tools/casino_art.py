@@ -127,14 +127,14 @@ SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "
 
 
 def digits(s, h, on, name, pad=0.35, off=0.13):
-    w = h * 0.56
-    lay = [(c, w * 0.50 if c in ".," else w * 1.28) for c in s]
+    w = h * 0.48
+    lay = [(c, w * 0.58 if c in ".," else w * 1.494) for c in s]
     W = int(sum(q for _, q in lay) + h * pad * 2)
     im = Image.new("RGB", (W, int(h * 1.5)), (10, 5, 5))
     glow = Image.new("RGB", im.size)
     dim = tuple(int(q * off) for q in on)
     x, y = h * pad + w * 0.1, h * 0.25
-    t = h * 0.13
+    t = h * 0.115
     for c, adv in lay:
         for g in (im, glow):
             d = ImageDraw.Draw(g)

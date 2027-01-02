@@ -1,0 +1,149 @@
+{
+ "id": "casino_clock_tower",
+ "result": "PASS",
+ "rules": [
+  {
+   "rule": "nothing floats",
+   "result": "PASS",
+   "value": 0.0005,
+   "limit": 0.006,
+   "bad": []
+  },
+  {
+   "rule": "nothing cuts into anything",
+   "result": "PASS",
+   "value": 0,
+   "limit": 0,
+   "bad": []
+  },
+  {
+   "rule": "camera keeps clear of things (m)",
+   "result": "PASS",
+   "value": 0.33,
+   "limit": 0.25,
+   "bad": []
+  },
+  {
+   "rule": "subject inside the picture",
+   "result": "PASS",
+   "value": 1,
+   "limit": 2,
+   "bad": [
+    "AISLE frame 41: -0.07 0.38"
+   ]
+  },
+  {
+   "rule": "nothing in front of the subject",
+   "result": "PASS",
+   "value": 0,
+   "limit": 3,
+   "bad": []
+  },
+  {
+   "rule": "camera moves smoothly (m/s2)",
+   "result": "PASS",
+   "value": 0.93,
+   "limit": 4.5,
+   "bad": []
+  },
+  {
+   "rule": "camera really travels (m)",
+   "result": "PASS",
+   "value": 9.24,
+   "limit": 0.3,
+   "bad": []
+  },
+  {
+   "rule": "match cut CUTAWAY: camera jump (m)",
+   "result": "PASS",
+   "value": 0.0007,
+   "limit": 0.02,
+   "bad": []
+  },
+  {
+   "rule": "rich scene: props",
+   "result": "PASS",
+   "value": 190,
+   "limit": 40,
+   "bad": []
+  },
+  {
+   "rule": "format: 1080 x 1920 shape, 30 fps, 25 s",
+   "result": "PASS",
+   "value": [
+    750,
+    30
+   ],
+   "limit": [
+    750,
+    30
+   ],
+   "bad": []
+  },
+  {
+   "rule": "machines round the pillar",
+   "result": "PASS",
+   "value": 14,
+   "limit": 14,
+   "bad": []
+  },
+  {
+   "rule": "tower height (m)",
+   "result": "PASS",
+   "value": 9.144,
+   "limit": "9.144 (30 ft)",
+   "bad": []
+  },
+  {
+   "rule": "brick core and shell are separate and do not touch",
+   "result": "PASS",
+   "value": 0,
+   "limit": 0,
+   "bad": []
+  },
+  {
+   "rule": "cutaway corner is empty",
+   "result": "PASS",
+   "value": 0,
+   "limit": 0,
+   "bad": []
+  },
+  {
+   "rule": "set 1: no clocks",
+   "result": "PASS",
+   "value": 0,
+   "limit": 0,
+   "bad": []
+  },
+  {
+   "rule": "no daylight: no sun, no sky picture, no windows in set 1",
+   "result": "PASS",
+   "value": 0,
+   "limit": 0,
+   "bad": []
+  },
+  {
+   "rule": "aisle clear width (m)",
+   "result": "PASS",
+   "value": 2.57,
+   "limit": ">= 2.3",
+   "bad": [
+    "stool"
+   ]
+  },
+  {
+   "rule": "places for people are free",
+   "result": "PASS",
+   "value": 0,
+   "limit": 0,
+   "bad": []
+  },
+  {
+   "rule": "number graphics in use",
+   "result": "PASS",
+   "value": 87,
+   "limit": ">= 30",
+   "bad": []
+  }
+ ]
+}
