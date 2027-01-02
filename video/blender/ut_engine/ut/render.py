@@ -34,9 +34,35 @@ def setup(ctx, quality, device="CPU", blur=0.35):
     sc.view_settings.exposure = ctx.ep.get("exposure", 0.0)
     r.image_settings.file_format = "PNG"
     r.image_settings.color_mode = "RGB"
-    if device == "GPU":
+    if os.environ.get("UT_ENGINE") == "eevee":
+        eevee(ctx, sc, quality)
+    elif device == "GPU":
         gpu(sc)
 
+
+def eevee(ctx, sc, quality):
+    """Blender's fast renderer: works through the normal graphics driver, for cards Cycles can not use. Same scene, slightly simpler light."""
+    import gpu as g
+    name = g.platform.renderer_get()
+    print("[UT] GPU for EEVEE:", name, "|", g.platform.version_get(), flush=True)
+    if os.environ.get("UT_REQUIRE_GPU") and any(w in name for w in ("Basic Render", "llvmpipe", "SwiftShader")):
+        os._exit(7)
+    sc.render.engine = "BLENDER_EEVEE_NEXT"
+    e = sc.eevee
+    want = dict(taa_render_samples=dict(layout=8, motion=16, draft=16, final=64).get(quality, 32), use_raytracing=True, use_shadows=True, shadow_ray_count=2, shadow_step_count=6, shadow_resolution_scale=1.0,
+                shadow_pool_size="1024", use_fast_gi=True, fast_gi_method="GLOBAL_ILLUMINATION", fast_gi_resolution="2", use_overscan=True, overscan_size=5.0, light_threshold=0.005, bokeh_max_size=80.0, motion_blur_steps=1, gi_cubemap_resolution="512")
+    for k, v in want.items():
+        try:
+            setattr(e, k, v)
+        except (AttributeError, TypeError) as x:
+            print("[UT] EEVEE setting skipped:", k, x)
+    e.ray_tracing_options.resolution_scale = "1" if quality in ("hd", "final") else "2"
+    for m in bpy.data.materials:                          # clear glass shows what is behind it
+        if m.get("ut_glass"):
+            m.surface_render_method = "BLENDED"
+    for o in bpy.data.objects:
+        if o.type == "LIGHT" and not o.visible_glossy:
+            o.data.specular_factor = 0.0
 
 def gpu(sc):
     p = bpy.context.preferences.addons["cycles"].preferences

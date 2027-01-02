@@ -30,12 +30,17 @@ async function blender() {
   fs.unlinkSync(zip);
   return exe;
 }
+function facts() {                                       // what graphics card and driver is this?
+  if (process.platform !== "win32") return;
+  const r = spawnSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name + ' | driver ' + $_.DriverVersion + ' | ' + $_.DriverDate.ToString('yyyy-MM-dd') }; Get-ChildItem C:\\Windows\\System32\\amdhip64*.dll -ErrorAction SilentlyContinue | ForEach-Object { $_.Name + ' ' + $_.VersionInfo.FileVersion }"], { encoding: "utf8", windowsHide: true });
+  for (const l of (r.stdout || "").split(/\r?\n/)) if (l.trim()) say("card: " + l.trim());
+}
 const count = d => { try { return fs.readdirSync(d).filter(f => /^\d+\.png$/.test(f)).length; } catch { return 0; } };
 function run(exe, args, name) {
   return new Promise(done => {
-    const c = spawn(exe, ["-b", "--factory-startup", "-P", ...args], { cwd: engine, windowsHide: true, env: { ...process.env, UT_REQUIRE_GPU: process.env.UT_ALLOW_CPU ? "" : "1" } });
+    const c = spawn(exe, ["-b", "--factory-startup", "-P", ...args], { cwd: engine, windowsHide: true, env: { ...process.env, UT_REQUIRE_GPU: process.env.UT_ALLOW_CPU ? "" : "1", UT_ENGINE: stamp.includes("-eevee") ? "eevee" : "", UT_BENCH: process.env.UT_BENCH || (stamp.includes("-eevee") ? "motion,hd,final" : "motion,preview,hd,final") } });
     const log = fs.createWriteStream(path.join(work, name + ".log")); let last = Date.now();
-    const see = b => { log.write(b); last = Date.now(); for (const l of b.toString().split("\n")) if (/^\[UT\] (GPU|no GPU|BENCH|cast|done|checks)|Error|error:|Traceback/.test(l)) say(l.trim().slice(0, 300)); };
+    const see = b => { log.write(b); last = Date.now(); for (const l of b.toString().split("\n")) if (/^\[UT\] (GPU|no GPU|EEVEE|BENCH|cast|done|checks)|Error|error:|Traceback/.test(l)) say(l.trim().slice(0, 300)); };
     c.stdout.on("data", see); c.stderr.on("data", see);
     const iv = setInterval(() => { if (!test) say(`frames ready: ${count(path.join(work, "frames_" + quality))} of 750, memory free ${(os.freemem() / 2 ** 30).toFixed(1)} GB`); tell(); if (Date.now() - last > 20 * 60e3) { say("nothing happened for 20 min, stopping it"); process.platform === "win32" ? spawnSync("taskkill", ["/PID", String(c.pid), "/T", "/F"]) : c.kill("SIGKILL"); } }, 120e3);
     c.on("error", e => { say("Error " + e.message); clearInterval(iv); done(1); });
@@ -45,6 +50,7 @@ function run(exe, args, name) {
 const quality = test ? "motion" : stamp.split("-full-")[1] || "hd", ep = path.join(engine, "episodes", "casino_clock_tower", "episode.json");
 if (fs.existsSync(path.join(work, "NO_GPU"))) { console.log("Error: Blender found no graphics card in an earlier try; waiting for a new stamp"); process.exit(1); }
 say(`start ${stamp}`); tell();
+facts(); tell();
 const exe = await blender();
 if (test) {
   const r = await run(exe, [path.join(engine, "run.py"), "--", ep, "--gpu", "--no-qa", "--quality", "motion", "--probe", path.join(here, "bench.py"), "--out", work], "test");
