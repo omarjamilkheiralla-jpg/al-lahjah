@@ -21,31 +21,42 @@ def bed(path, gain, a, b, lo=120, hi=3500):
 
 
 bed(pick("office_ambience"), 0.05, 0, 25)
-# reels: a ratchet that stops three times
+# reels: a ratchet that stops three times; at the end it starts again, so the loop has no seam
 rng = np.random.default_rng(2)
 spin = band(rng.standard_normal(n), 500, 2600)
 spin /= np.abs(spin).max()
-put(mix, spin * (0.4 + 0.6 * (np.sin(2 * np.pi * 24 * t) > 0.3)) * np.clip((1.3 - t) / 1.3, 0, 1) ** 0.7, 0, 0.10)
-for s in (0.55, 0.90, 1.30):
+ratchet = spin * (0.35 + 0.65 * (np.sin(2 * np.pi * 24 * t) > 0.3))
+put(mix, ratchet * (np.clip((1.62 - t) / 1.62, 0, 1) ** 0.6 + np.clip((t - 23.5) / 0.9, 0, 1)), 0, 0.10)
+for s in (0.70, 1.15, 1.62):
     put(mix, hit(pick("impact_hit", 4))[: int(.25 * SR)], s, 0.16)
-for i, f in enumerate((1046, 1318, 1568, 2093)):                # three sevens: small bright bells
-    put(mix, np.sin(2 * np.pi * f * t[:SR]) * np.exp(-t[:SR] * 7), 1.38 + i * 0.07, 0.045)
-put(mix, hit(pick("whoosh", 0)), 2.15, 0.10)
+tone = lambda f, d: np.sin(2 * np.pi * f * t[: 2 * SR]) * np.exp(-t[: 2 * SR] * d)
+for i, f in enumerate((1046, 1318, 1568)):                      # three sevens, once, small
+    put(mix, tone(f, 8), 1.70 + i * 0.07, 0.035)
+put(mix, hit(pick("whoosh", 0)), 1.95, 0.09)
 k = hit(pick("clock_tick", 1))
-for i in range(4):                                              # her watch
-    put(mix, k[: int(.12 * SR)], W["time"] - 0.55 + i * 0.5, 0.15, 0.3)
-put(mix, hit(pick("whoosh", 1)), 12.5, 0.07)
+for i in range(5):                                              # her watch
+    put(mix, k[: int(.12 * SR)], 7.95 + i * 0.5, 0.16, 0.35)
+put(mix, hit(pick("whoosh", 1)), 13.5, 0.05)
+for f, g, d in ((392, 1.0, 1.9), (787, .5, 2.4), (1046, .35, 3.2), (1570, .18, 4.5)):       # one tower bell on "clock"
+    put(mix, tone(f, d), 14.91, 0.055 * g, 0.1)
 for i in range(7):                                              # Otis walks off
-    put(mix, hit(pick("footsteps_wood", 0))[: int(.25 * SR)], W["right"] + 0.55 + (i + .92) * 0.235, 0.07, min(1, 0.3 + i * 0.1))
-slide = band(rng.standard_normal(n), 90, 900)                   # the tower opens
+    put(mix, hit(pick("footsteps_wood", 0))[: int(.25 * SR)], W["right"] + 0.55 + (i + .92) * 0.235, 0.06, min(1, 0.3 + i * 0.1))
+slide = band(rng.standard_normal(n), 90, 900)                   # the tower opens: a slide, a latch, a soft bass
 slide /= np.abs(slide).max()
-put(mix, slide * np.exp(-((t - 18.3) / 0.22) ** 2), 0, 0.22)
-put(mix, hit(pick("impact_hit", 5)), 18.58, 0.16)
+put(mix, slide * np.exp(-((t - 18.28) / 0.20) ** 2), 0, 0.20)
+put(mix, k[: int(.10 * SR)], 18.02, 0.22)
+put(mix, hit(pick("impact_hit", 5)), 18.55, 0.10)
+put(mix, np.sin(2 * np.pi * (46 * t[: 2 * SR] + 9 * (1 - np.exp(-t[: 2 * SR] * 14)) / 14 * 3)) * np.exp(-t[: 2 * SR] * 5), 18.55, 0.20)
+put(mix, hit(pick("whoosh", 0)), 23.75, 0.10)
 with wave.open(os.path.join(HERE, "voice.wav")) as w:
     a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     a = np.interp(t, np.arange(len(a)) / w.getframerate(), a)
 env = np.convolve(np.abs(a), np.ones(4800) / 4800, "same")
 mix *= 1 - 0.45 * np.clip(env / 0.08, 0, 1)                    # everything steps back while he speaks
+mix *= 2.0                                                      # 12 to 18 dB under the voice
+talk = np.convolve(np.abs(a), np.ones(2400) / 2400, "same") > 0.02
+db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
+print("effects below the voice while he speaks:", round(db(a[talk] * 0.8) - db(mix.mean(0)[talk]), 1), "dB")
 put(mix, a, 0, 0.80)
 mix *= 0.89 / np.abs(mix).max()
 out = os.path.join(HERE, "sound.wav")

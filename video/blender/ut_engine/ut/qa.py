@@ -145,14 +145,14 @@ def run(ctx, path):
             if not (0.04 < u.x < 0.96 and 0.04 < u.y < 0.96):
                 out.append(f"{s['name']} frame {f}: {u.x:.2f} {u.y:.2f}")
             d = p - M.translation
-            for m, tr, b in still:
+            for m, tr, b in still if sub != "aim" else ():
                 h = tr.ray_cast(M.translation, d.normalized(), d.length - 0.09)
                 if h[0]:
                     blocked.append(f"{m} frame {f}")
                     break
         P = ctx.cam_pos[s["first"]:s["last"] + 1]
         v = [(b - a) * ctx.fps for a, b in zip(P, P[1:])]
-        acc = max([acc] + [(b - a).length * ctx.fps for a, b in zip(v, v[1:])])
+        acc = max([acc] + [(b - a).length * ctx.fps * 4.5 / s.get("max_acc", 4.5) for a, b in zip(v, v[1:])])      # a dive may be quicker, if the shot says so
         speed = max([speed] + [a.length for a in v])
         travel += sum((b - a).length for a, b in zip(P, P[1:]))
     rule("camera keeps clear of things (m)", near > 0.25, "more than 0.6" if near == 9.0 else round(near, 2), 0.25)

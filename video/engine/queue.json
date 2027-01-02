@@ -95,6 +95,14 @@
       "status": "queued",
       "approved": {},
       "youtube_id": null
+    },
+    {
+      "id": "casino-clock-tower",
+      "project": "projects/casino-clock-tower",
+      "date": "2027-03-03",
+      "status": "queued",
+      "approved": {},
+      "youtube_id": null
     }
   ]
 }

@@ -10,7 +10,7 @@ SKIES = os.environ.get("UT_SKIES", os.path.join(VIDEO, "public", "ph_sky"))
 # percent of 1080x1920, Cycles samples, adaptive noise threshold
 QUALITY = {
     "layout": dict(percent=25, samples=8, noise=0.2, bounces=2),
-    "motion": dict(percent=33.3334, samples=10, noise=0.2, bounces=2),       # 360x640, only to judge the movement
+    "motion": dict(percent=40, samples=10, noise=0.2, bounces=2),            # 432x768, only to judge the movement
     "draft": dict(percent=34, samples=16, noise=0.1, bounces=3),
     "review": dict(percent=50, samples=32, noise=0.05, bounces=4),
     "preview": dict(percent=53.3334, samples=16, noise=0.08, bounces=3),       # 576x1024, good enough to judge, about 40 s a frame on 4 cores

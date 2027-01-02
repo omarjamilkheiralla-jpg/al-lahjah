@@ -1,5 +1,6 @@
 """Cycles settings and frames. Numbered pictures; a stopped render continues where it was."""
 import os
+import time
 import bpy
 from . import config
 
@@ -47,15 +48,19 @@ def gpu(sc):
         p.get_devices()
         found = [d for d in p.devices if d.type == kind]
         if found:
+            big = [d for d in found if "Radeon(TM) Graphics" not in d.name and "Intel" not in d.name] or found      # not the small chip inside the processor
             for d in p.devices:
-                d.use = d.type == kind
+                d.use = d in big
             sc.cycles.device = "GPU"
-            print("[UT] GPU:", kind, [d.name for d in found])
+            sc.cycles.denoising_use_gpu = True
+            print("[UT] GPU:", kind, [d.name for d in big], flush=True)
             return
-    print("[UT] no GPU found, using the processor")
+    print("[UT] no GPU found", "" if os.environ.get("UT_REQUIRE_GPU") else "using the processor", flush=True)
+    if os.environ.get("UT_REQUIRE_GPU"):                  # never heat a laptop with a processor render
+        os._exit(7)
 
 
-def frames(ctx, folder, which=None):
+def frames(ctx, folder, which=None, rest=0.0):
     sc = bpy.context.scene
     os.makedirs(folder, exist_ok=True)
     for f in which or range(1, ctx.frames + 1):
@@ -67,3 +72,4 @@ def frames(ctx, folder, which=None):
         bpy.ops.render.render(write_still=True)
         os.replace(sc.render.filepath, path)
         ctx.log("frame", f)
+        time.sleep(rest)

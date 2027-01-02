@@ -4,7 +4,7 @@ import math
 import bpy
 from mathutils import Vector
 from .keys import Keys, place
-from .mathx import Spring, clamp, mix
+from .mathx import Spring, clamp, mix, track
 
 
 def _line(keys, t):
@@ -30,6 +30,13 @@ def prepare(ctx, spec):
     fps, n = ctx.fps, ctx.frames
     pos, tgt = [], []
     for s in shots(ctx, spec):
+        if s.get("ease"):                                # "prev" as first key = where the camera is at that moment
+            keys = {k: [(a, tuple(seq[-1]) if b == "prev" else tuple(b)) for a, b in s[k]] for k, seq in (("path", pos), ("aim", tgt))}
+            for i in range(s["first"], s["last"] + 1):
+                p, a = track(keys["path"], i / fps), track(keys["aim"], i / fps)
+                pos.append(Vector(p))
+                tgt.append(Vector(a))
+            continue
         soft, asoft, t0 = s.get("soft", 0.8), s.get("aim_soft", 1.0), s["from"]
         move, aim = Spring(_line(s["path"], t0 - 2), soft, 1.0), Spring(_line(s["aim"], t0 - 2), asoft, 1.0)
         lead, lead_a = 1 / (math.pi * soft), 1 / (math.pi * asoft)      # a critically damped follower is this late
@@ -80,7 +87,7 @@ def build(ctx, spec):
             kf.set("dof.focus_distance", i, focus.step((depth,), 1 / fps))
             kf.set("lens", i, (s.get("lens", 40),))
             kf.set("dof.aperture_fstop", i, (s.get("fstop", 1.6),))
-        if s["first"]:
+        if s["first"] and not s.get("ease"):
             holds.append(s["first"] - 1)
         if "shots" in spec:
             sc.timeline_markers.new(s["name"], frame=s["first"] + 1)

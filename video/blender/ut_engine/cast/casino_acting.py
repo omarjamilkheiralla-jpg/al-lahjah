@@ -34,36 +34,37 @@ def lamp(ctx, name, loc, target, power, size, color, mirror=True):
 
 def direct(ctx):
     M = ctx.marks
-    clock, leave, time_, avoided = word("clock", 1, 4.5), word("leave", 1, 9.9), word("time", 1, 8.3), word("avoided", 1, 6.6)
     so, tower, right = word("so", 1, 11.1), word("tower", 1, 15.2), word("right", 1, 15.9)
 
-    # Pip looks for a clock, finds none, shrugs, then sees Vesper's watch
+    # Pip hunts for a clock: signs, ceiling, signs, ceiling. Finds none, shrugs, later sees Vesper's shock
     pip = PixelActor(ctx, "pip", CAST["pip"], Vector(M["CHAR_A5"]), 0.0)
     perform(pip, [
         (-3, dict(handR=(3.6, 2.0), look=(-0.6, 0.3), turn=-0.25, browL=0.1, browR=0.1), 0.1),
-        (clock - 1.3, dict(look=(-1.0, 1.0), turn=-0.45, nod=-0.12, tilt=-0.05, browL=0.5, browR=0.5), 0.25),
-        (clock - 0.5, dict(look=(1.0, 1.0), turn=0.45, tilt=0.06), 0.30),
-        (clock + 0.25, dict(look=(0.0, 0.0), turn=0.0, nod=0.0, tilt=0.10, browL=0.9, browR=-0.35, slantL=-0.12, slantR=-0.10), 0.20),
-        (avoided - 0.5, dict(handR=(5.0, 1.2), handL=(-5.0, 1.2), shoulders=1.1, tilt=0.16, lid=0.85, browL=0.8, browR=0.8, slantL=0.15, slantR=-0.15, look=(0.2, -0.1), propturn=0.45, squash=-0.4), 0.28),
-        (avoided + 0.7, dict(handR=(3.6, 2.0), handL=(0.5, -4.9), shoulders=0.0, tilt=0.0, lid=1.0, slantL=0.0, slantR=0.0, browL=0.1, browR=0.1, propturn=0.0, squash=0.0), 0.30),
-        (time_ - 0.1, dict(look=(1.0, -0.2), turn=0.50, tilt=0.07, lean=0.05), 0.25),
-        (leave - 0.35, dict(lid=1.25, browL=0.9, browR=0.9, squash=-0.6, nod=-0.08), 0.12),
-        (leave + 0.45, dict(look=(0, 0), turn=0.0, lid=1.0, browL=0.3, browR=0.3, squash=0.0, tilt=-0.08, lean=0.0), 0.25)],
-        [(-3, "flat"), (clock - 0.6, "o"), (clock + 0.25, "smirk"), (avoided - 0.4, "teeth"), (avoided + 0.8, "flat"), (leave - 0.35, "o"), (leave + 0.5, "grin")],
-        [2.9, 5.2, 7.4, 9.0, 10.7])
+        (2.30, dict(look=(-1.0, 0.5), turn=-0.55, tilt=-0.06, browL=0.4, browR=0.4), 0.22),                    # signs on the left
+        (2.95, dict(look=(-0.2, 1.0), turn=-0.10, nod=-0.30, tilt=0.0, browL=0.7, browR=0.7), 0.24),           # ceiling
+        (3.60, dict(look=(1.0, 0.5), turn=0.55, nod=-0.05, tilt=0.06), 0.24),                                  # signs on the right
+        (4.20, dict(look=(0.3, 1.0), turn=0.15, nod=-0.30, squash=-0.5), 0.24),                                # ceiling, on his toes
+        (4.85, dict(look=(0.0, 0.0), turn=0.0, nod=0.0, tilt=0.12, squash=0.2, browL=0.9, browR=-0.35, slantL=-0.12, slantR=-0.10), 0.20),
+        (6.15, dict(handR=(5.0, 1.2), handL=(-5.0, 1.2), shoulders=1.1, tilt=0.16, lid=0.85, browL=0.8, browR=0.8, slantL=0.15, slantR=-0.15, look=(0.2, -0.1), propturn=0.45, squash=-0.4), 0.28),
+        (7.45, dict(handR=(3.6, 2.0), handL=(0.5, -4.9), shoulders=0.0, tilt=0.0, lid=1.0, slantL=0.0, slantR=0.0, browL=0.1, browR=0.1, propturn=0.0, squash=0.0), 0.30),
+        (9.62, dict(look=(1.0, -0.1), turn=0.50, tilt=0.07, lean=0.05), 0.20),                                 # only now: what has she got?
+        (9.95, dict(lid=1.25, browL=0.9, browR=0.9, squash=-0.6, nod=-0.08), 0.12)],
+        [(-3, "flat"), (2.95, "o"), (4.85, "smirk"), (6.2, "teeth"), (7.5, "flat"), (9.95, "o")],
+        [1.9, 3.3, 4.7, 7.3, 8.9])
 
     # Vesper is calm until she reads her own watch
     ves = PixelActor(ctx, "vesper", CAST["vesper"], Vector(M["CHAR_A4"]), 0.0)
     perform(ves, [
         (-3, dict(handR=(6.2, -3.4), look=(0.3, 0.0), lid=0.55, tilt=0.05, browL=0.0, browR=0.0), 0.1),
-        (clock - 0.2, dict(look=(-0.9, 0.5), turn=-0.28, lid=0.8), 0.25),
-        (avoided - 0.2, dict(look=(0.0, 0.0), turn=0.0, lid=0.6, tilt=-0.05), 0.35),
-        (time_ - 0.75, dict(handR=(4.3, 2.6), look=(1.0, -0.9), turn=0.38, tilt=0.12, nod=0.14, lid=0.75), 0.32),
-        (time_ + 0.45, dict(lid=1.30, browL=0.9, browR=0.9, squash=-0.9, nod=-0.05, shoulders=0.5), 0.10),
-        (leave - 0.45, dict(look=(-1.0, 0.1), turn=-0.42, lid=1.15, browL=0.35, browR=0.35, slantL=0.32, slantR=-0.32, sweat=1.0, squash=0.2), 0.18),
-        (leave + 0.25, dict(look=(0.0, 0.0), turn=0.0, handR=(4.9, 0.8), tilt=-0.07, shoulders=0.8), 0.22)],
-        [(-3, "small"), (time_ + 0.45, "o"), (leave - 0.40, "wobble"), (leave + 0.35, "frown")],
-        [1.0, 4.1, 6.3, 7.5, 10.3])
+        (4.95, dict(look=(-0.9, 0.5), turn=-0.28, lid=0.8), 0.25),
+        (6.6, dict(look=(0.0, 0.0), turn=0.0, lid=0.6, tilt=-0.05), 0.35),
+        (8.05, dict(look=(0.9, -1.0), turn=0.22, nod=0.10), 0.20),                                            # eyes find it first
+        (8.25, dict(handR=(4.9, 2.2), look=(1.0, -0.5), turn=0.34, tilt=0.10, nod=0.08, lid=0.8), 0.75),      # and follow it up
+        (9.40, dict(lid=1.30, browL=0.9, browR=0.9, squash=-0.9, nod=-0.05, shoulders=0.5), 0.10),
+        (10.20, dict(look=(-1.0, 0.1), turn=-0.42, lid=1.15, browL=0.35, browR=0.35, slantL=0.32, slantR=-0.32, sweat=1.0, squash=0.2), 0.18),
+        (10.75, dict(look=(0.0, 0.0), turn=0.0, tilt=-0.07, shoulders=0.8), 0.22)],
+        [(-3, "small"), (9.40, "o"), (10.20, "wobble"), (10.8, "frown")],
+        [1.0, 4.1, 6.4, 7.95])
 
     # Otis shows the tower, enjoys the joke and strolls off before the cut
     c = ctx.camera_at(12.0)
@@ -73,12 +74,12 @@ def direct(ctx):
     perform(ot, [
         (-3, dict(handR=(4.2, 1.5), look=(0.0, 0.0), browL=0.0, browR=0.0), 0.1),
         (so + 0.15, dict(nod=0.10, browL=0.5, browR=0.5, wiggle=0.6), 0.18),
-        (so + 1.2, dict(look=(-0.9, 1.0), turn=-0.35, nod=-0.26, tilt=-0.08, browL=0.9, browR=0.9, wiggle=0.0, lean=-0.03), 0.30),
-        (so + 2.0, dict(handL=(-7.0, 4.6), shoulders=0.5, squash=-0.5), 0.28),
+        (so + 0.75, dict(look=(-0.9, 1.0), turn=-0.35, nod=-0.26, tilt=-0.08, browL=0.9, browR=0.9, wiggle=0.0, lean=-0.03), 0.30),
+        (so + 2.2, dict(handL=(-7.0, 4.6), shoulders=0.5, squash=-0.5), 0.28),
         (tower + 0.1, dict(handL=(-6.4, 5.9)), 0.25),
         (right - 0.05, dict(look=(0.0, 0.0), turn=0.0, nod=0.06, tilt=0.10, handL=(0.5, -4.9), shoulders=0.0, browL=0.9, browR=-0.1, squash=0.0, wiggle=1.0), 0.25),
         (right + 0.45, dict(look=(0.9, 0.0), turn=0.45, tilt=0.0, browL=0.3, browR=0.3, wiggle=0.0, handR=(4.6, 2.2)), 0.25)],
-        [(-3, "small"), (so + 1.2, "o"), (tower - 0.2, "smile"), (right - 0.05, "grin")],
+        [(-3, "small"), (so + 0.75, "o"), (tower - 0.2, "smile"), (right - 0.05, "grin")],
         [11.5, 13.3, 15.0, 16.3],
         walk=dict(start=right + 0.55, steps=7, stride=0.27, beat=0.235))
     # he belongs to the second room only; he is never in view before the cut
@@ -90,12 +91,12 @@ def direct(ctx):
 
     lamp(ctx, "people_key", (-0.7, 7.9, 1.95), (0.45, 10.4, 1.35), 120, 0.9, (1.0, 0.90, 0.78), False)
     lamp(ctx, "people_key2", (0.9, 10.9, 2.1), (0.0, 13.2, 1.35), 115, 0.9, (1.0, 0.90, 0.78), False)
-    lamp(ctx, "people_rim", (1.5, 12.2, 2.6), (0.5, 10.4, 1.3), 46, 0.5, (0.62, 0.76, 1.0))
-    lamp(ctx, "people_rim2", (-1.2, 14.9, 2.6), (0.0, 13.2, 1.3), 46, 0.5, (0.62, 0.76, 1.0))
+    lamp(ctx, "people_rim", (1.5, 12.2, 2.6), (0.5, 10.4, 1.3), 30, 0.5, (0.62, 0.76, 1.0))
+    lamp(ctx, "people_rim2", (-1.2, 14.9, 2.6), (0.0, 13.2, 1.3), 30, 0.5, (0.62, 0.76, 1.0))
     lamp(ctx, "otis_key", (-2.9, 19.7, 1.9), p + Vector((0, 0, 1.25)), 135, 0.9, (1.0, 0.88, 0.74), False)
     lamp(ctx, "otis_rim", (0.9, 22.9, 2.9), p + Vector((0, 0, 1.2)), 70, 0.6, (0.60, 0.72, 1.0))
     # narrow strips high above: they only draw the long shiny lines on hats, hair and jackets
-    for n, loc, to, e in (("gloss_a", (-0.9, 9.2, 3.1), (0.5, 10.4, 1.5), 30), ("gloss_b", (0.7, 12.0, 3.1), (0.0, 13.2, 1.5), 30), ("gloss_c", (-2.3, 21.0, 3.3), p + Vector((0, 0, 1.5)), 34)):
+    for n, loc, to, e in (("gloss_a", (-0.9, 9.2, 3.1), (0.5, 10.4, 1.5), 15), ("gloss_b", (0.7, 12.0, 3.1), (0.0, 13.2, 1.5), 13), ("gloss_c", (-2.3, 21.0, 3.3), p + Vector((0, 0, 1.5)), 34)):
         o = lamp(ctx, n, loc, to, e, 1.3, (1.0, 0.96, 0.90))
         o.data.shape, o.data.size_y = "RECTANGLE", 0.10
     ctx.checks.append(checks)

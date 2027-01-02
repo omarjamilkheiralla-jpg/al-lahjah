@@ -94,7 +94,7 @@ def casino(ctx, k):
             x, y = -2.17, ya[1]
             put(ctx, k.machine("g_777", "reels_777", 1, 0, hero=True), "slot_machine", (x, y, 0), 90, "set1_machines")
             put(ctx, k.stool(), "stool", (x + 0.70, y, 0), 107, "set1_machines")
-            for i, stop in enumerate((0.55, 0.90, 1.30)):
+            for i, stop in enumerate((0.70, 1.15, 1.62)):
                 b = Build()
                 x0 = -0.228 + i * 0.154
                 b.drum(x0, x0 + 0.148, 0.18, k.art("reel_drum", 0.55, rough=0.3), i / 3 + 0.004, (i + 1) / 3 - 0.004)
@@ -691,11 +691,29 @@ def tower(ctx, k):
     # fourteen machines: 4 + 3 + 4 + 3
     looks = [("w_49", "reels_west", 0, 0), ("w_1849", "reels_west2", 4, 1), ("w_6", "reels_west", 1, 2), ("w_49", "reels_west2", 3, 1), ("w_6", "reels_west2", 2, 0), ("w_1849", "reels_west", 5, 2)]
     i = 0
+    loop = ctx.ep.get("loop")                             # the machine the camera dives into at the end: its reels start to turn
     for q, n in ((0, 4), (1, 3), (2, 4), (3, 3)):
         R = Matrix.Rotation(math.pi / 2 * q, 3, "Z")
         for j in range(n):
             p = R @ Vector(((j - (n - 1) / 2) * 0.74 - 0.03, -1.70, 0))
-            k.at(ctx, (CX + p.x, CY + p.y, 0.0125), 90 * q, looks[i % 6], "tower_machines", True, True)
+            if loop and i == 1:
+                put(ctx, k.machine(*looks[1], west=True, hero=True), "slot_machine", (CX + p.x, CY + p.y, 0.0125), 0, "tower_machines")
+                put(ctx, k.stool(True), "stool", (CX + p.x, CY + p.y - 0.70, 0.0125), 17, "tower_machines")
+                for c in range(3):
+                    b = Build()
+                    x0 = -0.228 + c * 0.154
+                    b.drum(x0, x0 + 0.148, 0.18, k.art("reel_drum", 0.55, rough=0.3), c / 3 + 0.004, (c + 1) / 3 - 0.004)
+                    o = put(ctx, b.mesh(f"loop_reel_{c}"), f"loop_reel_{c}", (CX + p.x, CY + p.y + 0.03, 1.0605), 0, "tower_machines", "free")
+                    o.rotation_mode = "XYZ"
+                    K = Keys(o, ctx.frames, f"loop_reel_{c}_spin")
+                    w0 = 2 * math.pi * (1.0 + 0.55 * c) * 1.35 / (0.70, 1.15, 1.62)[c]          # as fast as the first frame of the film
+                    a = (0.0, 2.1, 4.2)[c]
+                    for fr in range(ctx.frames):
+                        a += w0 * smooth(loop, loop + 0.8, fr / ctx.fps) / ctx.fps
+                        K.set("rotation_euler", fr, (a, 0, 0))
+                    K.write(1)
+            else:
+                k.at(ctx, (CX + p.x, CY + p.y, 0.0125), 90 * q, looks[i % 6], "tower_machines", True, True)
             i += 1
     for q in range(4):                                    # light that the tower itself throws
         p = Q(q) @ Vector((0, -2.1, 2.30))
@@ -767,8 +785,22 @@ def living_lights(ctx):
         K = Keys(o.data, n, o.name + "_up")
         e = o.data.energy
         for f in range(n):
-            K.set("energy", f, (e * smooth(at, at + 20, f),))
+            K.set("energy", f, (e * (0.30 * smooth(at, at + 20, f) + 0.85 * smooth(at + 0.9 * fps, at + 3.2 * fps, f)),))
         K.write(1)
+    # the pillar is the answer: everything round it steps back while it is named
+    dim = [o for o in ctx.collection("lights").objects if o.name.startswith(("sunset_key", "dusk_", "street_", "mountain_wash", "sign_light", "porch_light", "lantern_light", "tower_uplight", "mine_light"))]
+    for o in dim:
+        K, e = Keys(o.data, n, o.name + "_dim"), o.data.energy
+        for f in range(n):
+            K.set("energy", f, (e * (1 - 0.52 * smooth(at + 2.2 * fps, at + 3.5 * fps, f) * (1 - smooth(at + 5.4 * fps, at + 6.3 * fps, f))),))
+        K.write(1)
+    m = next(m for m in bpy.data.materials if m.name.startswith("art_sky_dusk"))
+    node = next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED")
+    i = next(a for a, s in enumerate(node.inputs) if s.name == "Emission Strength")
+    K, e = Keys(m.node_tree, n, "sky_dim"), node.inputs[i].default_value
+    for f in range(n):
+        K.set(f'nodes["{node.name}"].inputs[{i}].default_value', f, (e * (1 - 0.45 * smooth(at + 2.2 * fps, at + 3.5 * fps, f)),))
+    K.write(1)
 
 
 # ------------------------------------------------------------------ where the 2D people can stand

@@ -22,6 +22,7 @@ p.add_argument("--no-qa", action="store_true")
 p.add_argument("--no-render", action="store_true")
 p.add_argument("--save", action="store_true")
 p.add_argument("--gpu", action="store_true")
+p.add_argument("--rest", type=float, default=0.0, help="seconds to wait after every frame, to keep a laptop cool")
 p.add_argument("--probe", help="python file to run on the built scene instead of rendering")
 p.add_argument("--force", action="store_true")
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -67,6 +68,7 @@ ctx.events.sort(key=lambda e: e["t"])
 json.dump(dict(id=ep["id"], fps=ctx.fps, length=ep["length"], events=ctx.events), open(os.path.join(out, "events.json"), "w"), indent=1)
 ctx.log("path", {k: [tuple(round(c, 2) for c in v[i]) for i in range(0, len(v), 10)] for k, v in ctx.sim.items()})
 cam = bpy.context.scene.camera
+render.setup(ctx, a.quality, "GPU" if a.gpu else "CPU")      # first the picture format, then anything measured in pixels
 if any(n.startswith("CHAR_") for n in ctx.marks):       # for the editor: where each place for a person is in the picture, frame by frame
     from bpy_extras.object_utils import world_to_camera_view
     from mathutils import Vector
@@ -79,11 +81,23 @@ if any(n.startswith("CHAR_") for n in ctx.marks):       # for the editor: where 
                 a_, b_ = (world_to_camera_view(bpy.context.scene, cam, Vector(p) + Vector((0, 0, h))) for h in (0, 1.7))
                 if a_.z > 0.2 and -0.3 < a_.x < 1.3:
                     row["places"][n] = {"feet_px": [round(a_.x * 1080, 1), round((1 - a_.y) * 1920, 1)], "head_px": [round(b_.x * 1080, 1), round((1 - b_.y) * 1920, 1)], "distance_m": round(a_.z, 3)}
+        if getattr(ctx, "people", None):                 # true bounds of what captions must not cover
+            row["keep_clear"] = {}
+            things = {n: [o for k, o in a.parts.items() if k == "head"] for n, a in ctx.people.items()}
+            things["watch"] = [ctx.people["vesper"].parts["prop"]] if "vesper" in ctx.people else []
+            boxes = {n: [o.matrix_world @ Vector(c) for o in os_ for c in o.bound_box] for n, os_ in things.items()}
+            if ctx.ep["id"] == "casino_clock_tower":
+                boxes["clock"] = [Vector((x, 24.3, z)) for x in (-0.8, 0.8) for z in (5.43, 7.05)]
+            for n, pts in boxes.items():
+                u = [world_to_camera_view(bpy.context.scene, cam, p) for p in pts]
+                if all(q.z > 0.1 for q in u):
+                    x0, x1, y0, y1 = (f(v) for v, f in (([q.x for q in u], min), ([q.x for q in u], max), ([1 - q.y for q in u], min), ([1 - q.y for q in u], max)))
+                    if x1 > 0 and x0 < 1 and y1 > 0 and y0 < 1:
+                        row["keep_clear"][n] = [round(x0 * 1080), round(y0 * 1920), round(x1 * 1080), round(y1 * 1920)]
         rows.append(row)
     json.dump({"picture": [1080, 1920], "person_height_m": 1.7, "sensor_height_mm": 36, "frames": rows}, open(os.path.join(out, "tracking.json"), "w"), separators=(",", ":"))
     bpy.context.scene.frame_set(1)
 ctx.log("motion", round(time.time() - t0, 1), "s")
-render.setup(ctx, a.quality, "GPU" if a.gpu else "CPU")
 if a.save:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.abspath(out), ep["id"] + ".blend"), compress=True)
 ok = True
@@ -99,5 +113,5 @@ elif not a.no_render:
     if a.range:
         lo, hi = a.range.split("-")
         which = list(range(int(lo), int(hi) + 1))
-    render.frames(ctx, os.path.abspath(os.path.join(out, "frames_" + a.quality)), which)
+    render.frames(ctx, os.path.abspath(os.path.join(out, "frames_" + a.quality)), which, a.rest)
 ctx.log("done", round(time.time() - t0, 1), "s")
