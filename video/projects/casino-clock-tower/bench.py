@@ -16,3 +16,4 @@ for q in os.environ.get("UT_BENCH", "motion,preview,hd,final").split(","):
         bpy.ops.render.render(write_still=True)
         t.append(round(time.time() - t1, 1))
     print("[UT] BENCH", q, sc.render.resolution_x, "x", sc.render.resolution_y, config.QUALITY[q]["samples"], "samples: warm-up", t[0], "then", t[1:], "s", flush=True)
+print("[UT] EEVEE or Cycles ran on:", render.card() if os.environ.get("UT_ENGINE") == "eevee" else "see GPU line", flush=True)

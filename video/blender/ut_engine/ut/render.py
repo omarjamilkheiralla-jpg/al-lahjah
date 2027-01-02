@@ -42,11 +42,6 @@ def setup(ctx, quality, device="CPU", blur=0.35):
 
 def eevee(ctx, sc, quality):
     """Blender's fast renderer: works through the normal graphics driver, for cards Cycles can not use. Same scene, slightly simpler light."""
-    import gpu as g
-    name = g.platform.renderer_get()
-    print("[UT] GPU for EEVEE:", name, "|", g.platform.version_get(), flush=True)
-    if os.environ.get("UT_REQUIRE_GPU") and any(w in name for w in ("Basic Render", "llvmpipe", "SwiftShader")):
-        os._exit(7)
     sc.render.engine = "BLENDER_EEVEE_NEXT"
     e = sc.eevee
     want = dict(taa_render_samples=dict(layout=8, motion=16, draft=16, final=64).get(quality, 32), use_raytracing=True, use_shadows=True, shadow_ray_count=2, shadow_step_count=6, shadow_resolution_scale=1.0,
@@ -84,6 +79,15 @@ def gpu(sc):
     print("[UT] no GPU found", "" if os.environ.get("UT_REQUIRE_GPU") else "using the processor", flush=True)
     if os.environ.get("UT_REQUIRE_GPU"):                  # never heat a laptop with a processor render
         os._exit(7)
+
+
+def card():
+    """Name of the card that draws; only known after the first picture, and not always without a window."""
+    try:
+        import gpu as g
+        return g.platform.renderer_get()
+    except SystemError:
+        return "not told in the background"
 
 
 def frames(ctx, folder, which=None, rest=0.0):
