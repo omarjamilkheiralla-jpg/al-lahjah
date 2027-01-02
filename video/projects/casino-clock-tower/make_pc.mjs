@@ -40,7 +40,7 @@ function run(exe, args, name) {
   return new Promise(done => {
     const c = spawn(exe, ["-b", "--factory-startup", "-P", ...args], { cwd: engine, windowsHide: true, env: { ...process.env, UT_REQUIRE_GPU: process.env.UT_ALLOW_CPU ? "" : "1", UT_ENGINE: stamp.includes("-eevee") ? "eevee" : "", UT_BENCH: process.env.UT_BENCH || (stamp.includes("-eevee") ? "motion,hd,final" : "motion,preview,hd,final") } });
     const log = fs.createWriteStream(path.join(work, name + ".log")); let last = Date.now();
-    const see = b => { log.write(b); last = Date.now(); for (const l of b.toString().split("\n")) if (/^\[UT\] (GPU|no GPU|EEVEE|BENCH|cast|done|checks)|Error|error:|Traceback/.test(l)) say(l.trim().slice(0, 300)); };
+    const see = b => { log.write(b); last = Date.now(); for (const l of b.toString().split("\n")) if (!/Shadow buffer/.test(l) && /^\[UT\] (GPU|no GPU|EEVEE|BENCH|cast|done|checks)|Error|error:|Traceback/.test(l)) say(l.trim().slice(0, 300)); };
     c.stdout.on("data", see); c.stderr.on("data", see);
     const iv = setInterval(() => { if (!test) say(`frames ready: ${count(path.join(work, "frames_" + quality))} of 750, memory free ${(os.freemem() / 2 ** 30).toFixed(1)} GB`); tell(); if (Date.now() - last > 20 * 60e3) { say("nothing happened for 20 min, stopping it"); process.platform === "win32" ? spawnSync("taskkill", ["/PID", String(c.pid), "/T", "/F"]) : c.kill("SIGKILL"); } }, 120e3);
     c.on("error", e => { say("Error " + e.message); clearInterval(iv); done(1); });
