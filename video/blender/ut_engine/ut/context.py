@@ -19,6 +19,7 @@ class Context:
         self.sim = {}            # simulated props
         self.floor_z = 0.0
         self.camera = None
+        self.checks = []         # extra rules a set brings along: function(ctx, rule)
         self.start_of = {}
 
     def path(self, name):

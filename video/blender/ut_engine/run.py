@@ -64,6 +64,22 @@ camera.build(ctx, ep["camera"])
 ctx.events.sort(key=lambda e: e["t"])
 json.dump(dict(id=ep["id"], fps=ctx.fps, length=ep["length"], events=ctx.events), open(os.path.join(out, "events.json"), "w"), indent=1)
 ctx.log("path", {k: [tuple(round(c, 2) for c in v[i]) for i in range(0, len(v), 10)] for k, v in ctx.sim.items()})
+cam = bpy.context.scene.camera
+if any(n.startswith("CHAR_") for n in ctx.marks):       # for the editor: where each place for a person is in the picture, frame by frame
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+    rows = []
+    for f in range(1, ctx.frames + 1):
+        bpy.context.scene.frame_set(f)
+        row = {"frame": f, "camera": [round(c, 4) for c in cam.matrix_world.translation], "rotation_euler_deg": [round(c * 57.29578, 3) for c in cam.matrix_world.to_euler()], "lens_mm": round(cam.data.lens, 2), "focus_m": round(cam.data.dof.focus_distance, 3), "places": {}}
+        for n, p in ctx.marks.items():
+            if n.startswith("CHAR_"):
+                a_, b_ = (world_to_camera_view(bpy.context.scene, cam, Vector(p) + Vector((0, 0, h))) for h in (0, 1.7))
+                if a_.z > 0.2 and -0.3 < a_.x < 1.3:
+                    row["places"][n] = {"feet_px": [round(a_.x * 1080, 1), round((1 - a_.y) * 1920, 1)], "head_px": [round(b_.x * 1080, 1), round((1 - b_.y) * 1920, 1)], "distance_m": round(a_.z, 3)}
+        rows.append(row)
+    json.dump({"picture": [1080, 1920], "person_height_m": 1.7, "sensor_height_mm": 36, "frames": rows}, open(os.path.join(out, "tracking.json"), "w"), separators=(",", ":"))
+    bpy.context.scene.frame_set(1)
 ctx.log("motion", round(time.time() - t0, 1), "s")
 render.setup(ctx, a.quality, "GPU" if a.gpu else "CPU")
 if a.save:

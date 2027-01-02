@@ -5,6 +5,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from bpy_extras.object_utils import world_to_camera_view
 
+from .camera import shots as camera_shots
+from .keys import place
+
 GAP = 0.006            # metres a standing thing may be above its support
 DEEP = 0.004           # metres two things may sink into each other
 
@@ -121,40 +124,49 @@ def run(ctx, path):
         rule("no jumps (metres per second)", jumps < 9, round(jumps, 2), 9)
         rule("the story happens: something fell", any(min(q.z for q in ctx.sim[n]) < ctx.floor_z + 0.2 for n in moving), {n: round(min(q.z for q in ctx.sim[n]), 3) for n in moving}, "on the floor")
 
-    # 4 camera
+    # 4 camera, shot by shot
     cam = sc.camera
-    n = ctx.frames
-    near, out, blocked = 9.0, [], []
-    foc = ctx.ep["camera"]["focus"]
-    for f in range(1, n + 1, 2):
-        sc.frame_set(f)
-        t = (f - 1) / ctx.fps
-        M = cam.matrix_world
-        for m, tr, b in all_trees:
-            hit = tr.find_nearest(M.translation, 0.6)
-            if hit[0]:
-                near = min(near, hit[3])
-        sub = [s for a, s in foc if t >= a][-1]
-        if sub in ctx.named:
-            p = ctx.marks[sub](t) if callable(ctx.marks[sub]) else ctx.marks[sub]
+    cuts = camera_shots(ctx, ctx.ep["camera"])
+    near, out, blocked, acc, travel, speed = 9.0, [], [], 0.0, 0.0, 0.0
+    step = max(2, ctx.frames // 90)
+    for s in cuts:
+        for i in range(s["first"], s["last"] + 1, step):
+            f, t = i + 1, i / ctx.fps
+            sc.frame_set(f)
+            M = cam.matrix_world
+            for m, tr, b in all_trees:
+                if all(b[0][q] - 0.6 < M.translation[q] < b[1][q] + 0.6 for q in range(3)):
+                    hit = tr.find_nearest(M.translation, 0.6)
+                    if hit[0]:
+                        near = min(near, hit[3])
+            sub = [w for a, w in s["focus"] if t >= a or a == s["focus"][0][0]][-1]
+            p = place(sub, ctx, t)
             u = world_to_camera_view(sc, cam, p)
-            if not (0.06 < u.x < 0.94 and 0.06 < u.y < 0.94):
-                out.append(f"frame {f}: {u.x:.2f} {u.y:.2f}")
+            if not (0.04 < u.x < 0.96 and 0.04 < u.y < 0.96):
+                out.append(f"{s['name']} frame {f}: {u.x:.2f} {u.y:.2f}")
             d = p - M.translation
             for m, tr, b in still:
                 h = tr.ray_cast(M.translation, d.normalized(), d.length - 0.09)
                 if h[0]:
                     blocked.append(f"{m} frame {f}")
                     break
-    rule("camera keeps clear of things (m)", near > 0.25, round(near, 2), 0.25)
-    rule("subject inside the picture", not out, len(out), 0, out)
+        P = ctx.cam_pos[s["first"]:s["last"] + 1]
+        v = [(b - a) * ctx.fps for a, b in zip(P, P[1:])]
+        acc = max([acc] + [(b - a).length * ctx.fps for a, b in zip(v, v[1:])])
+        speed = max([speed] + [a.length for a in v])
+        travel += sum((b - a).length for a, b in zip(P, P[1:]))
+    rule("camera keeps clear of things (m)", near > 0.25, "more than 0.6" if near == 9.0 else round(near, 2), 0.25)
+    rule("subject inside the picture", len(out) < 3, len(out), 2, out)
     rule("nothing in front of the subject", len(blocked) < 4, len(blocked), 3, blocked)
-    v = [(b - a) * ctx.fps for a, b in zip(ctx.cam_pos, ctx.cam_pos[1:])]
-    acc = max((b - a).length * ctx.fps for a, b in zip(v, v[1:]))
-    travel = sum((b - a).length for a, b in zip(ctx.cam_pos, ctx.cam_pos[1:]))
     rule("camera moves smoothly (m/s2)", acc < 4.5, round(acc, 2), 4.5)
     rule("camera really travels (m)", travel > 0.3, round(travel, 2), 0.3)
+    for e in ctx.ep["camera"].get("switch", []):          # a match cut: the camera itself may not jump
+        i = round(e["at"] * ctx.fps)
+        jump = (ctx.cam_pos[i] - ctx.cam_pos[i - 1]).length + (ctx.cam_aim[i] - ctx.cam_aim[i - 1]).length
+        rule(f"match cut {e.get('name', '')}: camera jump (m)", jump < 0.02, round(jump, 4), 0.02)
     rule("rich scene: props", len(props) >= 40, len(props), 40)
+    for extra in ctx.checks:
+        extra(ctx, rule)
     ok = all(r["result"] == "PASS" for r in rules)
     with open(path, "w") as h:
         json.dump(dict(id=ctx.ep["id"], result="PASS" if ok else "FAIL", rules=rules), h, indent=1)

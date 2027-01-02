@@ -16,6 +16,8 @@ Metres, seconds, Z up, 30 fps, 1080x1920. +X is right, the camera stands at -Y a
 | `length`, `fps`, `exposure` | seconds, pictures per second, brightness in stops |
 | `set` | file in `sets/` |
 | `camera.path`, `camera.aim` | `[[second, [x, y, z]], ...]`: where the camera is and what it looks at. The engine smooths both |
+| `camera.shots` | several shots instead of one: each has `name`, `from`, `to` and its own `path`, `aim`, `focus`, `lens`. The picture cuts between them |
+| `camera.switch` | `{"at": second, "hide": [collections], "show": [collections]}`: a change exactly on a frame, for match cuts |
 | `camera.focus` | `[[second, "prop name"], ...]` |
 | `camera.lens`, `fstop`, `soft`, `aim_soft` | mm, blur (small = more), how quickly it follows (small = softer) |
 | `physics.bodies` | moving props: `prop`, `mass` kg, `friction`, `bounce` 0..1, `shape: "SPHERE"` for round things, `start.velocity` m/s |

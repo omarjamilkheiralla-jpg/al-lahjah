@@ -306,3 +306,99 @@ def canvas(name, path):
     out = n.new("ShaderNodeOutputMaterial")
     l.new(bs.outputs[0], out.inputs[0])
     return m
+
+
+def art(name, glow=0.0, rough=0.35, tile=None, coat=0.0, bump=0.0, tint=(1, 1, 1), dark=False):
+    """Our own printed or back-lit graphic. glow = own light. tile = metres one picture covers (UVs in metres); none = picture fills the card."""
+    key = ("art", name, glow, rough, tile, coat, bump, tint, dark)
+    if key in _cache:
+        return _cache[key]
+    m, n, l = _new("art_" + name.split("/")[-1])
+    bs, out, im, uv = (n.new("ShaderNode" + k) for k in ("BsdfPrincipled", "OutputMaterial", "TexImage", "TexCoord"))
+    l.new(bs.outputs[0], out.inputs[0])
+    im.image = _image(config.art_path(name))
+    im.extension = "REPEAT"
+    mp = n.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1 / tile,) * 3 if tile else (1, 1, 1)
+    l.new(uv.outputs["UV"], mp.inputs[0])
+    l.new(mp.outputs[0], im.inputs[0])
+    mul = n.new("ShaderNodeMix")
+    mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
+    mul.inputs[0].default_value = 1
+    mul.inputs[7].default_value = (*tint, 1)
+    l.new(im.outputs[0], mul.inputs[6])
+    if dark:                                             # a backdrop: only its own light, no spots from lamps on it
+        bs.inputs["Base Color"].default_value = (0, 0, 0, 1)
+        bs.inputs["Specular IOR Level"].default_value = 0
+    else:
+        l.new(mul.outputs[2], bs.inputs["Base Color"])
+    bs.inputs["Roughness"].default_value = rough
+    bs.inputs["Coat Weight"].default_value = coat
+    bs.inputs["Coat Roughness"].default_value = 0.06
+    if glow:
+        l.new(mul.outputs[2], bs.inputs["Emission Color"])
+        bs.inputs["Emission Strength"].default_value = glow
+        m.cycles.emission_sampling = "NONE"              # many small screens: they shine, the lamps do the lighting
+    if bump:
+        ns = n.new("ShaderNodeTexNoise")
+        ns.inputs["Scale"].default_value = 260
+        l.new(uv.outputs["UV"], ns.inputs["Vector"])
+        bp = n.new("ShaderNodeBump")
+        bp.inputs["Strength"].default_value = bump
+        bp.inputs["Distance"].default_value = 0.004
+        l.new(ns.outputs["Fac"], bp.inputs["Height"])
+        l.new(bp.outputs[0], bs.inputs["Normal"])
+    _cache[key] = m
+    return m
+
+
+def brushed(name, color, rough=0.3):
+    """Brushed metal: fine lines along the piece, darker in worn places."""
+    key = ("brushed", name, color, rough)
+    if key in _cache:
+        return _cache[key]
+    m, n, l = _new(name)
+    bs, out, tc, mp, fine, wear, cr, rr, bp = (n.new("ShaderNode" + k) for k in ("BsdfPrincipled", "OutputMaterial", "TexCoord", "Mapping", "TexNoise", "TexNoise", "ValToRGB", "MapRange", "Bump"))
+    l.new(bs.outputs[0], out.inputs[0])
+    l.new(tc.outputs["UV"], mp.inputs[0])
+    mp.inputs["Scale"].default_value = (6, 420, 6)
+    l.new(mp.outputs[0], fine.inputs["Vector"])
+    fine.inputs["Scale"].default_value = 1
+    fine.inputs["Detail"].default_value = 3
+    l.new(tc.outputs["Object"], wear.inputs["Vector"])
+    wear.inputs["Scale"].default_value = 5
+    wear.inputs["Detail"].default_value = 7
+    cr.color_ramp.elements[0].position, cr.color_ramp.elements[1].position = 0.34, 0.66
+    cr.color_ramp.elements[0].color = (*[c * 0.55 for c in color], 1)
+    cr.color_ramp.elements[1].color = (*color, 1)
+    l.new(wear.outputs["Fac"], cr.inputs[0])
+    l.new(cr.outputs[0], bs.inputs["Base Color"])
+    bs.inputs["Metallic"].default_value = 1
+    l.new(fine.outputs["Fac"], rr.inputs[0])
+    rr.inputs[3].default_value, rr.inputs[4].default_value = rough * 0.75, rough * 1.35
+    l.new(rr.outputs[0], bs.inputs["Roughness"])
+    bp.inputs["Strength"].default_value = 0.10
+    bp.inputs["Distance"].default_value = 0.0008
+    l.new(fine.outputs["Fac"], bp.inputs["Height"])
+    l.new(bp.outputs[0], bs.inputs["Normal"])
+    _cache[key] = m
+    return m
+
+
+def lamp(name, color, strength):
+    """Glass of a bulb or shade that is switched on. Shines to the eye; the light in the room comes from real lamps beside it."""
+    key = ("lamp", name, color, strength)
+    if key not in _cache:
+        m, n, l = _new(name)
+        e, o = n.new("ShaderNodeEmission"), n.new("ShaderNodeOutputMaterial")
+        w = n.new("ShaderNodeLayerWeight")
+        r = n.new("ShaderNodeValToRGB")
+        r.color_ramp.elements[0].color = (*[min(1, c * 1.10 + 0.03) for c in color], 1)
+        r.color_ramp.elements[1].color = (*[c * 0.5 for c in color], 1)
+        l.new(w.outputs["Facing"], r.inputs[0])
+        l.new(r.outputs[0], e.inputs[0])
+        e.inputs[1].default_value = strength
+        l.new(e.outputs[0], o.inputs[0])
+        m.cycles.emission_sampling = "NONE"
+        _cache[key] = m
+    return _cache[key]

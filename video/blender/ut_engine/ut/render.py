@@ -17,7 +17,7 @@ def setup(ctx, quality, device="CPU", blur=0.35):
     c.samples, c.adaptive_threshold, c.use_adaptive_sampling = q["samples"], q["noise"], True
     c.adaptive_min_samples = min(8, q["samples"])
     c.max_bounces = q["bounces"]
-    c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = min(3, q["bounces"]), 2, 4, 24 if ctx.actors else 8
+    c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = min(3, q["bounces"]), 3, 4, 24 if ctx.actors else 8
     c.caustics_reflective = c.caustics_refractive = False
     c.sample_clamp_indirect = 4
     c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
@@ -27,6 +27,7 @@ def setup(ctx, quality, device="CPU", blur=0.35):
     r.use_persistent_data = True
     r.use_motion_blur = blur > 0 and quality in ("review", "preview", "hd", "final")
     r.motion_blur_shutter = blur
+    r.motion_blur_position = "START"                        # opens on the frame, so a cut stays clean
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
     sc.view_settings.exposure = ctx.ep.get("exposure", 0.0)

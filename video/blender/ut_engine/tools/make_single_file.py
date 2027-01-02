@@ -1,23 +1,37 @@
-"""Joins the environment part of the engine and one set into a single file: python3 tools/make_single_file.py > environment.py"""
+"""Joins the environment part of the engine and one set into a single file: python3 tools/make_single_file.py [episode] > file.py"""
 import ast
 import json
 import re
+import sys
 
-HEAD = '''"""environment.py: an antique shop in the late afternoon, as one file for Blender 4.3.2. No add-ons.
+TEXT = {
+    "antique_shop_five_seconds": ("""environment.py: an antique shop in the late afternoon, as one file for Blender 4.3.2. No add-ons.
 
 A real 3D room in metres: furniture, shelves of goods, sun through the windows, drifting dust, a tracking camera with depth of field,
-and a five second physics scene (an apple rolls along the counter and knocks a brass vase off the end).
+and a five second physics scene (an apple rolls along the counter and knocks a brass vase off the end).""", "environment.py", "shop.blend", "about 100 MB", ["sets/antique_shop.py"], "+X along the counter, +Y towards the back wall, Z up. The camera stands at -Y."),
+    "casino_clock_tower": ("""casino_clock_tower.py: two connected casino rooms, as one file for Blender 4.3.2. No add-ons.
 
-IN BLENDER       Scripting tab > Open > environment.py > Run Script. It builds in its own new scene and leaves your other scenes alone. Space plays it.
-COMMAND LINE     blender -b --factory-startup -P environment.py -- --save shop.blend
-                 blender -b --factory-startup -P environment.py -- --render final --out frames [--frames 1,75,150] [--gpu]
+Set 1: a classic casino floor, numbers everywhere, no clocks, no daylight. Set 2: a Western slot room, 14 machines round a brick pillar
+inside a 9.144 m (30 ft) four-sided Victorian clock tower. 25 s, 30 fps, 1080 x 1920. Timeline markers: AISLE 0 s, TOWER_TILT 11 s, CUTAWAY 18 s.
+Collections: set1_*, set2_*, tower_brick_core, tower_shell, tower_shell_cut, tower_machines, tower_cut_light, character_guides
+(CHAR_A1 to CHAR_B4: wire cards, 1.7 m, that never render; put the 2D people where they stand).""", "casino_clock_tower.py", "casino.blend", "about 60 MB", ["sets/casino_kit.py", "sets/casino_two_rooms.py"], "+Y down the aisle, X = 0 is its middle, Z up. Metres."),
+}
+NAME = sys.argv[1] if len(sys.argv) > 1 else "antique_shop_five_seconds"
+ABOUT, FILE, BLEND, SIZE, SETS, AXES = TEXT[NAME]
+
+HEAD = '''"""@ABOUT@
+
+IN BLENDER       Scripting tab > Open > @FILE@ > Run Script. It builds in its own new scene and leaves your other scenes alone. Space plays it.
+COMMAND LINE     blender -b --factory-startup -P @FILE@ -- --save @BLEND@
+                 blender -b --factory-startup -P @FILE@ -- --render final --out frames [--frames 1,75,150] [--gpu]
                  --render takes: layout, draft, review, preview (576x1024), hd (720x1280), final (1080x1920)
+                 --report qa_report.json writes the result of the checks. --pack puts all pictures inside the saved .blend.
 
 MODELS, TEXTURES (CC0, Poly Haven) are looked for in this order: --assets DIR or the variable UT_ASSETS, video/public next to this file's
-repository, then a folder "ut_assets" in the home folder. What is missing is downloaded there once (about 100 MB).
+repository, then a folder "ut_assets" in the home folder. What is missing is downloaded there once (@SIZE@).
 
-TO CHANGE IT     EPISODE (just below) holds camera, focus and physics. build_set() near the end holds the room and every object in it.
-Axes: +X along the counter, +Y towards the back wall, Z up. The camera stands at -Y.
+TO CHANGE IT     EPISODE (just below) holds camera and focus. build_set() near the end holds the rooms and every object in them.
+Axes: @AXES@
 
 Made from video/blender/ut_engine by tools/make_single_file.py. Change the engine there, or edit this copy freely.
 """
@@ -32,7 +46,7 @@ import bmesh
 import bpy
 import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 '''
@@ -103,7 +117,7 @@ def need_model(asset_id):
 MAIN = '''
 def main():
     # its own scene: nothing of yours is deleted
-    scene = bpy.data.scenes.new("Antique shop")
+    scene = bpy.data.scenes.new(EPISODE["id"])
     bpy.context.window.scene = scene
     ctx = Context(EPISODE)
     scene.render.fps, scene.frame_start, scene.frame_end = ctx.fps, 1, ctx.frames
@@ -111,7 +125,8 @@ def main():
     ctx.log("room ready:", len(ctx.props), "objects")
     camera_prepare(ctx, EPISODE["camera"])
     ctx.freeze_marks()
-    simulate(ctx, EPISODE["physics"])
+    if EPISODE.get("physics"):
+        simulate(ctx, EPISODE["physics"])
     camera_build(ctx, EPISODE["camera"])
     ctx.events.sort(key=lambda e: e["t"])
     scene["events"] = json.dumps(ctx.events)              # when things hit, for the sound
@@ -121,6 +136,8 @@ def main():
     ctx.log("CHECKS", "PASS" if ok else "FAIL")
     scene.frame_set(1)
     if OPTIONS.get("save"):
+        if OPTIONS.get("pack"):
+            bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OPTIONS["save"]), compress=True)
     if OPTIONS.get("render"):
         which = [int(f) for f in OPTIONS["frames"].split(",")] if OPTIONS.get("frames") else None
@@ -156,17 +173,19 @@ def title(t):
     return f"\n\n# {'-' * 20} {t}\n"
 
 
-ep = json.load(open("episodes/antique_shop_five_seconds/episode.json"))
-ep = {k: ep[k] for k in ("id", "fps", "length", "exposure", "camera", "physics")}
+ep = json.load(open(f"episodes/{NAME}/episode.json"))
+ep = {k: ep[k] for k in ("id", "fps", "length", "exposure", "camera", "physics") if k in ep}
 text = json.dumps(ep, indent=1)
 text = re.sub(r"\[\s+([-\d.]+),\s+([-\d.]+),\s+([-\d.]+)\s+\]", r"[\1, \2, \3]", text)
 text = re.sub(r"\[\s+([\d.]+),\s+(\[[^\]]*\]|\"\w+\")\s+\]", r"[\1, \2]", text)
 code = title("settings") + "EPISODE = " + text + "\n" + pick("ut/config.py", {"QUALITY", "srgb"})
 code += title("assets on disk") + FETCH
 code += title("maths and keys") + pick("ut/mathx.py", {"clamp", "mix", "smoother", "track", "Spring"}) + pick("ut/keys.py")
-code += title("materials") + pick("ut/materials.py", skip={"toon", "flat", "ink", "light"})
+code += title("materials") + pick("ut/materials.py", skip={"toon", "flat", "ink", "light"} | ({"art", "brushed", "lamp"} if "casino" not in NAME else set()))
 code += title("objects") + pick("ut/assets.py")
-code += title("room and light") + pick("ut/world.py", skip={"bulb"})
+code += title("room and light") + pick("ut/world.py", skip={"bulb"} if "casino" not in NAME else ())
+if "casino" in NAME:
+    code += title("modelling kit") + pick("ut/build.py")
 code += title("shared state") + pick("ut/context.py")
 code += title("physics") + pick("ut/physics.py")
 code += title("camera") + pick("ut/camera.py").replace("def prepare(", "def camera_prepare(").replace("def build(", "def camera_build(")
@@ -175,11 +194,14 @@ code += title("checks") + pick("ut/qa.py").replace("def run(ctx, path):", "def c
         json.dump(''', '''    if path:
         with open(path, "w") as h:
             json.dump(''')
-code += title("the antique shop") + pick("sets/antique_shop.py").replace("def build(", "def build_set(")
+code = code.replace("camera_shots(", "shots(")
+for q in SETS:
+    code += title("the set: " + q.split("/")[-1]) + pick(q).replace("def build(ctx):", "def build_set(ctx):")
 for m in ("config", "materials", "world"):
     code = re.sub(rf"(?<![\w.\"])(?<!context\.)(?<!scene\.){m}\.(?=[A-Za-z_])", "", code)
 code = code.replace('''    path = os.path.join(folder, next(f for f in sorted(os.listdir(folder)) if f.endswith((".gltf", ".glb"))))
 ''', "    path = need_model(asset_id)\n").replace("    folder = os.path.join(MODELS, asset_id)\n", "")
+code = code.replace("_image(art_path(name))", '_image(need(f"ut_art/{name}.jpg"))')
 code = re.sub(r"    folder = os\.path\.join\(TEXTURES, tex\)\n    files = .*\n", '    files = {k: need(f"ph_tex/{tex}/{tex}_{k}_1k.jpg") for k in ("diff", "nor", "rough")}\n', code)
 code = code.replace('os.path.join(SKIES, name + "_1k.hdr")', 'need(f"ph_sky/{name}_1k.hdr")').replace('os.path.join(SKIES, sky_id + "_1k.hdr")', 'need(f"ph_sky/{sky_id}_1k.hdr")')
 code = code.replace("MODELS, TEXTURES, SKIES = (os.path.join(ASSETS, n) for n in (\"ph_models\", \"ph_tex\", \"ph_sky\"))\n", "")
@@ -192,4 +214,4 @@ code = code.replace('''        c = bpy.data.collections.get(name)
             c = self.groups[name] = bpy.data.collections.new(name)
 ''').replace("        self.events = []", "        self.groups = {}\n        self.events = []")
 code = re.sub(r"(?m)^ +(from \.\S* import .*|import random)\n", "", code)
-print(re.sub(r"\n{4,}", "\n\n\n", HEAD + code + MAIN).rstrip())
+print(re.sub(r"\n{4,}", "\n\n\n", HEAD.replace("@ABOUT@", ABOUT).replace("@FILE@", FILE).replace("@BLEND@", BLEND).replace("@SIZE@", SIZE).replace("@AXES@", AXES) + code + MAIN).rstrip())

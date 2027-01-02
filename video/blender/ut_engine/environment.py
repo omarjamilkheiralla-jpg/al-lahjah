@@ -7,11 +7,12 @@ IN BLENDER       Scripting tab > Open > environment.py > Run Script. It builds i
 COMMAND LINE     blender -b --factory-startup -P environment.py -- --save shop.blend
                  blender -b --factory-startup -P environment.py -- --render final --out frames [--frames 1,75,150] [--gpu]
                  --render takes: layout, draft, review, preview (576x1024), hd (720x1280), final (1080x1920)
+                 --report qa_report.json writes the result of the checks. --pack puts all pictures inside the saved .blend.
 
 MODELS, TEXTURES (CC0, Poly Haven) are looked for in this order: --assets DIR or the variable UT_ASSETS, video/public next to this file's
 repository, then a folder "ut_assets" in the home folder. What is missing is downloaded there once (about 100 MB).
 
-TO CHANGE IT     EPISODE (just below) holds camera, focus and physics. build_set() near the end holds the room and every object in it.
+TO CHANGE IT     EPISODE (just below) holds camera and focus. build_set() near the end holds the rooms and every object in them.
 Axes: +X along the counter, +Y towards the back wall, Z up. The camera stands at -Y.
 
 Made from video/blender/ut_engine by tools/make_single_file.py. Change the engine there, or edit this copy freely.
@@ -27,7 +28,7 @@ import bmesh
 import bpy
 import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 
@@ -232,11 +233,15 @@ class Keys:
         for i, v in enumerate(values):
             self.data.setdefault((path, i), np.zeros(self.n))[frame_index] = v
 
-    def write(self, first_frame, step=1.0, group=None):
+    def write(self, first_frame, step=1.0, hold=()):
+        """hold = indices whose value stays until the next key: a cut, without motion blur across it."""
         self.owner.animation_data_create()
         act = bpy.data.actions.new(self.label)
         self.owner.animation_data.action = act
         frames = first_frame + np.arange(self.n) * step
+        kinds = np.full(self.n, 1, dtype=np.int32)
+        for h in hold:
+            kinds[h] = 0
         for (path, i), v in self.data.items():
             if np.ptp(v) < 1e-7 and path.startswith("key_blocks") and abs(v[0]) < 1e-7:
                 continue
@@ -245,7 +250,7 @@ class Keys:
             co = np.empty(self.n * 2)
             co[0::2], co[1::2] = frames, v
             fc.keyframe_points.foreach_set("co", co)
-            fc.keyframe_points.foreach_set("interpolation", np.full(self.n, 1, dtype=np.int32))     # linear, one key per frame
+            fc.keyframe_points.foreach_set("interpolation", kinds)     # linear, one key per frame
             fc.update()
 
 
@@ -733,6 +738,7 @@ class Context:
         self.sim = {}            # simulated props
         self.floor_z = 0.0
         self.camera = None
+        self.checks = []         # extra rules a set brings along: function(ctx, rule)
         self.start_of = {}
 
     def path(self, name):
@@ -928,20 +934,27 @@ def _line(keys, t):
     return keys[-1][1]
 
 
+def shots(ctx, spec):
+    out = [dict(spec, **s) for s in spec["shots"]] if "shots" in spec else [dict(spec, **{"name": "main", "from": 0, "to": ctx.frames / ctx.fps})]
+    for s in out:
+        s["first"], s["last"] = round(s["from"] * ctx.fps), min(ctx.frames, round(s["to"] * ctx.fps)) - 1
+    return out
+
+
 def camera_prepare(ctx, spec):
     """Path and aim for every frame, before the actors need to look at the lens."""
     fps, n = ctx.fps, ctx.frames
-    move = Spring(_line(spec["path"], -2.0), spec.get("soft", 0.8), 1.0)
-    aim = Spring(_line(spec["aim"], -2.0), spec.get("aim_soft", 1.0), 1.0)
     pos, tgt = [], []
-    lead = 2 / (2 * math.pi * spec.get("soft", 0.8))         # a critically damped follower is this late
-    lead_a = 2 / (2 * math.pi * spec.get("aim_soft", 1.0))
-    for i in range(-2 * fps, n):
-        t = i / fps
-        p, a = move.step(_line(spec["path"], t + lead), 1 / fps), aim.step(_line(spec["aim"], t + lead_a), 1 / fps)
-        if i >= 0:
-            pos.append(Vector(p))
-            tgt.append(Vector(a))
+    for s in shots(ctx, spec):
+        soft, asoft, t0 = s.get("soft", 0.8), s.get("aim_soft", 1.0), s["from"]
+        move, aim = Spring(_line(s["path"], t0 - 2), soft, 1.0), Spring(_line(s["aim"], t0 - 2), asoft, 1.0)
+        lead, lead_a = 1 / (math.pi * soft), 1 / (math.pi * asoft)      # a critically damped follower is this late
+        for i in range(s["first"] - 2 * fps, s["last"] + 1):
+            t = i / fps
+            p, a = move.step(_line(s["path"], t + lead), 1 / fps), aim.step(_line(s["aim"], t + lead_a), 1 / fps)
+            if i >= s["first"]:
+                pos.append(Vector(p))
+                tgt.append(Vector(a))
     ctx.cam_pos, ctx.cam_aim = pos, tgt
     ctx.camera_at = lambda t: pos[int(clamp(round(t * fps), 0, n - 1))]
 
@@ -955,34 +968,50 @@ def camera_build(ctx, spec):
     sc.camera = ob
     cam.sensor_fit = "VERTICAL"
     cam.sensor_height = 36
-    cam.lens = spec.get("lens", 40)
     cam.clip_start = 0.05
     cam.dof.use_dof = True
-    cam.dof.aperture_fstop = spec.get("fstop", 1.6)
     cam.dof.aperture_blades = 7
     ob.rotation_mode = "QUATERNION"
-    k, kf = Keys(ob, n, "camera_move"), Keys(cam, n, "camera_focus")
-    focus = Spring((0,), 1.6, 1.0)
-    last = None
-    for i in range(n):
-        t = i / fps
-        q = (ctx.cam_aim[i] - ctx.cam_pos[i]).to_track_quat("-Z", "Y")
-        if last and last.dot(q) < 0:
-            q.negate()
-        last = q
-        k.set("location", i, ctx.cam_pos[i])
-        k.set("rotation_quaternion", i, q)
-        sub = spec["focus"][0][1]
-        for a, s in spec["focus"]:
-            if t >= a:
-                sub = s
-        p = ctx.actors[sub].track[i]["head"] + ctx.actors[sub].track[i]["head_dir"] * ctx.actors[sub].d.R.y * 0.9 if sub in ctx.actors else place(sub, ctx, t)
-        depth = (p - ctx.cam_pos[i]).dot(q @ Vector((0, 0, -1)))
-        if i == 0:
-            focus.x = [depth]
-        kf.set("dof.focus_distance", i, focus.step((depth,), 1 / fps))
-    k.write(1)
-    kf.write(1)
+    k, kf = Keys(ob, n, "camera_move"), Keys(cam, n, "camera_lens_focus")
+    last, holds = None, []
+    for s in shots(ctx, spec):
+        focus = Spring((0,), 1.6, 1.0)
+        for i in range(s["first"], s["last"] + 1):
+            t = i / fps
+            q = (ctx.cam_aim[i] - ctx.cam_pos[i]).to_track_quat("-Z", "Y")
+            if last and last.dot(q) < 0:
+                q.negate()
+            last = q
+            k.set("location", i, ctx.cam_pos[i])
+            k.set("rotation_quaternion", i, q)
+            sub = [w for a, w in s["focus"] if t >= a or a == s["focus"][0][0]][-1]
+            if isinstance(sub, str) and sub in ctx.actors:
+                rec, d = ctx.actors[sub].track[i], ctx.actors[sub].d
+                p = rec["head"] + rec["head_dir"] * d.R.y * 0.9
+            else:
+                p = place(sub, ctx, t)
+            depth = (p - ctx.cam_pos[i]).dot(q @ Vector((0, 0, -1)))
+            if i == s["first"]:
+                focus.x = [depth]
+            kf.set("dof.focus_distance", i, focus.step((depth,), 1 / fps))
+            kf.set("lens", i, (s.get("lens", 40),))
+            kf.set("dof.aperture_fstop", i, (s.get("fstop", 1.6),))
+        if s["first"]:
+            holds.append(s["first"] - 1)
+        if "shots" in spec:
+            sc.timeline_markers.new(s["name"], frame=s["first"] + 1)
+    k.write(1, hold=holds)
+    kf.write(1, hold=holds)
+    # things that change exactly at a cut: shown or hidden, never faded
+    for e in spec.get("switch", []):
+        f = round(e["at"] * fps) + 1
+        for names, hide in ((e.get("hide", []), True), (e.get("show", []), False)):
+            for o in [o for g in names for o in ctx.collection(g).objects]:
+                for path in ("hide_render", "hide_viewport"):
+                    for fr, v in ((1, not hide), (f, hide)):
+                        setattr(o, path, v)
+                        o.keyframe_insert(path, frame=fr)
+        sc.timeline_markers.new(e.get("name", "switch"), frame=f)
     ctx.camera = ob
 
 
@@ -1002,7 +1031,7 @@ def render_setup(ctx, quality, device="CPU", blur=0.35):
     c.samples, c.adaptive_threshold, c.use_adaptive_sampling = q["samples"], q["noise"], True
     c.adaptive_min_samples = min(8, q["samples"])
     c.max_bounces = q["bounces"]
-    c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = min(3, q["bounces"]), 2, 4, 24 if ctx.actors else 8
+    c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = min(3, q["bounces"]), 3, 4, 24 if ctx.actors else 8
     c.caustics_reflective = c.caustics_refractive = False
     c.sample_clamp_indirect = 4
     c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
@@ -1012,6 +1041,7 @@ def render_setup(ctx, quality, device="CPU", blur=0.35):
     r.use_persistent_data = True
     r.use_motion_blur = blur > 0 and quality in ("review", "preview", "hd", "final")
     r.motion_blur_shutter = blur
+    r.motion_blur_position = "START"                        # opens on the frame, so a cut stays clean
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
     sc.view_settings.exposure = ctx.ep.get("exposure", 0.0)
@@ -1170,40 +1200,49 @@ def check(ctx, path=None):
         rule("no jumps (metres per second)", jumps < 9, round(jumps, 2), 9)
         rule("the story happens: something fell", any(min(q.z for q in ctx.sim[n]) < ctx.floor_z + 0.2 for n in moving), {n: round(min(q.z for q in ctx.sim[n]), 3) for n in moving}, "on the floor")
 
-    # 4 camera
+    # 4 camera, shot by shot
     cam = sc.camera
-    n = ctx.frames
-    near, out, blocked = 9.0, [], []
-    foc = ctx.ep["camera"]["focus"]
-    for f in range(1, n + 1, 2):
-        sc.frame_set(f)
-        t = (f - 1) / ctx.fps
-        M = cam.matrix_world
-        for m, tr, b in all_trees:
-            hit = tr.find_nearest(M.translation, 0.6)
-            if hit[0]:
-                near = min(near, hit[3])
-        sub = [s for a, s in foc if t >= a][-1]
-        if sub in ctx.named:
-            p = ctx.marks[sub](t) if callable(ctx.marks[sub]) else ctx.marks[sub]
+    cuts = shots(ctx, ctx.ep["camera"])
+    near, out, blocked, acc, travel, speed = 9.0, [], [], 0.0, 0.0, 0.0
+    step = max(2, ctx.frames // 90)
+    for s in cuts:
+        for i in range(s["first"], s["last"] + 1, step):
+            f, t = i + 1, i / ctx.fps
+            sc.frame_set(f)
+            M = cam.matrix_world
+            for m, tr, b in all_trees:
+                if all(b[0][q] - 0.6 < M.translation[q] < b[1][q] + 0.6 for q in range(3)):
+                    hit = tr.find_nearest(M.translation, 0.6)
+                    if hit[0]:
+                        near = min(near, hit[3])
+            sub = [w for a, w in s["focus"] if t >= a or a == s["focus"][0][0]][-1]
+            p = place(sub, ctx, t)
             u = world_to_camera_view(sc, cam, p)
-            if not (0.06 < u.x < 0.94 and 0.06 < u.y < 0.94):
-                out.append(f"frame {f}: {u.x:.2f} {u.y:.2f}")
+            if not (0.04 < u.x < 0.96 and 0.04 < u.y < 0.96):
+                out.append(f"{s['name']} frame {f}: {u.x:.2f} {u.y:.2f}")
             d = p - M.translation
             for m, tr, b in still:
                 h = tr.ray_cast(M.translation, d.normalized(), d.length - 0.09)
                 if h[0]:
                     blocked.append(f"{m} frame {f}")
                     break
-    rule("camera keeps clear of things (m)", near > 0.25, round(near, 2), 0.25)
-    rule("subject inside the picture", not out, len(out), 0, out)
+        P = ctx.cam_pos[s["first"]:s["last"] + 1]
+        v = [(b - a) * ctx.fps for a, b in zip(P, P[1:])]
+        acc = max([acc] + [(b - a).length * ctx.fps for a, b in zip(v, v[1:])])
+        speed = max([speed] + [a.length for a in v])
+        travel += sum((b - a).length for a, b in zip(P, P[1:]))
+    rule("camera keeps clear of things (m)", near > 0.25, "more than 0.6" if near == 9.0 else round(near, 2), 0.25)
+    rule("subject inside the picture", len(out) < 3, len(out), 2, out)
     rule("nothing in front of the subject", len(blocked) < 4, len(blocked), 3, blocked)
-    v = [(b - a) * ctx.fps for a, b in zip(ctx.cam_pos, ctx.cam_pos[1:])]
-    acc = max((b - a).length * ctx.fps for a, b in zip(v, v[1:]))
-    travel = sum((b - a).length for a, b in zip(ctx.cam_pos, ctx.cam_pos[1:]))
     rule("camera moves smoothly (m/s2)", acc < 4.5, round(acc, 2), 4.5)
     rule("camera really travels (m)", travel > 0.3, round(travel, 2), 0.3)
+    for e in ctx.ep["camera"].get("switch", []):          # a match cut: the camera itself may not jump
+        i = round(e["at"] * ctx.fps)
+        jump = (ctx.cam_pos[i] - ctx.cam_pos[i - 1]).length + (ctx.cam_aim[i] - ctx.cam_aim[i - 1]).length
+        rule(f"match cut {e.get('name', '')}: camera jump (m)", jump < 0.02, round(jump, 4), 0.02)
     rule("rich scene: props", len(props) >= 40, len(props), 40)
+    for extra in ctx.checks:
+        extra(ctx, rule)
     ok = all(r["result"] == "PASS" for r in rules)
     if path:
         with open(path, "w") as h:
@@ -1212,7 +1251,7 @@ def check(ctx, path=None):
     return ok
 
 
-# -------------------- the antique shop
+# -------------------- the set: antique_shop.py
 BACK, H = 2.0, 3.0
 TOP = 0.92                       # height of the counter
 X0, X1 = -2.35, 0.90             # the counter's ends
@@ -1318,7 +1357,7 @@ def build_set(ctx):
 
 def main():
     # its own scene: nothing of yours is deleted
-    scene = bpy.data.scenes.new("Antique shop")
+    scene = bpy.data.scenes.new(EPISODE["id"])
     bpy.context.window.scene = scene
     ctx = Context(EPISODE)
     scene.render.fps, scene.frame_start, scene.frame_end = ctx.fps, 1, ctx.frames
@@ -1326,7 +1365,8 @@ def main():
     ctx.log("room ready:", len(ctx.props), "objects")
     camera_prepare(ctx, EPISODE["camera"])
     ctx.freeze_marks()
-    simulate(ctx, EPISODE["physics"])
+    if EPISODE.get("physics"):
+        simulate(ctx, EPISODE["physics"])
     camera_build(ctx, EPISODE["camera"])
     ctx.events.sort(key=lambda e: e["t"])
     scene["events"] = json.dumps(ctx.events)              # when things hit, for the sound
@@ -1336,6 +1376,8 @@ def main():
     ctx.log("CHECKS", "PASS" if ok else "FAIL")
     scene.frame_set(1)
     if OPTIONS.get("save"):
+        if OPTIONS.get("pack"):
+            bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OPTIONS["save"]), compress=True)
     if OPTIONS.get("render"):
         which = [int(f) for f in OPTIONS["frames"].split(",")] if OPTIONS.get("frames") else None

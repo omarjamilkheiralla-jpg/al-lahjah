@@ -14,11 +14,15 @@ class Keys:
         for i, v in enumerate(values):
             self.data.setdefault((path, i), np.zeros(self.n))[frame_index] = v
 
-    def write(self, first_frame, step=1.0, group=None):
+    def write(self, first_frame, step=1.0, hold=()):
+        """hold = indices whose value stays until the next key: a cut, without motion blur across it."""
         self.owner.animation_data_create()
         act = bpy.data.actions.new(self.label)
         self.owner.animation_data.action = act
         frames = first_frame + np.arange(self.n) * step
+        kinds = np.full(self.n, 1, dtype=np.int32)
+        for h in hold:
+            kinds[h] = 0
         for (path, i), v in self.data.items():
             if np.ptp(v) < 1e-7 and path.startswith("key_blocks") and abs(v[0]) < 1e-7:
                 continue
@@ -27,7 +31,7 @@ class Keys:
             co = np.empty(self.n * 2)
             co[0::2], co[1::2] = frames, v
             fc.keyframe_points.foreach_set("co", co)
-            fc.keyframe_points.foreach_set("interpolation", np.full(self.n, 1, dtype=np.int32))     # linear, one key per frame
+            fc.keyframe_points.foreach_set("interpolation", kinds)     # linear, one key per frame
             fc.update()
 
 

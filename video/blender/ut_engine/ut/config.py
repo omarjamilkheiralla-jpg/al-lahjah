@@ -29,3 +29,8 @@ def srgb(hex_color):
         c = int(h[i:i + 2], 16) / 255
         out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
     return tuple(out)
+
+
+def art_path(name):
+    """A picture drawn by our own tools, '<group>/<name>'."""
+    return os.path.join(os.environ.get("UT_ART", os.path.join(VIDEO, "public", "ut_art")), *name.split("/")) + ".jpg"
